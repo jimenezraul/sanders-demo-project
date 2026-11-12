@@ -65,6 +65,25 @@ export const officeMenuItem = (S: StructureBuilder): ListItemBuilder =>
         .icon(CaseIcon)
         .child(S.documentTypeList('office').title('Offices'))
 
+export const caseResultMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Case Results')
+        .icon(ThListIcon)
+        .child(
+            S.list()
+                .title('Case Results')
+                .items([
+                    S.listItem()
+                        .title('All Case Results')
+                        .icon(DocumentTextIcon)
+                        .child(S.documentTypeList('caseResult').title('All Case Results')),
+                    S.listItem()
+                        .title('Categories')
+                        .icon(TagIcon)
+                        .child(S.documentTypeList('caseCategory').title('Categories')),
+                ])
+        )
+
 export const DividerMenuItem = (S: StructureBuilder, title: string): ReturnType<StructureBuilder['divider']> => {
     return S.divider().title(title)
 }

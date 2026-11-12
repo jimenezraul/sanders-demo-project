@@ -8,6 +8,7 @@ import {
     testimonialMenuItem,
     lawyerMenuItem,
     officeMenuItem,
+    caseResultMenuItem,
     DividerMenuItem
 } from './menu-items'
 
@@ -20,6 +21,7 @@ export const structure: StructureResolver = (S) => {
             practiceAreaMenuItem(S),
             newsMenuItem(S),
             testimonialMenuItem(S),
+            caseResultMenuItem(S),
             lawyerMenuItem(S),
             officeMenuItem(S),
             DividerMenuItem(S, 'Settings'),

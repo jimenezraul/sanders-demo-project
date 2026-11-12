@@ -5,11 +5,13 @@ import news from './news'
 
 // categories
 import newsCategory from './news-category'
+import caseCategory from './case-category'
 
 // Other documents
 import lawyer from './lawyer'
 import office from './office'
 import testimonial from './testimonial'
+import caseResult from './case-result'
 
 export default [
     page,
@@ -18,5 +20,7 @@ export default [
     newsCategory,
     lawyer,
     office,
-    testimonial
+    testimonial,
+    caseResult,
+    caseCategory,
 ]
