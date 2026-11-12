@@ -2,6 +2,7 @@
 import page from './page'
 import practiceArea from './practice-area'
 import news from './news'
+import settings from './settings'
 
 // categories
 import newsCategory from './news-category'
@@ -18,6 +19,7 @@ export default [
     practiceArea,
     news,
     newsCategory,
+    settings,
     lawyer,
     office,
     testimonial,

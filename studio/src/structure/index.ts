@@ -1,7 +1,7 @@
 import type { StructureResolver } from 'sanity/structure'
 
 // Import the menu items for the structure
-import { 
+import {
     pageMenuItem,
     practiceAreaMenuItem,
     newsMenuItem,
@@ -9,6 +9,7 @@ import {
     lawyerMenuItem,
     officeMenuItem,
     caseResultMenuItem,
+    settingsMenuItem,
     DividerMenuItem
 } from './menu-items'
 
@@ -25,5 +26,6 @@ export const structure: StructureResolver = (S) => {
             lawyerMenuItem(S),
             officeMenuItem(S),
             DividerMenuItem(S, 'Settings'),
+            settingsMenuItem(S),
         ])
 }

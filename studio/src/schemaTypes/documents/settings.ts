@@ -1,0 +1,139 @@
+import {defineField, defineType} from 'sanity'
+
+// for the groups i need Branding, navigation, footer, practice area
+
+export default defineType({
+    name: 'settings',
+    title: 'Settings',
+    type: 'document',
+    groups: [
+        {name: 'branding', title: 'Branding', default: true},
+        {name: 'navigation', title: 'Navigation'},
+        {name: 'footer', title: 'Footer'},
+        {name: 'practiceArea', title: 'Practice Area'},
+    ],
+    fields: [
+        defineField({
+            name: 'siteTitle',
+            title: 'Site Title',
+            type: 'string',
+            group: 'branding',
+        }),
+        defineField({
+            name: 'logo',
+            title: 'Logo',
+            type: 'image',
+            group: 'branding',
+        }),
+        defineField({
+            name: 'footerLogo',
+            title: 'Footer Logo',
+            type: 'image',
+            group: 'branding',
+        }),
+        defineField({
+            name:'phone',
+            title: 'Phone',
+            type: 'string',
+            group: 'branding',
+        }),
+        defineField({
+            name:'socialLinks',
+            title: 'Social Links',
+            type: 'array',
+            group: 'branding',
+            of: [{type: 'socialLink'}],
+        }),
+        defineField({
+            name: 'badges',
+            title: 'Badges',
+            type: 'array',
+            group: 'branding',
+            of: [{type: 'badge'}],
+        }),
+        defineField({   
+            name: 'navigation',
+            title: 'Navigation',
+            type: 'array',
+            group: 'navigation',
+            of: [{type: 'navigationItem'}],
+        }),
+        defineField({
+            name: 'headerSearch',
+            title: 'Header Search',
+            type: 'boolean',
+            group: 'navigation',
+        }),
+        defineField({
+            name: 'searchHeading',
+            title: 'Search Heading',
+            type: 'string',
+            group: 'navigation',
+        }),
+        defineField({
+            name: 'searchPlaceholder',
+            title: 'Search Placeholder',
+            type: 'string',
+            group: 'navigation',
+        }),
+        defineField({
+            name: 'headerExtraLink',
+            title: 'Header Extra Link',
+            type: 'navigationItem',
+            group: 'navigation',
+            description: 'This is an optional link that will be displayed in the header. It can be used for links such as "Español" or "Client Portal".',
+        }),
+        defineField({
+            name: 'footerPhoneLabel',
+            title: 'Footer Phone Label',
+            type: 'string',
+            group: 'footer',
+        }),
+        defineField({
+            name: 'footerDisclaimerTitle',
+            title: 'Footer Disclaimer Title',
+            type: 'string',
+            group: 'footer',
+        }),
+        defineField({
+            name: 'footerDisclaimer',
+            title: 'Footer Disclaimer',
+            type: 'text',
+            group: 'footer',
+        }),
+        defineField({
+            name: 'footerCopyright',
+            title: 'Footer Copyright',
+            type: 'string',
+            group: 'footer',
+        }),
+        defineField({
+            name: 'footerNavigation',
+            title: 'Footer Navigation',
+            type: 'array',
+            group: 'footer',
+            of: [{type: 'navigationItem'}],
+        }),
+        defineField({
+            name: 'footerLegalLinks',
+            title: 'Footer Legal Links',
+            type: 'array',
+            group: 'footer',
+            of: [{type: 'navigationItem'}],
+        }),
+        defineField({
+            name: 'footerOffice',
+            title: 'Footer Office',
+            type: 'reference',
+            group: 'footer',
+            to: [{type: 'office'}],
+        }),
+        defineField({
+            name: 'defaultReviewer',
+            title: 'Default Reviewer',
+            type: 'reference',
+            group: 'practiceArea',
+            to: [{type: 'lawyer'}],
+        }),
+    ],
+})

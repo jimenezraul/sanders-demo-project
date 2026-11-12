@@ -1,19 +1,14 @@
 import type { ListItemBuilder, StructureBuilder } from 'sanity/structure'
 import {
-    DocumentsIcon,
-    EditIcon,
-    HomeIcon,
-    PublishIcon,
+    BookIcon,
     DocumentTextIcon,
     StarFilledIcon,
     UsersIcon,
     ThListIcon,
-    AddIcon,
     TagIcon,
-    CogIcon,
-    TranslateIcon,
     PanelRightIcon,
     CaseIcon,
+    EarthAmericasIcon
 } from '@sanity/icons'
 
 export const pageMenuItem = (S: StructureBuilder): ListItemBuilder =>
@@ -31,7 +26,7 @@ export const practiceAreaMenuItem = (S: StructureBuilder): ListItemBuilder =>
 export const newsMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()
         .title('News')
-        .icon(PublishIcon)
+        .icon(BookIcon)
         .child(
             S.list()
                 .title('News')
@@ -83,6 +78,12 @@ export const caseResultMenuItem = (S: StructureBuilder): ListItemBuilder =>
                         .child(S.documentTypeList('caseCategory').title('Categories')),
                 ])
         )
+
+export const settingsMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Settings')
+        .icon(EarthAmericasIcon)
+        .child(S.documentTypeList('settings').title('Settings'))
 
 export const DividerMenuItem = (S: StructureBuilder, title: string): ReturnType<StructureBuilder['divider']> => {
     return S.divider().title(title)
