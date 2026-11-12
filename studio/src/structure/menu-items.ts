@@ -1,19 +1,19 @@
 import type { ListItemBuilder, StructureBuilder } from 'sanity/structure'
 import {
-  DocumentsIcon, 
-  EditIcon, 
-  HomeIcon, 
-  PublishIcon, 
-  DocumentTextIcon, 
-  StarFilledIcon, 
-  UsersIcon, 
-  ThListIcon, 
-  AddIcon, 
-  TagIcon, 
-  CogIcon, 
-  TranslateIcon,
-  PanelRightIcon,
-  CaseIcon,
+    DocumentsIcon,
+    EditIcon,
+    HomeIcon,
+    PublishIcon,
+    DocumentTextIcon,
+    StarFilledIcon,
+    UsersIcon,
+    ThListIcon,
+    AddIcon,
+    TagIcon,
+    CogIcon,
+    TranslateIcon,
+    PanelRightIcon,
+    CaseIcon,
 } from '@sanity/icons'
 
 export const pageMenuItem = (S: StructureBuilder): ListItemBuilder =>
@@ -27,6 +27,25 @@ export const practiceAreaMenuItem = (S: StructureBuilder): ListItemBuilder =>
         .title('Practice Areas')
         .icon(PanelRightIcon)
         .child(S.documentTypeList('practiceArea').title('Practice Areas'))
+
+export const newsMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('News')
+        .icon(PublishIcon)
+        .child(
+            S.list()
+                .title('News')
+                .items([
+                    S.listItem()
+                        .title('All News')
+                        .icon(DocumentTextIcon)
+                        .child(S.documentTypeList('news').title('All News')),
+                    S.listItem()
+                        .title('Categories')
+                        .icon(TagIcon)
+                        .child(S.documentTypeList('newsCategory').title('Categories')),
+                ])
+        )
 
 export const testimonialMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()

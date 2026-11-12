@@ -4,6 +4,7 @@ import type { StructureResolver } from 'sanity/structure'
 import { 
     pageMenuItem,
     practiceAreaMenuItem,
+    newsMenuItem,
     testimonialMenuItem,
     lawyerMenuItem,
     officeMenuItem,
@@ -17,6 +18,7 @@ export const structure: StructureResolver = (S) => {
             DividerMenuItem(S, 'Documents'),
             pageMenuItem(S),
             practiceAreaMenuItem(S),
+            newsMenuItem(S),
             testimonialMenuItem(S),
             lawyerMenuItem(S),
             officeMenuItem(S),
