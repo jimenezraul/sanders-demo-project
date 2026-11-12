@@ -31,6 +31,41 @@ export default defineType({
         hotspot: true,
       },
     }),
+    defineField({
+      name: 'canonicalUrl',
+      title: 'Canonical URL',
+      type: 'url',
+      description: 'Overrides the default canonical URL for this post. Useful for syndicated content.',
+    }),
+    defineField({
+      name: 'noIndex',
+      title: 'No index',
+      type: 'boolean',
+      description: 'Prevents search engines from indexing this post. Use with caution.',
+    }),
+    defineField({
+      name: 'noFollow',
+      title: 'No follow',
+      type: 'boolean',
+      description: 'Prevents search engines from following links on this post. Use with caution.',
+    }),
+    defineField({
+      name: 'customSchema',
+      title: 'Custom schema',
+      type: 'text',
+      rows: 4,
+      description: 'Add custom JSON-LD schema for this post. Must be valid JSON.',
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          if (!value) return true
+          try {
+            JSON.parse(value)
+            return true
+          } catch (e) {
+            return 'Invalid JSON'
+          }
+        }),
+    }),
   ],
   options: {
     collapsible: true,

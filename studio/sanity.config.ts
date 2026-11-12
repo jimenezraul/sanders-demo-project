@@ -4,6 +4,7 @@ import {visionTool} from '@sanity/vision'
 import {codeInput} from '@sanity/code-input'
 import {defineDocuments, defineLocations, presentationTool} from 'sanity/presentation'
 import {schemaTypes} from './src/schemaTypes'
+import {structure} from './src/structure'
 
 // Environment variables for project configuration
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-projectID'
@@ -14,11 +15,11 @@ const previewUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:43
 
 export default defineConfig({
   name: 'sanity-template-astro-clean',
-  title: 'Sanity Astro Starter',
+  title: 'Demo Project',
   projectId,
   dataset,
   plugins: [
-    structureTool(),
+    structureTool({structure}),
     presentationTool({
       previewUrl,
       resolve: {
