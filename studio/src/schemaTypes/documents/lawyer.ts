@@ -102,17 +102,16 @@ export default defineType({
         name: 'speakingEvents',
         title: 'Speaking Events',
         type: 'array',
-        group: 'content',
+        group: 'contact',
         of: [{type: 'string'}],
     }),
     defineField({
       name: 'publications',
       title: 'Publications',
       type: 'array',
-      group: 'content',
+      group: 'contact',
       of: [{type: 'string'}],
     }),
-    // office
     defineField({
       name: 'office',
       title: 'Office',

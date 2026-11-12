@@ -12,6 +12,7 @@ import {
   TagIcon, 
   CogIcon, 
   TranslateIcon,
+  PanelRightIcon,
   CaseIcon,
 } from '@sanity/icons'
 
@@ -24,8 +25,26 @@ export const pageMenuItem = (S: StructureBuilder): ListItemBuilder =>
 export const practiceAreaMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()
         .title('Practice Areas')
-        .icon(CaseIcon)
+        .icon(PanelRightIcon)
         .child(S.documentTypeList('practiceArea').title('Practice Areas'))
+
+export const testimonialMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Testimonials')
+        .icon(StarFilledIcon)
+        .child(S.documentTypeList('testimonial').title('Testimonials'))
+
+export const lawyerMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Lawyers')
+        .icon(UsersIcon)
+        .child(S.documentTypeList('lawyer').title('Lawyers'))
+
+export const officeMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Offices')
+        .icon(CaseIcon)
+        .child(S.documentTypeList('office').title('Offices'))
 
 export const DividerMenuItem = (S: StructureBuilder, title: string): ReturnType<StructureBuilder['divider']> => {
     return S.divider().title(title)
