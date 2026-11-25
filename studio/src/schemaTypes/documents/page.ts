@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import { defineField, defineType } from 'sanity'
 
 export default defineType({
     name: 'page',
@@ -21,9 +21,8 @@ export default defineType({
             },
         }),
         defineField({
-            name: 'content',
-            title: 'Content',
-            type: 'blockContent',
+            name: "sections",
+            type: "pageBuilder",
         }),
         defineField({
             name: 'seo',

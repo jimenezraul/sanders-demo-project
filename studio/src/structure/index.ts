@@ -10,14 +10,16 @@ import {
     officeMenuItem,
     caseResultMenuItem,
     settingsMenuItem,
-    DividerMenuItem
+    dividerMenuItem,
+    videoMenuItem,
+    redirectMenuItem
 } from './menu-items'
 
 export const structure: StructureResolver = (S) => {
     return S.list()
         .title('The Sanders Law Firm')
         .items([
-            DividerMenuItem(S, 'Documents'),
+            dividerMenuItem(S, 'Documents'),
 
             pageMenuItem(S),
             practiceAreaMenuItem(S),
@@ -26,8 +28,10 @@ export const structure: StructureResolver = (S) => {
             caseResultMenuItem(S),
             lawyerMenuItem(S),
             officeMenuItem(S),
+            videoMenuItem(S),
+            redirectMenuItem(S),
 
-            DividerMenuItem(S, 'Settings'),
+            dividerMenuItem(S, 'Settings'),
 
             settingsMenuItem(S),
         ])

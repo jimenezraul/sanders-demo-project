@@ -7,12 +7,15 @@ import settings from './settings'
 // categories
 import newsCategory from './news-category'
 import caseCategory from './case-category'
+import videoCategory from './video-category'
 
 // Other documents
 import lawyer from './lawyer'
 import office from './office'
 import testimonial from './testimonial'
 import caseResult from './case-result'
+import video from './video'
+import redirect from './redirect'
 
 export default [
     page,
@@ -25,4 +28,7 @@ export default [
     testimonial,
     caseResult,
     caseCategory,
+    video,
+    videoCategory,
+    redirect,
 ]

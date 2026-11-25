@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import { defineField, defineType } from 'sanity'
 
 // for the groups i need Branding, navigation, footer, practice area
 
@@ -7,10 +7,10 @@ export default defineType({
     title: 'Settings',
     type: 'document',
     groups: [
-        {name: 'branding', title: 'Branding', default: true},
-        {name: 'navigation', title: 'Navigation'},
-        {name: 'footer', title: 'Footer'},
-        {name: 'practiceArea', title: 'Practice Area'},
+        { name: 'branding', title: 'Branding', default: true },
+        { name: 'navigation', title: 'Navigation' },
+        { name: 'footer', title: 'Footer' },
+        { name: 'practiceArea', title: 'Practice Area' },
     ],
     fields: [
         defineField({
@@ -18,12 +18,14 @@ export default defineType({
             title: 'Site Title',
             type: 'string',
             group: 'branding',
+            validation: (Rule) => Rule.required(),
         }),
         defineField({
             name: 'logo',
             title: 'Logo',
             type: 'image',
             group: 'branding',
+            validation: (Rule) => Rule.required(),
         }),
         defineField({
             name: 'footerLogo',
@@ -32,31 +34,43 @@ export default defineType({
             group: 'branding',
         }),
         defineField({
-            name:'phone',
+            name: 'phone',
             title: 'Phone',
             type: 'string',
             group: 'branding',
+            validation: (Rule) => Rule.required(),
         }),
         defineField({
-            name:'socialLinks',
+            name: 'socialLinks',
             title: 'Social Links',
             type: 'array',
             group: 'branding',
-            of: [{type: 'socialLink'}],
+            of: [{ type: 'socialLink' }],
         }),
         defineField({
             name: 'badges',
-            title: 'Badges',
+            title: 'Awards & Recognitions',
+            description: 'Add badges the firm has earned.',
             type: 'array',
             group: 'branding',
-            of: [{type: 'badge'}],
+            of: [
+                {
+                    type: 'image',
+                    options: { hotspot: true },
+                    fields: [
+                        defineField({ name: 'alt', title: 'Alt text', type: 'string' }),
+                        defineField({ name: 'url', title: 'Link', type: 'url' }), // optional, if badges link out
+                    ],
+                },
+            ],
+            options: { layout: 'grid' },
         }),
-        defineField({   
+        defineField({
             name: 'navigation',
             title: 'Navigation',
             type: 'array',
             group: 'navigation',
-            of: [{type: 'navigationItem'}],
+            of: [{ type: 'navigationItem' }],
         }),
         defineField({
             name: 'headerSearch',
@@ -112,28 +126,28 @@ export default defineType({
             title: 'Footer Navigation',
             type: 'array',
             group: 'footer',
-            of: [{type: 'navigationItem'}],
+            of: [{ type: 'navigationItem' }],
         }),
         defineField({
             name: 'footerLegalLinks',
             title: 'Footer Legal Links',
             type: 'array',
             group: 'footer',
-            of: [{type: 'navigationItem'}],
+            of: [{ type: 'navigationItem' }],
         }),
         defineField({
             name: 'footerOffice',
             title: 'Footer Office',
             type: 'reference',
             group: 'footer',
-            to: [{type: 'office'}],
+            to: [{ type: 'office' }],
         }),
         defineField({
             name: 'defaultReviewer',
             title: 'Default Reviewer',
             type: 'reference',
             group: 'practiceArea',
-            to: [{type: 'lawyer'}],
+            to: [{ type: 'lawyer' }],
         }),
     ],
 })
