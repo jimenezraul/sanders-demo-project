@@ -1,0 +1,62 @@
+import { defineField, defineType } from 'sanity'
+
+export default defineType({
+    name: 'twoColumn',
+    title: 'Two Column',
+    type: 'object',
+    fields: [
+        defineField({
+            name: 'width',
+            title: 'Width',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'Full', value: 'full' },
+                    { title: 'Box', value: 'box' }
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'box',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'variant',
+            title: 'Variant',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'Feature', value: 'feature' },
+                    { title: 'Standard', value: 'standard' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'feature',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'name',
+            title: 'Section Name',
+            type: 'string',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'sectionOne',
+            title: 'Section One',
+            type: 'blockContent'
+        }),
+        defineField({
+            name: 'sectionTwo',
+            title: 'Section Two',
+            type: 'blockContent'
+        }),
+    ],
+    preview: {
+        select: { title: 'name', variant: 'variant' },
+        prepare: ({ title, variant }) => ({
+            title: title || 'Text + Media',
+            subtitle: variant ? `Text + Media · ${variant}` : 'Text + Media',
+        }),
+    },
+})
