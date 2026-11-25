@@ -94,6 +94,7 @@ export default defineType({
       title: 'SEO',
       type: 'seo',
       group: 'seo',
+      options: { collapsible: false },
     }),
   ],
   preview: {

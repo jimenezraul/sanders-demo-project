@@ -4,6 +4,9 @@ export default defineType({
   name: 'seo',
   title: 'SEO',
   type: 'object',
+  components: {
+    field: (props) => props.children,
+  },
   fields: [
     defineField({
       name: 'metaTitle',

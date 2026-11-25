@@ -86,6 +86,9 @@ export default defineType({
                     type: 'image',
                     options: { hotspot: true, collapsible: false },
                     hidden: ({ parent }) => parent?.type !== 'photo',
+                    components: {
+                        field: (props) => props.children,
+                    },
                     fields: [
                         defineField({
                             name: 'alt',

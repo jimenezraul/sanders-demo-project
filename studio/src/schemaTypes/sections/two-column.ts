@@ -43,12 +43,12 @@ export default defineType({
         }),
         defineField({
             name: 'leftcolumn',
-            title: 'Left Column',
+            title: 'Left Column Content',
             type: 'blockContent'
         }),
         defineField({
             name: 'rightColumn',
-            title: 'Right Column',
+            title: 'Right Column Content',
             type: 'blockContent'
         }),
     ],

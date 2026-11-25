@@ -42,8 +42,8 @@ export default defineType({
             validation: (rule) => rule.required(),
         }),
         defineField({
-            name: 'section',
-            title: 'Section',
+            name: 'content',
+            title: 'Content',
             type: 'blockContent'
         }),
     ],
