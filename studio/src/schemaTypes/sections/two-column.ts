@@ -42,21 +42,21 @@ export default defineType({
             validation: (rule) => rule.required(),
         }),
         defineField({
-            name: 'sectionOne',
-            title: 'Section One',
+            name: 'leftcolumn',
+            title: 'Left Column',
             type: 'blockContent'
         }),
         defineField({
-            name: 'sectionTwo',
-            title: 'Section Two',
+            name: 'rightColumn',
+            title: 'Right Column',
             type: 'blockContent'
         }),
     ],
     preview: {
         select: { title: 'name', variant: 'variant' },
         prepare: ({ title, variant }) => ({
-            title: title || 'Text + Media',
-            subtitle: variant ? `Text + Media · ${variant}` : 'Text + Media',
+            title: title || 'Two Column',
+            subtitle: variant ? `Two Column · ${variant}` : 'Two Column',
         }),
     },
 })
