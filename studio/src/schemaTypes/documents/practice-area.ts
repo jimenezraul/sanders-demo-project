@@ -68,13 +68,13 @@ export default defineType({
       type: 'blockContent',
       group: 'content',
     }),
-    // defineField({
-    //   name: 'extraSection',
-    //   title: 'Extra Section',
-    //   type: 'blockContent',
-    //   group: 'content',
-    //   description: 'This section is optional. Use it for additional content, such as testimonials or case studies.',
-    // }),
+    defineField({
+      name: 'extraSection',
+      title: 'Extra Section',
+      type: 'blockContent',
+      group: 'content',
+      description: 'This section is optional. Use it for additional content, such as testimonials, related pages, or any other section.',
+    }),
     defineField({
       name: 'office',
       title: 'Office',
