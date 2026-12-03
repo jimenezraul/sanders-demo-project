@@ -30,10 +30,26 @@ export default defineConfig({
             route: '/post/:slug',
             filter: ({params}) => `_type == "post" && slug.current == "${params.slug}"`,
           },
+          {
+            route: '/',
+            filter: () => `_type == "page" && slug.current == "/"`,
+          },
+          {
+            route: '/:slug',
+            filter: ({params}) => `_type == "page" && slug.current == "${params.slug}"`,
+          },
         ]),
-        // Maps a post document to its preview URL,
-        // so editors can jump straight to the preview from any post in the Studio.
+        // Maps page and post documents to their preview URLs,
+        // so editors can jump straight to the preview from the Studio.
         locations: {
+          page: defineLocations({
+            select: {title: 'title', slug: 'slug.current'},
+            resolve: (doc) => ({
+              locations: doc?.slug
+                ? [{title: doc?.title || 'Untitled', href: doc.slug === '/' ? '/' : `/${doc.slug}`}]
+                : [],
+            }),
+          }),
           post: defineLocations({
             select: {title: 'title', slug: 'slug.current'},
             resolve: (doc) => ({

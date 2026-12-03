@@ -19,8 +19,7 @@ export default defineType({
                 list: [
                     { title: 'Feature', value: 'feature' },
                     { title: 'Standard', value: 'standard' },
-                    { title: 'Centered', value: 'centered' },
-                    { title: 'Fade', value: 'fade' },
+                    { title: 'Centered', value: 'centered' }
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
@@ -38,6 +37,12 @@ export default defineType({
             title: 'Heading',
             type: 'string',
             validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'subheading',
+            title: 'Sub-heading',
+            description: 'A short line shown below the heading.',
+            type: 'string',
         }),
         defineField({
             name: 'intro',

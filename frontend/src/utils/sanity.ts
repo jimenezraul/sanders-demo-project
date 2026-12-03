@@ -51,6 +51,31 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
+export async function getPage(slug: string): Promise<Page | null> {
+  return loadQuery<Page | null>(
+    groq`*[_type == "page" && slug.current == $slug][0] {
+      ...,
+      sections[] {
+        ...,
+        _type == "hero" => {
+          background ${imageProjection},
+          media {
+            ...,
+            photo ${imageProjection}
+          },
+          "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
+          "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+        }
+      },
+      seo {
+        ...,
+        ogImage ${imageProjection}
+      }
+    }`,
+    { slug },
+  );
+}
+
 export interface SanityImage {
   _type: "image";
   asset?: { _ref: string; _type: "reference" };
@@ -80,5 +105,42 @@ export interface Post {
   excerpt?: string;
   mainImage?: SanityImage;
   body: PortableTextBlock[];
+  seo?: Seo;
+}
+
+export interface HeroSection {
+  _type: "hero";
+  _key: string;
+  variant?: "feature" | "standard" | "centered" | "fade";
+  eyebrow?: string;
+  heading?: string;
+  subheading?: string;
+  intro?: PortableTextBlock[];
+  background?: SanityImage;
+  media?: {
+    type?: "none" | "photo" | "video";
+    photo?: SanityImage;
+    videoUrl?: string;
+  };
+  extra?: "none" | "button" | "rating" | "form" | "videoCategories";
+  /** An on/off switch in the schema. The query replaces it with the badges
+   * from Site Settings when on, and null when off */
+  badges?: (SanityImage & { _key: string; url?: string })[] | null;
+  /** Only fetched when `extra` is "videoCategories" */
+  videoCategories?: { _id: string; title?: string }[] | null;
+}
+
+/** Section types that don't have a frontend component yet */
+export interface OtherSection {
+  _type: "banner" | "oneColumn" | "twoColumn";
+  _key: string;
+}
+
+export interface Page {
+  _id: string;
+  _type: "page";
+  title?: string;
+  slug: Slug;
+  sections?: (HeroSection | OtherSection)[];
   seo?: Seo;
 }

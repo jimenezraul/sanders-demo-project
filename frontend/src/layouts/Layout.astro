@@ -6,9 +6,11 @@ interface Props {
   title: string;
   description?: string;
   image?: string;
+  /** Render the page content edge to edge, without the blog header and footer */
+  fullWidth?: boolean;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, fullWidth } = Astro.props;
 const canonicalURL = Astro.url;
 
 // Enable visual editing overlays when the env variable is set to "true"
@@ -45,7 +47,7 @@ const visualEditingEnabled =
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;700;800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Baskervville:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@500;700;800&family=Montserrat:wght@400;500;700&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
       rel="stylesheet"
     />
 
@@ -54,6 +56,12 @@ const visualEditingEnabled =
   </head>
   <body>
     <VisualEditing enabled={visualEditingEnabled} />
+    {
+      fullWidth ? (
+        <main>
+          <slot />
+        </main>
+      ) : (
     <div class="mx-auto sm:max-w-3xl sm:px-5">
       <header class="fixed left-0 right-0 top-0 z-10 flex border-b border-gray-200 bg-white px-1 sm:static sm:border-b-0 sm:bg-transparent sm:my-3 sm:py-2">
         <a class="font-extrabold text-lg leading-5 pl-2 my-3 no-underline text-black sm:my-3 sm:mb-2 sm:text-2xl" href="/">Astro + Sanity</a>
@@ -79,5 +87,7 @@ const visualEditingEnabled =
         </p>
       </footer>
     </div>
+      )
+    }
   </body>
 </html>

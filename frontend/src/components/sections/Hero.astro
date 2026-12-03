@@ -1,0 +1,198 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { PortableText } from "astro-portabletext";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { HeroSection, SanityImage } from "../../utils/sanity";
+import VideoPlayer from "../widgets/VideoPlayer.astro";
+
+interface Props {
+  section: HeroSection;
+}
+
+const { section } = Astro.props;
+const { eyebrow, heading, subheading, intro, background, media, badges, videoCategories } = section;
+
+// stegaClean strips the invisible visual editing characters before comparing
+const variant = stegaClean(section.variant) ?? "feature";
+const mediaType = stegaClean(media?.type);
+
+const hasMedia = variant === "feature" || variant === "standard";
+const photo = hasMedia && mediaType === "photo" && media?.photo?.asset ? media.photo : undefined;
+const videoUrl = hasMedia && mediaType === "video" ? stegaClean(media?.videoUrl) : undefined;
+
+const isCentered = variant === "centered" || variant === "fade";
+const showBadges = variant === "feature" && Boolean(badges?.length);
+const showCategories =
+  isCentered && stegaClean(section.extra) === "videoCategories" && Boolean(videoCategories?.length);
+
+const focalPoint = (image: SanityImage) =>
+  image.hotspot ? `${image.hotspot.x * 100}% ${image.hotspot.y * 100}%` : "center";
+
+type Element =
+  | "section" | "backgroundImage" | "background" | "layout" | "content"
+  | "eyebrow" | "heading" | "subheading" | "intro"
+  | "categories" | "category" | "badges" | "badgeItem" | "badge"
+  | "media" | "photo" | "videoUrl";
+
+// Every class in this component, keyed mostly by the schema field it styles.
+// `base` applies to all variants, and each variant adds to it
+const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial<Record<Element, string>>> = {
+  base: {
+    section: "relative isolate overflow-hidden",
+    backgroundImage: "absolute inset-0 -z-20 h-full w-full object-cover",
+    background: "absolute inset-0 -z-10",
+    layout: "mx-auto grid w-full max-w-360 px-5 md:px-10",
+    content: "flex flex-col justify-center",
+    eyebrow: "mb-3 font-body text-sm font-bold uppercase tracking-widest",
+    heading: "m-0 antialiased",
+    subheading: "mb-0 mt-5 font-body text-xl",
+    intro: "mt-5 md:max-w-xl mx-auto space-y-3 font-body text-lg [&_a]:underline [&_a]:underline-offset-4 [&_a]:transition-colors",
+    categories: "mt-8 flex list-none flex-wrap justify-center gap-3 p-0",
+    category: "rounded-full border border-current px-4 py-2 text-sm font-bold",
+    badges: "flex list-none flex-wrap items-center gap-8 p-0",
+    badge: "h-12 w-auto",
+    media: "flex justify-center",
+    photo: "w-full",
+    videoUrl: "flex items-center",
+  },
+  feature: {
+    section: "bg-[#07083d] text-white",
+    background: "bg-[linear-gradient(180deg,rgb(7,8,61)_16%,rgba(19,21,163,0.1)_100%)] md:bg-[linear-gradient(180deg,rgb(7,8,61)_25%,rgba(19,21,163,0.1)_100%)] desktop:bg-[linear-gradient(90deg,rgb(7,8,61)_0%,rgba(19,21,163,0.1)_124%)]",
+    layout: "gap-[30px] pt-[50px] md:gap-[60px] md:pt-20 desktop:min-h-[710px] desktop:grid-cols-2 desktop:gap-x-20",
+    content: "desktop:justify-start desktop:pb-14",
+    heading: "font-body font-bold uppercase text-center text-[45px] leading-[54px] tracking-[-0.675px] md:tracking-[-1.35px] desktop:max-w-160 desktop:text-left desktop:text-[90px] desktop:leading-[99px]",
+    eyebrow: "text-sky-400 text-center desktop:text-left",
+    subheading: "text-sky-400 text-center desktop:text-left",
+    intro: "[&_a:hover]:text-sky-400",
+    badges: "mt-8 justify-center md:mt-[52px] desktop:justify-start",
+    // A single badge is treated as a strip of logos and sized like one
+    badgeItem: "only:w-full md:only:w-4/5 desktop:only:w-full desktop:only:max-w-160",
+    badge: "h-[50px] w-full object-contain md:h-20",
+    media: "items-end desktop:relative desktop:min-h-[630px]",
+    photo: "h-[310px] object-contain object-bottom md:h-[400px] desktop:absolute desktop:inset-0 desktop:h-full",
+    videoUrl: "pb-14",
+  },
+  standard: {
+    section: "bg-[#0d1142] text-white",
+    background: "bg-[#0d1142]/90",
+    layout: `gap-10 items-center py-16 md:py-24 ${photo || videoUrl ? "desktop:grid-cols-2" : ""}`,
+    heading: "font-display font-semibold text-[45px] leading-[54px] tracking-[-0.675px] md:text-[90px] md:leading-[99px] md:tracking-[-1.13px] text-center md:text-left",
+    eyebrow: "text-sky-400 text-center md:text-left",
+    subheading: "text-sky-400 text-center md:text-left",
+    intro: "[&_a:hover]:text-sky-400 text-center md:mx-0 md:text-left",
+    media: "items-center",
+    photo: "h-auto rounded-lg",
+  },
+  centered: {
+    section: "bg-[#0d1142] text-white",
+    background: "bg-[#0d1142]/70",
+    layout: "gap-10 py-20 text-center md:py-28",
+    content: "mx-auto max-w-3xl items-center",
+    heading: "font-display font-bold text-4xl leading-tight md:text-6xl",
+    eyebrow: "text-sky-400",
+    subheading: "text-sky-400",
+    intro: "[&_a:hover]:text-sky-400 text-center lg:text-left",
+  },
+  fade: {
+    section: "bg-white text-black",
+    background: "bg-linear-to-b from-white/40 via-white/80 to-white",
+    layout: "gap-10 py-24 text-center md:py-36",
+    content: "mx-auto max-w-3xl items-center",
+    heading: "font-display font-bold text-4xl leading-tight md:text-6xl",
+    eyebrow: "text-blue-600",
+    subheading: "text-blue-600",
+    intro: "[&_a:hover]:text-blue-600",
+  },
+};
+
+/** The shared classes for an element plus the ones for the current variant */
+const classes = (element: Element) =>
+  [heroVariants.base[element], heroVariants[variant][element]].filter(Boolean).join(" ");
+---
+
+<section class={classes("section")}>
+  {
+    background?.asset && (
+      <>
+        <img
+          class={classes("backgroundImage")}
+          style={{ objectPosition: focalPoint(background) }}
+          src={urlFor(background).width(1600).auto("format").quality(80).url()}
+          srcset={buildSrcSet(background, [640, 1200, 1600, 2400])}
+          sizes="100vw"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class={classes("background")} />
+      </>
+    )
+  }
+
+  <div class={classes("layout")}>
+    <div class={classes("content")}>
+      {eyebrow && (
+        <p class={classes("eyebrow")}>
+          {eyebrow}
+        </p>
+      )}
+      <h1 class={classes("heading")}>
+        {heading}
+      </h1>
+      {subheading && (
+        <p class={classes("subheading")}>
+          {subheading}
+        </p>
+      )}
+      {intro && (
+        <div class={classes("intro")}>
+          <PortableText value={intro} />
+        </div>
+      )}
+
+      {showCategories && (
+        <ul class={classes("categories")}>
+          {videoCategories!.map((category) => (
+            <li class={classes("category")}>{category.title}</li>
+          ))}
+        </ul>
+      )}
+
+      {showBadges && (
+        <ul class={classes("badges")}>
+          {badges!.filter((badge) => badge.asset).map((badge) => {
+            const logo = (
+              <img
+                class={classes("badge")}
+                src={urlFor(badge).height(96).auto("format").url()}
+                alt={stegaClean(badge.alt) ?? ""}
+              />
+            );
+            return <li class={classes("badgeItem")}>{badge.url ? <a href={stegaClean(badge.url)}>{logo}</a> : logo}</li>;
+          })}
+        </ul>
+      )}
+    </div>
+
+    {photo && (
+      <div class={classes("media")}>
+        <img
+          class={classes("photo")}
+          src={urlFor(photo).width(900).auto("format").quality(85).url()}
+          srcset={buildSrcSet(photo, [450, 900, 1200], 85)}
+          sizes="(max-width: 768px) 100vw, 560px"
+          width={photo.width}
+          height={photo.height}
+          alt={stegaClean(photo.alt) ?? ""}
+          loading="eager"
+        />
+      </div>
+    )}
+
+    {videoUrl && (
+      <div class={classes("videoUrl")}>
+        <VideoPlayer url={videoUrl} title={stegaClean(heading)} />
+      </div>
+    )}
+  </div>
+</section>

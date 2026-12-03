@@ -1,0 +1,44 @@
+---
+interface Props {
+  /** A YouTube or Vimeo link, or the address of a video file */
+  url: string;
+  /** Accessible name for the embedded player */
+  title?: string;
+  /** Image shown before a video file plays */
+  poster?: string;
+  class?: string;
+}
+
+const { url, title = "Video", poster, class: className } = Astro.props;
+
+function toEmbedUrl(link: string) {
+  const youtube = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
+  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}`;
+  const vimeo = link.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+  return undefined;
+}
+
+const embedUrl = toEmbedUrl(url);
+---
+
+{
+  embedUrl ? (
+    <iframe
+      class:list={["aspect-video w-full rounded-lg border-0", className]}
+      src={embedUrl}
+      title={title}
+      allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+    />
+  ) : (
+    <video
+      class:list={["aspect-video w-full rounded-lg", className]}
+      src={url}
+      poster={poster}
+      aria-label={title}
+      controls
+      preload="metadata"
+    />
+  )
+}

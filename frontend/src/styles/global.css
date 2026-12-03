@@ -5,6 +5,11 @@
   --font-sans: "Inter", sans-serif;
   --font-serif: "PT Serif", serif;
   --font-mono: "IBM Plex Mono", monospace;
+  --font-body: "Montserrat", sans-serif;
+  --font-display: "Baskervville", serif;
+
+  /* Wider than a tablet (1025px), in rem so it sorts correctly after md */
+  --breakpoint-desktop: 64.0625rem;
 
   --color-white: #fff;
   --color-black: #101112;

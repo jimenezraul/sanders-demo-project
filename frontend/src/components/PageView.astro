@@ -1,0 +1,26 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import Layout from "../layouts/Layout.astro";
+import { urlFor } from "../utils/image";
+import type { Page } from "../utils/sanity";
+import Hero from "./sections/Hero.astro";
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+
+const ogImage = page.seo?.ogImage
+  ? urlFor(page.seo.ogImage).width(1200).height(630).fit("crop").auto("format").quality(80).url()
+  : undefined;
+---
+
+<Layout
+  title={stegaClean(page.seo?.metaTitle || page.title) || "Page"}
+  description={stegaClean(page.seo?.metaDescription)}
+  image={ogImage}
+  fullWidth
+>
+  {page.sections?.map((section) => section._type === "hero" && <Hero section={section} />)}
+</Layout>
