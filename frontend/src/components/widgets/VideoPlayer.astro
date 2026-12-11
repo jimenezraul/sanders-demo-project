@@ -11,24 +11,41 @@ interface Props {
 
 const { url, title = "Video", poster, class: className } = Astro.props;
 
-function toEmbedUrl(link: string) {
-  const youtube = link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
-  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}`;
-  const vimeo = link.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
-  return undefined;
-}
+const youtubeId = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
+const vimeoId = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
 
-const embedUrl = toEmbedUrl(url);
+const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 ---
 
 {
-  embedUrl ? (
+  youtubeId ? (
+    // Shows the thumbnail and loads the YouTube player only on click. Loading the
+    // player up front is slow, and inside the Studio's Presentation preview it can
+    // stay black because the preview frame doesn't pass permissions on to it.
+    <button
+      type="button"
+      class:list={["video-facade group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-lg border-0 bg-black p-0", className]}
+      data-embed={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`}
+      data-title={title}
+      aria-label={`Play video: ${title}`}
+    >
+      <img
+        class="absolute inset-0 h-full w-full object-cover"
+        src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
+        alt=""
+        loading="lazy"
+      />
+      <span class="absolute left-1/2 top-1/2 flex h-16 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-black/70 transition-colors group-hover:bg-red-600">
+        <svg viewBox="0 0 24 24" class="ml-1 h-8 w-8 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+    </button>
+  ) : vimeoId ? (
     <iframe
       class:list={["aspect-video w-full rounded-lg border-0", className]}
-      src={embedUrl}
+      src={`https://player.vimeo.com/video/${vimeoId}`}
       title={title}
-      allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+      allow={allow}
+      referrerpolicy="strict-origin-when-cross-origin"
       allowfullscreen
     />
   ) : (
@@ -42,3 +59,22 @@ const embedUrl = toEmbedUrl(url);
     />
   )
 }
+
+<script>
+  const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+  // Event delegation, so it also works after Presentation swaps in new content
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>(".video-facade");
+    if (!button?.dataset.embed) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.src = button.dataset.embed;
+    iframe.title = button.dataset.title ?? "Video";
+    iframe.allow = allow;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+    iframe.className = button.className.replace(/\b(video-facade|group|cursor-pointer|bg-black|p-0)\b/g, "");
+    button.replaceWith(iframe);
+  });
+</script>

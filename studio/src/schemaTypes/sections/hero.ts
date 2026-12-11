@@ -91,6 +91,16 @@ export default defineType({
                     type: 'image',
                     options: { hotspot: true, collapsible: false },
                     hidden: ({ parent }) => parent?.type !== 'photo',
+                    // Checked here rather than on the alt field, because here `parent` is the
+                    // media object, so a photo left over after switching to Video is skipped.
+                    // `path` puts the error on the Alt Text input.
+                    validation: (rule) =>
+                        rule.custom((photo: { asset?: unknown; alt?: string } | undefined, { parent }) => {
+                            if ((parent as { type?: string } | undefined)?.type !== 'photo') return true
+                            return photo?.asset && !photo.alt
+                                ? { message: 'Alt text is required', path: ['alt'] }
+                                : true
+                        }),
                     components: {
                         field: (props) => props.children,
                     },
@@ -99,11 +109,6 @@ export default defineType({
                             name: 'alt',
                             title: 'Alt Text',
                             type: 'string',
-                            validation: (rule) =>
-                                rule.custom((alt, context) => {
-                                    const photo = context.parent as { asset?: unknown } | undefined
-                                    return photo?.asset && !alt ? 'Alt text is required' : true
-                                }),
                         }),
                     ],
                 }),
