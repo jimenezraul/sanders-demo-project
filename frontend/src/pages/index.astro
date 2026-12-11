@@ -1,10 +1,10 @@
 ---
 import PageView from "../components/PageView.astro";
 import Layout from "../layouts/Layout.astro";
-import { getPage } from "../utils/sanity";
+import { getHomePage } from "../utils/sanity";
 
-// The home page is the Page document with the slug "/"
-const page = await getPage("/");
+// The home page is the "Home Page" singleton document
+const page = await getHomePage();
 ---
 
 {
@@ -13,7 +13,7 @@ const page = await getPage("/");
   ) : (
     <Layout title="Home" fullWidth>
       <p class="px-5 py-24 text-center">
-        No home page yet. In the Studio, create a Page with the slug <strong>/</strong>.
+        No home page yet. In the Studio, open <strong>Home Page</strong> and publish it.
       </p>
     </Layout>
   )

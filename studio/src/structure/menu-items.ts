@@ -10,8 +10,20 @@ import {
     CaseIcon,
     EarthAmericasIcon,
     VideoIcon,
-    SyncIcon
+    SyncIcon,
+    HomeIcon
 } from '@sanity/icons'
+
+export const homePageMenuItem = (S: StructureBuilder): ListItemBuilder =>
+    S.listItem()
+        .title('Home Page')
+        .icon(HomeIcon)
+        .child(
+            S.document()
+                .schemaType('homePage')
+                .documentId('homePage')
+                .title('Home Page')
+        )
 
 export const pageMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()

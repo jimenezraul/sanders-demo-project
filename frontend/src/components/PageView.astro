@@ -2,11 +2,11 @@
 import { stegaClean } from "@sanity/client/stega";
 import Layout from "../layouts/Layout.astro";
 import { urlFor } from "../utils/image";
-import type { Page } from "../utils/sanity";
+import type { HomePage, Page } from "../utils/sanity";
 import Hero from "./sections/Hero.astro";
 
 interface Props {
-  page: Page;
+  page: Page | HomePage;
 }
 
 const { page } = Astro.props;

@@ -1,4 +1,5 @@
 // Pages
+import homePage from './home-page'
 import page from './page'
 import practiceArea from './practice-area'
 import news from './news'
@@ -18,6 +19,7 @@ import video from './video'
 import redirect from './redirect'
 
 export default [
+    homePage,
     page,
     practiceArea,
     news,

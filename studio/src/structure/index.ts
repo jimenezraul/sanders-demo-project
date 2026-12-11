@@ -2,6 +2,7 @@ import type { StructureResolver } from 'sanity/structure'
 
 // Import the menu items for the structure
 import {
+    homePageMenuItem,
     pageMenuItem,
     practiceAreaMenuItem,
     newsMenuItem,
@@ -19,6 +20,8 @@ export const structure: StructureResolver = (S) => {
     return S.list()
         .title('The Sanders Law Firm')
         .items([
+            homePageMenuItem(S),
+            
             dividerMenuItem(S, 'Documents'),
 
             pageMenuItem(S),

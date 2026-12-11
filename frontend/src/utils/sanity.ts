@@ -51,28 +51,38 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
+// Shared projection for page-builder documents (page and homePage)
+const pageProjection = `{
+  ...,
+  sections[] {
+    ...,
+    _type == "hero" => {
+      background ${imageProjection},
+      media {
+        ...,
+        photo ${imageProjection}
+      },
+      "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
+      "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+    }
+  },
+  seo {
+    ...,
+    ogImage ${imageProjection}
+  }
+}`;
+
 export async function getPage(slug: string): Promise<Page | null> {
   return loadQuery<Page | null>(
-    groq`*[_type == "page" && slug.current == $slug][0] {
-      ...,
-      sections[] {
-        ...,
-        _type == "hero" => {
-          background ${imageProjection},
-          media {
-            ...,
-            photo ${imageProjection}
-          },
-          "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
-          "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
-        }
-      },
-      seo {
-        ...,
-        ogImage ${imageProjection}
-      }
-    }`,
+    groq`*[_type == "page" && slug.current == $slug][0] ${pageProjection}`,
     { slug },
+  );
+}
+
+// The home page is a singleton document with the fixed ID "homePage"
+export async function getHomePage(): Promise<HomePage | null> {
+  return loadQuery<HomePage | null>(
+    groq`*[_type == "homePage" && _id == "homePage"][0] ${pageProjection}`,
   );
 }
 
@@ -141,6 +151,14 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
+  sections?: (HeroSection | OtherSection)[];
+  seo?: Seo;
+}
+
+export interface HomePage {
+  _id: string;
+  _type: "homePage";
+  title?: string;
   sections?: (HeroSection | OtherSection)[];
   seo?: Seo;
 }

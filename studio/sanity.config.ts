@@ -32,7 +32,7 @@ export default defineConfig({
           },
           {
             route: '/',
-            filter: () => `_type == "page" && slug.current == "/"`,
+            filter: () => `_type == "homePage" && _id == "homePage"`,
           },
           {
             route: '/:slug',
@@ -42,6 +42,10 @@ export default defineConfig({
         // Maps page and post documents to their preview URLs,
         // so editors can jump straight to the preview from the Studio.
         locations: {
+          homePage: defineLocations({
+            message: 'This document is used to render the home page',
+            locations: [{title: 'Home', href: '/'}],
+          }),
           page: defineLocations({
             select: {title: 'title', slug: 'slug.current'},
             resolve: (doc) => ({
