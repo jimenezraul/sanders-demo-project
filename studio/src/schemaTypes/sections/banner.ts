@@ -46,8 +46,8 @@ export default defineType({
     preview: {
         select: { title: 'heading', variant: 'variant' },
         prepare: ({ title, variant }) => ({
-            title: title || 'Text + Media',
-            subtitle: variant ? `Text + Media · ${variant}` : 'Text + Media',
+            title: title || 'Banner',
+            subtitle: variant ? `Banner · ${variant}` : 'Banner',
         }),
     },
 })
