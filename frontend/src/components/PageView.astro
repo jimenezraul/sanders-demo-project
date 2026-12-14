@@ -3,6 +3,7 @@ import { stegaClean } from "@sanity/client/stega";
 import Layout from "../layouts/Layout.astro";
 import { urlFor } from "../utils/image";
 import type { HomePage, Page } from "../utils/sanity";
+import Banner from "./sections/Banner.astro";
 import Hero from "./sections/Hero.astro";
 
 interface Props {
@@ -22,5 +23,16 @@ const ogImage = page.seo?.ogImage
   image={ogImage}
   fullWidth
 >
-  {page.sections?.map((section) => section._type === "hero" && <Hero section={section} />)}
+  {
+    page.sections?.map((section) => {
+      switch (section._type) {
+        case "hero":
+          return <Hero section={section} />;
+        case "banner":
+          return <Banner section={section} />;
+        default:
+          return null;
+      }
+    })
+  }
 </Layout>

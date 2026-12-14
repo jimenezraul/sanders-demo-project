@@ -1,0 +1,86 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../utils/image";
+import type { BannerSection } from "../../utils/sanity";
+
+interface Props {
+  section: BannerSection;
+}
+
+const { section } = Astro.props;
+const { heading, text, icon } = section;
+
+// stegaClean strips the invisible visual editing characters before comparing
+const variant = stegaClean(section.variant) ?? "light";
+const isDark = variant === "dark";
+
+// The phone number comes from Site Settings and is only fetched when "Show Phone" is on
+const phone = stegaClean(section.phone);
+
+// Turns letters into their phone keypad digits, so a vanity number like
+// "(833) Sanders" dials 8337263377
+const keypad: Record<string, string> = {
+  abc: "2", def: "3", ghi: "4", jkl: "5", mno: "6", pqrs: "7", tuv: "8", wxyz: "9",
+};
+const toDigit = (char: string) =>
+  Object.entries(keypad).find(([letters]) => letters.includes(char.toLowerCase()))?.[1] ?? "";
+const phoneHref = phone
+  ? `tel:${phone.replace(/[a-z]/gi, toDigit).replace(/[^\d+]/g, "")}`
+  : undefined;
+---
+
+<section
+  class:list={[
+    "px-5 py-8",
+    isDark ? "bg-[#0d1142] text-white" : "bg-blue-400 text-[#0d1142]",
+  ]}
+>
+  <div
+    class="mx-auto flex w-full flex-col justify-content-center items-center gap-6 text-center md:flex-row md:gap-10"
+  >
+    <h2
+      class="m-0 font-display text-3xl font-bold leading-tight md:text-5xl text-white uppercase"
+    >
+      {heading}
+    </h2>
+
+    {
+      icon?.asset && (
+        <img
+          class="h-16 w-16 shrink-0 object-contain md:h-20 md:w-20"
+          src={urlFor(icon).width(160).auto("format").url()}
+          width={80}
+          height={80}
+          alt=""
+          loading="lazy"
+        />
+      )
+    }
+    {
+      text && (
+        <p
+          class:list={[
+            "mb-0 mt-3 font-body text-lg",
+            isDark ? "text-white/80" : "text-[#0d1142]/80",
+          ]}
+        >
+          {text}
+        </p>
+      )
+    }
+
+    {
+      phoneHref && (
+        <a
+          href={phoneHref}
+          class="inline-flex shrink-0 text-white/80 items-center gap-3 rounded-full px-7 py-4 font-body text-lg font-bold no-underline transition-colors"
+        >
+          Call (833) SANDERS
+        </a>
+      )
+    }
+    {
+
+    }
+  </div>
+</section>

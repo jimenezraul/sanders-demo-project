@@ -64,6 +64,10 @@ const pageProjection = `{
       },
       "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
       "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+    },
+    _type == "banner" => {
+      icon ${imageProjection},
+      "phone": select(showPhone == true => *[_type == "settings"][0].phone)
     }
   },
   seo {
@@ -141,8 +145,20 @@ export interface HeroSection {
 }
 
 /** Section types that don't have a frontend component yet */
+export interface BannerSection {
+  _type: "banner";
+  _key: string;
+  variant?: "light" | "dark";
+  heading?: string;
+  text?: string;
+  icon?: SanityImage;
+  showPhone?: boolean;
+  /** The phone number from Site Settings when "Show Phone" is on, otherwise null */
+  phone?: string | null;
+}
+
 export interface OtherSection {
-  _type: "banner" | "oneColumn" | "twoColumn";
+  _type: "oneColumn" | "twoColumn";
   _key: string;
 }
 
@@ -151,7 +167,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | OtherSection)[];
   seo?: Seo;
 }
 
@@ -159,6 +175,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | OtherSection)[];
   seo?: Seo;
 }
