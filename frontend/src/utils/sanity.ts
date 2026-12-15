@@ -318,8 +318,8 @@ export interface ButtonWidget {
   /** For "Phone number from Settings", the query fills in a tel: URL */
   url?: string;
   variant?: "light" | "dark";
-  /** "auto" follows the alignment of the section around it */
-  align?: "auto" | "left" | "center" | "right";
+  /** "auto" follows the alignment of the section around it, "full" stretches the button */
+  align?: "auto" | "left" | "center" | "right" | "full";
 }
 
 export interface DividerWidget {

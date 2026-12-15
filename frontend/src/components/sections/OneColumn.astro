@@ -30,8 +30,14 @@ const boxClass =
   "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
 // Full: everything runs edge to edge, except text and buttons (marked data-text), which
-// stay in that same centered column
-const fullClass = "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl";
+// stay in that same centered column. A Full button (data-button-full) has square corners and
+// cancels the side padding to touch the page edges; as the last item, it also cancels the
+// section's bottom padding (py-16 md:py-24) to sit flush at the bottom
+const fullClass = [
+  "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl",
+  "*:data-button-full:-mx-5 md:*:data-button-full:-mx-10 *:data-button-full:*:rounded-none",
+  "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
+].join(" ");
 
 const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass, width === "full" && fullClass]
   .filter(Boolean)

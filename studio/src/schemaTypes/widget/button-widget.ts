@@ -45,7 +45,7 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
-            description: 'Light for dark backgrounds, Dark for light backgrounds.',
+            description: 'Light is white, Dark is blue. Light stands out most on dark backgrounds.',
             options: {
                 list: [
                     { title: 'Light', value: 'light' },
@@ -67,11 +67,12 @@ export default defineType({
                     { title: 'Left', value: 'left' },
                     { title: 'Center', value: 'center' },
                     { title: 'Right', value: 'right' },
+                    { title: 'Full', value: 'full' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
             },
-            description: 'Auto follows the alignment of the section the button is in.',
+            description: 'Auto follows the alignment of the section the button is in. Full stretches the button as wide as the cards, or edge to edge at the bottom of a One Column section set to Full.',
             initialValue: 'auto',
         }),
     ],
