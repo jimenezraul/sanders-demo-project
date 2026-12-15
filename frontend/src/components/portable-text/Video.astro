@@ -1,0 +1,17 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../utils/image";
+import type { VideoEmbedWidget } from "../../utils/sanity";
+import VideoPlayer from "../widgets/VideoPlayer.astro";
+
+// The Video widget from rich text: a YouTube or Vimeo link, or an uploaded file
+interface Props {
+  node: VideoEmbedWidget;
+}
+
+const { node } = Astro.props;
+const url = stegaClean(node.source) === "hosted" ? node.fileUrl : stegaClean(node.url);
+const poster = node.poster?.asset ? urlFor(node.poster).width(1200).auto("format").url() : undefined;
+---
+
+{url && <VideoPlayer url={url} poster={poster} />}

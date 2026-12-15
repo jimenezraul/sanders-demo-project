@@ -1,0 +1,32 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { TwoColumnSection } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
+
+interface Props {
+  section: TwoColumnSection;
+}
+
+const { section } = Astro.props;
+
+// stegaClean strips the invisible visual editing characters before comparing
+const variant = stegaClean(section.variant) ?? "feature";
+const width = stegaClean(section.width) ?? "box";
+---
+
+<section
+  aria-label={stegaClean(section.name)}
+  data-feature={variant === "feature" ? "" : undefined}
+  class:list={["py-16 md:py-24", variant === "feature" ? "bg-gray-100" : "bg-white"]}
+>
+  <div
+    class:list={[
+      "grid items-start gap-12 px-5 md:px-10 lg:grid-cols-2 lg:gap-16",
+      // Box keeps the content in a centered column; Full lets it run edge to edge
+      width === "box" && "mx-auto max-w-7xl",
+    ]}
+  >
+    <RichText value={section.leftcolumn} />
+    <RichText value={section.rightColumn} />
+  </div>
+</section>

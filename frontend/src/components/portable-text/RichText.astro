@@ -1,0 +1,41 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { RichTextValue } from "../../utils/sanity";
+import NoWinNoFee from "../widgets/NoWinNoFee.astro";
+import Block from "./Block.astro";
+import Columns from "./Columns.astro";
+import Link from "./Link.astro";
+import List from "./List.astro";
+import Nothing from "./Nothing.astro";
+import Video from "./Video.astro";
+
+// Renders rich text from the Studio (blockContent and columnContent), widgets included.
+// Fetch it with richTextProjection from utils/sanity so links and videos are resolved.
+interface Props {
+  value?: RichTextValue | null;
+  class?: string;
+}
+
+const { value, class: className } = Astro.props;
+
+const components = {
+  block: Block,
+  list: List,
+  mark: { link: Link },
+  type: {
+    videoEmbed: Video,
+    noWinNoFee: NoWinNoFee,
+    columnsWidget: Columns,
+    // Not built yet: renders nothing until the lawyer card carousel exists
+    lawyerCards: Nothing,
+  },
+};
+---
+
+{
+  value?.length ? (
+    <div class:list={["space-y-5", className]}>
+      <PortableText value={value} components={components} />
+    </div>
+  ) : null
+}

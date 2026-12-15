@@ -5,6 +5,7 @@ import { urlFor } from "../utils/image";
 import type { HomePage, Page } from "../utils/sanity";
 import Banner from "./sections/Banner.astro";
 import Hero from "./sections/Hero.astro";
+import TwoColumn from "./sections/TwoColumn.astro";
 
 interface Props {
   page: Page | HomePage;
@@ -30,6 +31,8 @@ const ogImage = page.seo?.ogImage
           return <Hero section={section} />;
         case "banner":
           return <Banner section={section} />;
+        case "twoColumn":
+          return <TwoColumn section={section} />;
         default:
           return null;
       }

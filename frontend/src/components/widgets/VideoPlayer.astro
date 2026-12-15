@@ -19,12 +19,9 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
 
 {
   youtubeId ? (
-    // Shows the thumbnail and loads the YouTube player only on click. Loading the
-    // player up front is slow, and inside the Studio's Presentation preview it can
-    // stay black because the preview frame doesn't pass permissions on to it.
     <button
       type="button"
-      class:list={["video-facade group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-lg border-0 bg-black p-0", className]}
+      class:list={["video-facade group relative block aspect-video w-full cursor-pointer overflow-hidden border-0 bg-black p-0", className]}
       data-embed={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1`}
       data-title={title}
       aria-label={`Play video: ${title}`}
@@ -35,7 +32,7 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
         alt=""
         loading="lazy"
       />
-      <span class="absolute left-1/2 top-1/2 flex h-16 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-black/70 transition-colors group-hover:bg-red-600">
+      <span class="absolute left-1/2 top-1/2 flex h-16 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-black/70 transition-colors group-hover:bg-red-600">
         <svg viewBox="0 0 24 24" class="ml-1 h-8 w-8 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
       </span>
     </button>

@@ -51,14 +51,31 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
-// Portable text with links resolved: a link set to "Phone number from Settings"
-// gets its href from the Settings phone, so changing it there updates every link
-const portableTextProjection = `{
+// Rich text items, resolved for the frontend:
+// - a link set to "Phone number from Settings" gets its href from the Settings phone,
+//   so changing it there updates every link
+// - an uploaded video gets its file URL and poster dimensions
+const richTextItemProjection = `
   ...,
   markDefs[] {
     ...,
     _type == "link" && linkType == "phone" => {
       "href": "tel:" + *[_type == "settings"][0].phone
+    }
+  },
+  _type == "videoEmbed" => {
+    "fileUrl": file.asset->url,
+    poster ${imageProjection}
+  }
+`;
+
+// Use as `field[] ${richTextProjection}`. Also resolves the content of Columns widgets
+const richTextProjection = `{
+  ${richTextItemProjection},
+  _type == "columnsWidget" => {
+    columns[] {
+      ...,
+      content[] { ${richTextItemProjection} }
     }
   }
 }`;
@@ -69,7 +86,7 @@ const pageProjection = `{
   sections[] {
     ...,
     _type == "hero" => {
-      intro[] ${portableTextProjection},
+      intro[] ${richTextProjection},
       background ${imageProjection},
       media {
         ...,
@@ -77,6 +94,13 @@ const pageProjection = `{
       },
       "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
       "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+    },
+    _type == "twoColumn" => {
+      leftcolumn[] ${richTextProjection},
+      rightColumn[] ${richTextProjection}
+    },
+    _type == "oneColumn" => {
+      content[] ${richTextProjection}
     },
     _type == "banner" => {
       icon ${imageProjection},
@@ -222,8 +246,49 @@ export interface BannerSection {
   phone?: string | null;
 }
 
+export interface VideoEmbedWidget {
+  _type: "videoEmbed";
+  _key: string;
+  source?: "youtube" | "vimeo" | "hosted";
+  url?: string;
+  /** URL of the uploaded file, when source is "hosted" */
+  fileUrl?: string | null;
+  poster?: SanityImage | null;
+}
+
+export interface ColumnsWidget {
+  _type: "columnsWidget";
+  _key: string;
+  columns?: { _key: string; content?: RichTextValue }[];
+}
+
+export interface LawyerCardsWidget {
+  _type: "lawyerCards";
+  _key: string;
+}
+
+/** Rich text from blockContent or columnContent: text blocks and widgets */
+export type RichTextValue = (
+  | PortableTextBlock
+  | VideoEmbedWidget
+  | ColumnsWidget
+  | NoWinNoFeeWidget
+  | LawyerCardsWidget
+)[];
+
+export interface TwoColumnSection {
+  _type: "twoColumn";
+  _key: string;
+  width?: "full" | "box";
+  variant?: "feature" | "standard";
+  /** Section name, used as its accessible label */
+  name?: string;
+  leftcolumn?: RichTextValue | null;
+  rightColumn?: RichTextValue | null;
+}
+
 export interface OtherSection {
-  _type: "oneColumn" | "twoColumn";
+  _type: "oneColumn";
   _key: string;
 }
 
@@ -232,7 +297,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | TwoColumnSection | OtherSection)[];
   seo?: Seo;
 }
 
@@ -240,6 +305,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | TwoColumnSection | OtherSection)[];
   seo?: Seo;
 }
