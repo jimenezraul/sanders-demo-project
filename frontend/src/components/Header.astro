@@ -1,0 +1,306 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../utils/image";
+import Caret from "./Caret.astro";
+import type { NavigationLink, Settings } from "../utils/sanity";
+
+interface Props {
+  settings: Settings | null;
+}
+
+const { settings } = Astro.props;
+const { siteTitle, logo, navigation, headerExtraLink, headerTagline, headerSearch } = settings ?? {};
+
+// GROQ returns null, not undefined, for empty fields, so a destructuring default wouldn't apply
+const items = (navigation ?? [])
+  .map((item) => ({ ...item, children: (item.children ?? []).filter((child) => child.title && child.url) }))
+  .filter((item) => item.title && (item.url || item.children.length));
+
+const href = (link: NavigationLink) => stegaClean(link.url) || undefined;
+const linkTarget = (link: NavigationLink) =>
+  /^https?:\/\//.test(href(link) ?? "") ? { target: "_blank", rel: "noopener noreferrer" } : {};
+const isCurrent = (link: NavigationLink) => href(link) === Astro.url.pathname;
+
+// The link always dials the digits. The label can be a vanity number like "(833) SANDERS"
+const digits = stegaClean(settings?.phone)?.replace(/\D/g, "");
+const phoneLabel = settings?.phoneLabel || settings?.phone;
+const extraLink = headerExtraLink?.title && headerExtraLink.url ? headerExtraLink : undefined;
+const showSearch = stegaClean(headerSearch) === true;
+const searchHeading = stegaClean(settings?.searchHeading) || "Looking for something?";
+const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search articles and pages...";
+---
+
+<header class="relative z-50 font-body">
+  {/* Top strip: tagline and phone */}
+  {
+    (headerTagline || digits) && (
+      <div class="bg-indigo-900 text-white">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-5 py-2 md:px-10">
+          {headerTagline && <span class="text-sm uppercase md:text-base">{headerTagline}</span>}
+          {digits && (
+            <a href={`tel:${digits}`} class="text-lg uppercase text-white no-underline hover:underline md:text-xl">
+              {phoneLabel}
+            </a>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  {/* Main bar: logo, navigation, search, language link */}
+  <div class="border-b border-gray-800 bg-white">
+    <div class="mx-auto flex max-w-7xl items-center gap-8 px-5 py-4 md:px-10">
+      <a href="/" class="shrink-0" aria-label={stegaClean(siteTitle) ?? "Home"}>
+        {
+          logo?.asset ? (
+            <img
+              class="h-7 w-auto md:h-9"
+              src={urlFor(logo).height(72).auto("format").url()}
+              width={logo.width}
+              height={logo.height}
+              alt={stegaClean(siteTitle) ?? "Home"}
+            />
+          ) : (
+            <span class="text-xl font-bold uppercase text-gray-800">{siteTitle}</span>
+          )
+        }
+      </a>
+
+      <nav aria-label="Main" class="ml-auto hidden lg:block">
+        <ul class="m-0 flex list-none items-center gap-8 p-0">
+          {
+            items.map((item) => (
+              <li class="group relative">
+                {href(item) ? (
+                  <a
+                    href={href(item)}
+                    {...linkTarget(item)}
+                    aria-current={isCurrent(item) ? "page" : undefined}
+                    class="flex items-center gap-3 py-2 text-lg text-gray-800 no-underline transition-colors hover:text-blue-500 aria-[current=page]:text-blue-500"
+                  >
+                    {item.title}
+                    {item.children.length > 0 && <Caret />}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    class="flex cursor-default items-center gap-3 border-0 bg-transparent p-0 py-2 font-body text-lg text-gray-800 transition-colors group-hover:text-blue-500"
+                  >
+                    {item.title}
+                    <Caret />
+                  </button>
+                )}
+
+                {/* Dropdown: opens on hover, and on keyboard focus */}
+                {item.children.length > 0 && (
+                  <ul class="invisible absolute left-0 top-full m-0 min-w-60 list-none border-t-2 border-blue-500 bg-white p-0 py-2 opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={href(child)}
+                          {...linkTarget(child)}
+                          aria-current={isCurrent(child) ? "page" : undefined}
+                          class="block px-5 py-2.5 text-base text-gray-800 no-underline transition-colors hover:bg-gray-100 hover:text-blue-500 aria-[current=page]:text-blue-500"
+                        >
+                          {child.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-7 lg:ml-12">
+        {
+          showSearch && (
+            <button
+              type="button"
+              class="search-toggle flex size-7 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
+              aria-haspopup="dialog"
+              aria-label="Search"
+            >
+              <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5 21 21" stroke-linecap="round" />
+              </svg>
+            </button>
+          )
+        }
+        {
+          extraLink && (
+            <a
+              href={href(extraLink)}
+              {...linkTarget(extraLink)}
+              class="hidden text-base text-gray-800 no-underline transition-colors hover:text-blue-500 md:inline"
+            >
+              {extraLink.title}
+            </a>
+          )
+        }
+        {
+          items.length > 0 && (
+            <button
+              type="button"
+              class="menu-toggle flex size-10 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-gray-800 lg:hidden"
+              aria-controls="mobile-menu"
+              aria-expanded="false"
+              aria-label="Open menu"
+            >
+              <svg class="menu-open size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg class="menu-close hidden size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )
+        }
+      </div>
+    </div>
+
+    {/* Mobile menu: dropdowns become expandable sections */}
+    {
+      items.length > 0 && (
+        <nav id="mobile-menu" aria-label="Main" class="hidden border-t border-gray-200 bg-white lg:hidden">
+          <ul class="m-0 flex list-none flex-col p-0 px-5 py-2 md:px-10">
+            {items.map((item) =>
+              item.children.length > 0 ? (
+                <li>
+                  <details class="group/sub">
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-lg text-gray-800 [&::-webkit-details-marker]:hidden">
+                      {item.title}
+                      <span class="transition-transform group-open/sub:rotate-180">
+                        <Caret />
+                      </span>
+                    </summary>
+                    <ul class="m-0 list-none border-l-2 border-blue-500 p-0 pb-2 pl-4">
+                      {href(item) && (
+                        <li>
+                          <a href={href(item)} {...linkTarget(item)} class="block py-2 text-base text-gray-800 no-underline hover:text-blue-500">
+                            All {item.title}
+                          </a>
+                        </li>
+                      )}
+                      {item.children.map((child) => (
+                        <li>
+                          <a
+                            href={href(child)}
+                            {...linkTarget(child)}
+                            aria-current={isCurrent(child) ? "page" : undefined}
+                            class="block py-2 text-base text-gray-800 no-underline hover:text-blue-500 aria-[current=page]:text-blue-500"
+                          >
+                            {child.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ) : (
+                <li>
+                  <a
+                    href={href(item)}
+                    {...linkTarget(item)}
+                    aria-current={isCurrent(item) ? "page" : undefined}
+                    class="block py-3 text-lg text-gray-800 no-underline hover:text-blue-500 aria-[current=page]:text-blue-500"
+                  >
+                    {item.title}
+                  </a>
+                </li>
+              )
+            )}
+            {extraLink && (
+              <li class="md:hidden">
+                <a href={href(extraLink)} {...linkTarget(extraLink)} class="block py-3 text-lg text-gray-800 no-underline hover:text-blue-500">
+                  {extraLink.title}
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+</header>
+
+{/* Full-screen search, opened by the search button */}
+{
+  showSearch && (
+    <dialog
+      id="header-search"
+      aria-label={searchHeading}
+      class="m-0 size-full max-h-none max-w-none border-0 bg-indigo-900 p-0 text-white open:flex backdrop:bg-indigo-900"
+    >
+      <button
+        type="button"
+        class="search-close absolute right-5 top-5 flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-white/10 md:right-10 md:top-10"
+        aria-label="Close search"
+      >
+        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+
+      <div class="search-content m-auto w-full max-w-2xl px-5 text-center">
+        <h2 class="m-0 font-display text-5xl font-semibold leading-tight md:text-7xl">{searchHeading}</h2>
+        <form action="/search" method="get" role="search" class="relative mt-10">
+          <label for="header-search-input" class="sr-only">{searchHeading}</label>
+          <input
+            id="header-search-input"
+            type="search"
+            name="q"
+            placeholder={searchPlaceholder}
+            class="h-15 w-full rounded border-0 bg-white pl-7 pr-16 font-body text-lg text-blue-950 shadow-2xl outline-none placeholder:text-blue-950/80"
+          />
+          <button
+            type="submit"
+            class="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
+            aria-label="Search"
+          >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5 21 21" stroke-linecap="round" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </dialog>
+  )
+}
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const search = document.getElementById("header-search") as HTMLDialogElement | null;
+
+    // Search: open the full-screen dialog
+    if (target?.closest(".search-toggle")) {
+      search?.showModal();
+      search?.querySelector("input")?.focus();
+      return;
+    }
+
+    // Search: close with the X, or by clicking the blue area around the form
+    if (search?.open && (target?.closest(".search-close") || !target?.closest(".search-content"))) {
+      search.close();
+      return;
+    }
+
+    // Mobile menu: open and close
+    const toggle = target?.closest<HTMLButtonElement>(".menu-toggle");
+    if (!toggle) return;
+
+    const menu = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.querySelector(".menu-open")?.classList.toggle("hidden", open);
+    toggle.querySelector(".menu-close")?.classList.toggle("hidden", !open);
+    menu?.classList.toggle("hidden", !open);
+  });
+</script>

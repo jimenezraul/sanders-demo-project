@@ -66,6 +66,20 @@ export default defineType({
             options: { layout: 'grid' },
         }),
         defineField({
+            name: 'headerTagline',
+            title: 'Header Tagline',
+            description: 'Short text in the strip above the header, like "Free consultation 24/7".',
+            type: 'string',
+            group: 'navigation',
+        }),
+        defineField({
+            name: 'phoneLabel',
+            title: 'Phone Label',
+            description: 'How the phone number is shown, like "(833) SANDERS". The link always dials the Phone number.',
+            type: 'string',
+            group: 'navigation',
+        }),
+        defineField({
             name: 'navigation',
             title: 'Navigation',
             type: 'array',

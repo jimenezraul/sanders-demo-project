@@ -90,6 +90,48 @@ export async function getHomePage(): Promise<HomePage | null> {
   );
 }
 
+// Site-wide header data from the Settings singleton
+export async function getSettings(): Promise<Settings | null> {
+  return loadQuery<Settings | null>(
+    groq`*[_type == "settings"][0] {
+      siteTitle,
+      logo ${imageProjection},
+      phone,
+      phoneLabel,
+      headerTagline,
+      headerSearch,
+      searchHeading,
+      searchPlaceholder,
+      navigation,
+      headerExtraLink
+    }`,
+  );
+}
+
+export interface NavigationLink {
+  _key?: string;
+  title?: string;
+  url?: string;
+}
+
+export interface NavigationItem extends NavigationLink {
+  /** Links shown in a dropdown under this item */
+  children?: NavigationLink[] | null;
+}
+
+export interface Settings {
+  siteTitle?: string;
+  logo?: SanityImage;
+  phone?: string;
+  phoneLabel?: string;
+  headerTagline?: string;
+  headerSearch?: boolean;
+  searchHeading?: string;
+  searchPlaceholder?: string;
+  navigation?: NavigationItem[] | null;
+  headerExtraLink?: NavigationItem | null;
+}
+
 export interface SanityImage {
   _type: "image";
   asset?: { _ref: string; _type: "reference" };

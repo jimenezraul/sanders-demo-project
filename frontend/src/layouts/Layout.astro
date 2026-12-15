@@ -1,12 +1,14 @@
 ---
 import { VisualEditing } from "@sanity/astro/visual-editing";
 import "../styles/global.css";
+import Header from "../components/Header.astro";
+import { getSettings } from "../utils/sanity";
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
-  /** Render the page content edge to edge, without the blog header and footer */
+  /** Render the page content edge to edge, without the blog column and footer */
   fullWidth?: boolean;
 }
 
@@ -16,6 +18,8 @@ const canonicalURL = Astro.url;
 // Enable visual editing overlays when the env variable is set to "true"
 const visualEditingEnabled =
   import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === "true";
+
+const settings = await getSettings();
 ---
 
 <!doctype html>
@@ -56,6 +60,7 @@ const visualEditingEnabled =
   </head>
   <body>
     <VisualEditing enabled={visualEditingEnabled} />
+    <Header settings={settings} />
     {
       fullWidth ? (
         <main>
@@ -63,10 +68,7 @@ const visualEditingEnabled =
         </main>
       ) : (
     <div class="mx-auto sm:max-w-3xl sm:px-5">
-      <header class="fixed left-0 right-0 top-0 z-10 flex border-b border-gray-200 bg-white px-1 sm:static sm:border-b-0 sm:bg-transparent sm:my-3 sm:py-2">
-        <a class="font-extrabold text-lg leading-5 pl-2 my-3 no-underline text-black sm:my-3 sm:mb-2 sm:text-2xl" href="/">Astro + Sanity</a>
-      </header>
-      <main class="mt-[45px] sm:mt-0">
+      <main>
         <slot />
       </main>
       <footer class="flex justify-end px-3 sm:my-3">
