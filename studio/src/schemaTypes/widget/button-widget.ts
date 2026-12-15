@@ -63,6 +63,7 @@ export default defineType({
             type: 'string',
             options: {
                 list: [
+                    { title: 'Auto', value: 'auto' },
                     { title: 'Left', value: 'left' },
                     { title: 'Center', value: 'center' },
                     { title: 'Right', value: 'right' },
@@ -70,7 +71,8 @@ export default defineType({
                 layout: 'radio',
                 direction: 'horizontal',
             },
-            initialValue: 'left',
+            description: 'Auto follows the alignment of the section the button is in.',
+            initialValue: 'auto',
         }),
     ],
     preview: {

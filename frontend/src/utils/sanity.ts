@@ -274,7 +274,15 @@ export interface ButtonWidget {
   /** For "Phone number from Settings", the query fills in a tel: URL */
   url?: string;
   variant?: "light" | "dark";
-  align?: "left" | "center" | "right";
+  /** "auto" follows the alignment of the section around it */
+  align?: "auto" | "left" | "center" | "right";
+}
+
+export interface DividerWidget {
+  _type: "dividerWidget";
+  _key: string;
+  /** 1 to 3 lines */
+  lines?: number;
 }
 
 export interface LawyerCardsWidget {
@@ -289,6 +297,7 @@ export type RichTextValue = (
   | ColumnsWidget
   | NoWinNoFeeWidget
   | ButtonWidget
+  | DividerWidget
   | LawyerCardsWidget
 )[];
 
@@ -303,9 +312,24 @@ export interface TwoColumnSection {
   rightColumn?: RichTextValue | null;
 }
 
-export interface OtherSection {
+export interface DividerSection {
+  _type: "dividerSection";
+  _key: string;
+  /** 1 to 3 lines */
+  lines?: number;
+  variant?: "feature" | "standard";
+  width?: "full" | "box";
+}
+
+export interface OneColumnSection {
   _type: "oneColumn";
   _key: string;
+  width?: "full" | "box";
+  align?: "left" | "center" | "right";
+  variant?: "feature" | "standard";
+  /** Section name, used as its accessible label */
+  name?: string;
+  content?: RichTextValue | null;
 }
 
 export interface Page {
@@ -313,7 +337,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | TwoColumnSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection)[];
   seo?: Seo;
 }
 
@@ -321,6 +345,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | TwoColumnSection | OtherSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection)[];
   seo?: Seo;
 }

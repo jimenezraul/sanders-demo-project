@@ -1,0 +1,22 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { DividerSection } from "../../utils/sanity";
+import Divider from "../widgets/Divider.astro";
+
+interface Props {
+  section: DividerSection;
+}
+
+const { section } = Astro.props;
+
+// stegaClean strips the invisible visual editing characters before comparing
+const variant = stegaClean(section.variant) ?? "feature";
+const width = stegaClean(section.width) ?? "box";
+---
+
+{/* No vertical padding: the sections above and below already have their own */}
+<div class:list={[variant === "feature" ? "bg-gray-100" : "bg-white"]}>
+  <div class:list={["px-5 md:px-10", width === "box" && "mx-auto max-w-7xl"]}>
+    <Divider widget={{ _type: "dividerWidget", _key: section._key, lines: section.lines }} />
+  </div>
+</div>

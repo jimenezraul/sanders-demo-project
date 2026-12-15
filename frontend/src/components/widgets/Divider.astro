@@ -1,0 +1,17 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { DividerWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: DividerWidget;
+  widget?: DividerWidget;
+}
+
+const { lines } = Astro.props.node ?? Astro.props.widget ?? {};
+const count = Math.min(Math.max(Number(stegaClean(lines)) || 2, 1), 3);
+---
+
+<div role="separator" class="flex w-full flex-col gap-1 py-2">
+  {Array.from({ length: count }, () => <span class="block h-px w-full bg-royal"></span>)}
+</div>

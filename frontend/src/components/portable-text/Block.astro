@@ -1,8 +1,7 @@
 ---
 import type { BlockProps } from "astro-portabletext/types";
 
-// Text styles from the Studio's rich text editor (blockContent).
-// Inside a section marked data-feature (Two Column, Feature variant), H2s use Montserrat.
+// Text styles from the Studio's rich text editor (blockContent)
 type Props = BlockProps;
 
 const { node } = Astro.props;
@@ -19,7 +18,7 @@ const style = node.style ?? "normal";
       <slot />
     </h1>
   ) : style === "h2" ? (
-    <h2 class="font-display text-3xl font-semibold leading-tight text-indigo-900 md:text-5xl in-data-feature:font-body in-data-feature:font-bold">
+    <h2 class="font-body text-3xl font-bold leading-tight text-navy md:text-5xl">
       <slot />
     </h2>
   ) : style === "h3" ? (

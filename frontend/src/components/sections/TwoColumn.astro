@@ -16,7 +16,6 @@ const width = stegaClean(section.width) ?? "box";
 
 <section
   aria-label={stegaClean(section.name)}
-  data-feature={variant === "feature" ? "" : undefined}
   class:list={["py-16 md:py-24", variant === "feature" ? "bg-gray-100" : "bg-white"]}
 >
   <div

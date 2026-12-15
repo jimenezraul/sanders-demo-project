@@ -8,6 +8,7 @@ export const pageBuilderType = defineType({
         defineArrayMember({ type: "banner" }),
         defineArrayMember({ type: "oneColumn" }),
         defineArrayMember({ type: "twoColumn" }),
+        defineArrayMember({ type: "dividerSection" }),
     ],
     options: {
         insertMenu: {

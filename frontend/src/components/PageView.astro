@@ -4,7 +4,9 @@ import Layout from "../layouts/Layout.astro";
 import { urlFor } from "../utils/image";
 import type { HomePage, Page } from "../utils/sanity";
 import Banner from "./sections/Banner.astro";
+import DividerSection from "./sections/DividerSection.astro";
 import Hero from "./sections/Hero.astro";
+import OneColumn from "./sections/OneColumn.astro";
 import TwoColumn from "./sections/TwoColumn.astro";
 
 interface Props {
@@ -31,8 +33,12 @@ const ogImage = page.seo?.ogImage
           return <Hero section={section} />;
         case "banner":
           return <Banner section={section} />;
+        case "oneColumn":
+          return <OneColumn section={section} />;
         case "twoColumn":
           return <TwoColumn section={section} />;
+        case "dividerSection":
+          return <DividerSection section={section} />;
         default:
           return null;
       }

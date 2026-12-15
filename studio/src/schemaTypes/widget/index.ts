@@ -3,6 +3,7 @@ import lawyerCards from './lawyer-cards'
 import columnsWidget from './columns-widget'
 import noWinNoFee from './no-win-no-fee'
 import buttonWidget from './button-widget'
+import dividerWidget from './divider-widget'
 
 export default [
     videoEmbed,
@@ -10,4 +11,5 @@ export default [
     columnsWidget,
     noWinNoFee,
     buttonWidget,
+    dividerWidget,
 ]

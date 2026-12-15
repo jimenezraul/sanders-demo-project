@@ -15,16 +15,18 @@ const href = stegaClean(url);
 const isExternal = /^https?:\/\//.test(href ?? "");
 const isLight = stegaClean(variant) === "light";
 
+// Auto (or unset) has no class, so the button follows the text alignment around it
 const alignment = {
-  left: "justify-start",
-  center: "justify-center",
-  right: "justify-end",
-}[stegaClean(align) ?? "left"];
+  auto: undefined,
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+}[stegaClean(align) ?? "auto"];
 ---
 
 {
   label && href && (
-    <div class:list={["flex", alignment]}>
+    <div class={alignment}>
       <a
         href={href}
         target={isExternal ? "_blank" : undefined}

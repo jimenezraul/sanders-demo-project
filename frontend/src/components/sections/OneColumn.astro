@@ -1,0 +1,33 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { OneColumnSection } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
+
+interface Props {
+  section: OneColumnSection;
+}
+
+const { section } = Astro.props;
+
+// stegaClean strips the invisible visual editing characters before comparing
+const variant = stegaClean(section.variant) ?? "feature";
+const width = stegaClean(section.width) ?? "box";
+
+// Box keeps the text in a readable centered column; Full lets it run edge to edge
+const alignment = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+}[stegaClean(section.align) ?? "left"];
+
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && "mx-auto max-w-4xl"]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<section
+  aria-label={stegaClean(section.name)}
+  class:list={["py-16 md:py-24", variant === "feature" ? "bg-gray-100" : "bg-white"]}
+>
+  <RichText value={section.content} class={contentClass} />
+</section>
