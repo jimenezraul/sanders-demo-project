@@ -28,6 +28,15 @@ export default defineType({
             },
         }),
         defineField({
+            name: 'publishedAt',
+            title: 'Published At',
+            type: 'datetime',
+            group: 'header',
+            description: 'Shown on the news card. The newest news appear first.',
+            initialValue: () => new Date().toISOString(),
+            validation: (Rule) => Rule.required(),
+        }),
+        defineField({
             name: 'category',
             title: 'Category',
             type: 'reference',
@@ -63,9 +72,18 @@ export default defineType({
             group: 'seo',
         }),
     ],
+    orderings: [
+        {
+            title: 'Newest first',
+            name: 'publishedAtDesc',
+            by: [{field: 'publishedAt', direction: 'desc'}],
+        },
+    ],
     preview: {
         select: {
             title: 'title',
+            subtitle: 'category.title',
+            media: 'mainImage',
         },
     },
 })

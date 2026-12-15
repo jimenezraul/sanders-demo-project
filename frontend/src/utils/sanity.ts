@@ -137,10 +137,25 @@ const richTextProjection = `{
 }`;
 
 // Shared projection for page-builder documents (page and homePage)
+const newsCardProjection = `{
+  _id,
+  title,
+  "slug": slug.current,
+  publishedAt,
+  "category": category->title,
+  "image": mainImage ${imageProjection}
+}`;
+
 const pageProjection = `{
   ...,
   sections[] {
     ...,
+    _type == "recentNews" => {
+      "items": select(
+        count(news) > 0 => news[]->${newsCardProjection},
+        *[_type == "news" && defined(publishedAt)] | order(publishedAt desc)[0...3] ${newsCardProjection}
+      )
+    },
     _type == "hero" => {
       intro[] ${richTextProjection},
       background ${imageProjection},
@@ -431,6 +446,27 @@ export interface TwoColumnSection {
   rightColumn?: RichTextValue | null;
 }
 
+export interface NewsCard {
+  _id: string;
+  title: string;
+  slug: string;
+  publishedAt?: string;
+  category?: string;
+  image?: SanityImage | null;
+}
+
+export interface RecentNewsSection {
+  _type: "recentNews";
+  _key: string;
+  variant?: "feature" | "standard" | "dark";
+  eyebrow?: string;
+  heading?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+  /** The picked news, or the 3 newest when none are picked */
+  items?: (NewsCard | null)[] | null;
+}
+
 export interface DividerSection {
   _type: "dividerSection";
   _key: string;
@@ -456,7 +492,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection)[];
   seo?: Seo;
 }
 
@@ -464,6 +500,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection)[];
   seo?: Seo;
 }

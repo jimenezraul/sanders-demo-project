@@ -1,5 +1,7 @@
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString("en-US", {
+    // The firm's time zone, so the day is the same wherever the server runs
+    timeZone: "America/New_York",
     month: "long",
     day: "numeric",
     year: "numeric",

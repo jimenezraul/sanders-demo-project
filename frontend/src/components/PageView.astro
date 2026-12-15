@@ -7,6 +7,7 @@ import Banner from "./sections/Banner.astro";
 import DividerSection from "./sections/DividerSection.astro";
 import Hero from "./sections/Hero.astro";
 import OneColumn from "./sections/OneColumn.astro";
+import RecentNews from "./sections/RecentNews.astro";
 import TwoColumn from "./sections/TwoColumn.astro";
 
 interface Props {
@@ -39,6 +40,8 @@ const ogImage = page.seo?.ogImage
           return <TwoColumn section={section} />;
         case "dividerSection":
           return <DividerSection section={section} />;
+        case "recentNews":
+          return <RecentNews section={section} />;
         default:
           return null;
       }
