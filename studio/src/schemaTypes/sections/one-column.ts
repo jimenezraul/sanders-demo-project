@@ -9,10 +9,11 @@ export default defineType({
             name: 'width',
             title: 'Width',
             type: 'string',
+            description: 'How wide cards and carousels can get. Text and buttons always stay in a centered column.',
             options: {
                 list: [
                     { title: 'Full', value: 'full' },
-                    { title: 'Box', value: 'box' }
+                    { title: 'Box', value: 'box' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',

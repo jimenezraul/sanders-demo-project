@@ -23,13 +23,17 @@ const alignment = {
   right: "text-right",
 }[stegaClean(section.align) ?? "left"];
 
-// Box: the section spans the same container as the other sections (max-w-7xl), but text
+// Box: the section spans the same container as the other sections (max-w-360), but text
 // and most widgets stay in a readable centered column (max-w-4xl). Items marked data-wide,
-// like the case results carousel, use the full container. Full lets everything run edge to edge.
+// like the case results carousel, use the full container.
 const boxClass =
-  "mx-auto max-w-7xl *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
+  "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
-const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass]
+// Full: everything runs edge to edge, except text and buttons (marked data-text), which
+// stay in that same centered column
+const fullClass = "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl";
+
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass, width === "full" && fullClass]
   .filter(Boolean)
   .join(" ");
 ---

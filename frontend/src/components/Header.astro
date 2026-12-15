@@ -35,7 +35,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
   {
     (headerTagline || digits) && (
       <div class="bg-indigo-900 text-white">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-5 py-2 md:px-10">
+        <div class="mx-auto flex max-w-360 flex-wrap items-baseline justify-center gap-x-4 gap-y-1 px-5 py-2 md:px-10">
           {headerTagline && <span class="text-sm uppercase md:text-base">{headerTagline}</span>}
           {digits && (
             <a href={`tel:${digits}`} class="text-lg uppercase text-white no-underline hover:underline md:text-xl">
@@ -49,7 +49,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
 
   {/* Main bar: logo, navigation, search, language link */}
   <div class="border-b border-gray-800 bg-white">
-    <div class="mx-auto flex max-w-7xl items-center gap-8 px-5 py-4 md:px-10">
+    <div class="mx-auto flex max-w-360 items-center gap-8 px-5 py-4 md:px-10">
       <a href="/" class="shrink-0" aria-label={stegaClean(siteTitle) ?? "Home"}>
         {
           logo?.asset ? (
