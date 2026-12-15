@@ -36,12 +36,31 @@ const components = {
     lawyerCards: Nothing,
   },
 };
+
+// Spacing: consecutive text blocks (eyebrow, headings, paragraphs, lists) are grouped and
+// sit 20px apart; widgets and text groups sit 60px apart from each other.
+type Item = RichTextValue[number];
+const groups: { key: string; items: Item[]; isText: boolean }[] = [];
+for (const item of value ?? []) {
+  const isText = item._type === "block";
+  const last = groups.at(-1);
+  if (isText && last?.isText) last.items.push(item);
+  else groups.push({ key: item._key ?? String(groups.length), items: [item], isText });
+}
 ---
 
 {
-  value?.length ? (
-    <div class:list={["flex flex-col gap-5", className]}>
-      <PortableText value={value} components={components} />
+  groups.length > 0 && (
+    <div class:list={["flex flex-col gap-15", className]}>
+      {groups.map((group) =>
+        group.isText ? (
+          <div class="flex flex-col gap-5 mt-2.5">
+            <PortableText value={group.items} components={components} />
+          </div>
+        ) : (
+          <PortableText value={group.items} components={components} />
+        ),
+      )}
     </div>
-  ) : null
+  )
 }
