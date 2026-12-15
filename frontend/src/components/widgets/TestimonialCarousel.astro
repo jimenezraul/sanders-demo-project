@@ -21,7 +21,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
     <div class="relative" data-carousel data-wide>
       {/* Cards: 1 per view on phones, 2 on tablets, 3 on desktop. Swipe or scroll sideways */}
       <ul
-        class="-mx-1.25 my-0 flex list-none snap-x snap-mandatory overflow-x-auto scroll-smooth p-0 scrollbar-none"
+        class="-mx-1.25 my-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
         data-carousel-track
         aria-label="Testimonials"
       >
@@ -58,7 +58,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
       </ul>
 
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
-      <div class="mt-5 hidden items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose testimonials page"></div>
+      <div class="mt-5 hidden flex-wrap items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose testimonials page"></div>
     </div>
   )
 }

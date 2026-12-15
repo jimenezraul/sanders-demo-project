@@ -31,6 +31,12 @@
   }
 }
 
+/* Sanity's visual editing boxes follow the cards of a moving carousel off the side of the
+   screen. Clipping them keeps phones from zooming out to a wider page */
+sanity-visual-editing > * {
+  overflow-x: clip;
+}
+
 html {
   background-color: var(--color-white);
   font-family: var(--font-sans);

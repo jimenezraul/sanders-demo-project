@@ -4,8 +4,11 @@
 // Imported from each carousel component's <script>; Astro bundles it once per page.
 // Dots: one per page of cards (cards per page comes from the slide width).
 // Clicking a dot scrolls to that page; the dot for the visible page is highlighted.
+// Looping: copies of the first cards sit after the last one. Moving on from the last page
+// slides forward onto the copies, then jumps to the real first page, which looks identical.
 const AUTOPLAY_MS = 5000;
-const DOT_CLASS = "size-4 cursor-pointer rounded-full border-0 p-0 transition-colors";
+const MAX_PER_PAGE = 4;
+const DOT_CLASS = "size-4 shrink-0 cursor-pointer rounded-full border-0 p-0 transition-colors";
 const ACTIVE = ["bg-royal", "in-data-dark:bg-white"];
 const INACTIVE = [
   "bg-royal/25",
@@ -19,13 +22,33 @@ function setUp(carousel: HTMLElement) {
   const dots = carousel.querySelector<HTMLElement>("[data-carousel-dots]");
   if (!track || !dots) return;
 
-  const cardWidth = () => track.querySelector("li")?.getBoundingClientRect().width || track.clientWidth;
+  const cards = Array.from(track.children) as HTMLElement[];
+  const copies = cards.slice(0, MAX_PER_PAGE).map((card) => {
+    const copy = card.cloneNode(true) as HTMLElement;
+    copy.inert = true;
+    copy.ariaHidden = "true";
+    copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+    return copy;
+  });
+  track.append(...copies);
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const cardWidth = () => cards[0]?.getBoundingClientRect().width || track.clientWidth;
   const perPage = () => Math.max(1, Math.round(track.clientWidth / cardWidth()));
-  const pageCount = () => Math.ceil(track.children.length / perPage());
+  const pageCount = () => Math.ceil(cards.length / perPage());
+  const overflows = () => cards.length > perPage();
+  /** Scroll position of the last page, which is always filled with real cards */
+  const lastLeft = () => Math.max(0, cards.length - perPage()) * cardWidth();
+
+  const scrollTo = (left: number) =>
+    track.scrollTo({ left, behavior: reducedMotion.matches ? "instant" : "smooth" });
+  const goTo = (page: number) => scrollTo(Math.min(page * perPage() * cardWidth(), lastLeft()));
 
   const currentPage = () => {
-    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-    return atEnd ? pageCount() - 1 : Math.round(track.scrollLeft / (cardWidth() * perPage()));
+    // Over halfway onto the copies counts as the first page again
+    if (track.scrollLeft > (cards.length - 0.5) * cardWidth()) return 0;
+    if (track.scrollLeft >= lastLeft() - 1) return pageCount() - 1;
+    return Math.round(track.scrollLeft / (cardWidth() * perPage()));
   };
 
   const highlight = () => {
@@ -41,9 +64,18 @@ function setUp(carousel: HTMLElement) {
   // Rebuilds the dots, since the number of pages changes with the screen size
   const build = () => {
     const pages = pageCount();
-    const overflows = track.scrollWidth > track.clientWidth + 1;
-    dots.classList.toggle("hidden", !overflows);
-    dots.classList.toggle("flex", overflows);
+    const loops = overflows();
+    dots.classList.toggle("hidden", !loops);
+    dots.classList.toggle("flex", loops);
+    // One page of copies is enough. Scrolling can rest on the pages of real cards or on the
+    // first copy, never on a mix of the two
+    copies.forEach((copy, index) => {
+      copy.hidden = !loops || index >= perPage();
+      copy.style.scrollSnapAlign = index === 0 ? "" : "none";
+    });
+    cards.forEach((card, index) => {
+      card.style.scrollSnapAlign = index <= cards.length - perPage() ? "" : "none";
+    });
     if (dots.children.length !== pages) {
       dots.replaceChildren(
         ...Array.from({ length: pages }, (_, index) => {
@@ -51,9 +83,7 @@ function setUp(carousel: HTMLElement) {
           dot.type = "button";
           dot.className = DOT_CLASS;
           dot.setAttribute("aria-label", `Page ${index + 1} of ${pages}`);
-          dot.addEventListener("click", () =>
-            track.scrollTo({ left: index * perPage() * cardWidth() }),
-          );
+          dot.addEventListener("click", () => goTo(index));
           return dot;
         }),
       );
@@ -61,23 +91,44 @@ function setUp(carousel: HTMLElement) {
     highlight();
   };
 
-  track.addEventListener("scroll", highlight, { passive: true });
+  // Once scrolling rests on the copies, swap to the real first page. Waits for a pause in
+  // scroll events, since older Safari versions have no "scrollend" event
+  let settle: number | undefined;
+  let touching = false;
+  const onSettled = () => {
+    window.clearTimeout(settle);
+    settle = window.setTimeout(() => {
+      if (!touching && overflows() && track.scrollLeft >= cards.length * cardWidth() - 2) {
+        track.scrollTo({ left: 0, behavior: "instant" });
+      }
+    }, 120);
+  };
+  track.addEventListener("scroll", () => { highlight(); onSettled(); }, { passive: true });
+  track.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach((type) =>
+    track.addEventListener(type, () => { touching = false; onSettled(); }),
+  );
+
   new ResizeObserver(build).observe(track);
   build();
 
-  setUpAutoplay(carousel, track, () => {
-    const pages = pageCount();
-    const next = (currentPage() + 1) % pages;
-    track.scrollTo({ left: next * perPage() * cardWidth() });
-  });
+  if (!reducedMotion.matches) {
+    setUpAutoplay(carousel, track, overflows, () => {
+      if (currentPage() === pageCount() - 1) scrollTo(cards.length * cardWidth());
+      else goTo(currentPage() + 1);
+    });
+  }
 }
 
-// Autoplay: moves one page every 5 seconds and loops back to the start.
-// Pauses while the visitor hovers, touches or has keyboard focus inside, and while
-// the tab is hidden. Never runs for visitors who ask for reduced motion.
-function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () => void) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+// Autoplay: moves one page every 5 seconds and loops.
+// Pauses while the visitor hovers with a mouse, touches or has keyboard focus inside, and
+// while the tab is hidden. Never runs for visitors who ask for reduced motion.
+function setUpAutoplay(
+  carousel: HTMLElement,
+  track: HTMLElement,
+  overflows: () => boolean,
+  advance: () => void,
+) {
   let timer: number | undefined;
   let hovered = false;
   let focused = false;
@@ -87,24 +138,31 @@ function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () =>
     window.clearInterval(timer);
     timer = undefined;
   };
+  // Always waits a full interval before moving again
   const start = () => {
     stop();
-    const overflows = track.scrollWidth > track.clientWidth + 1;
     // Keep an opened review ("Show More") in place while it is being read
     const isReading = carousel.querySelector('[aria-expanded="true"]') !== null;
-    if (!overflows || isReading || hovered || focused || touched || document.hidden) return;
+    if (!overflows() || isReading || hovered || focused || touched || document.hidden) return;
     timer = window.setInterval(advance, AUTOPLAY_MS);
   };
 
-  carousel.addEventListener("mouseenter", () => { hovered = true; stop(); });
-  carousel.addEventListener("mouseleave", () => { hovered = false; start(); });
-  carousel.addEventListener("focusin", () => { focused = true; stop(); });
-  carousel.addEventListener("focusout", () => { focused = false; start(); });
-  // After a swipe, wait a full interval before moving again
-  carousel.addEventListener("touchstart", () => { touched = true; stop(); }, { passive: true });
-  carousel.addEventListener("touchend", () => {
-    window.setTimeout(() => { touched = false; start(); }, AUTOPLAY_MS);
+  // Phones also report a tap as hover and focus, and never report the end of it. Only a
+  // real mouse and keyboard focus count, so a tap doesn't stop autoplay for good
+  carousel.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") { hovered = true; stop(); }
   });
+  carousel.addEventListener("pointerleave", () => { hovered = false; start(); });
+  carousel.addEventListener("focusin", (event) => {
+    focused = (event.target as HTMLElement).matches(":focus-visible");
+    start();
+  });
+  carousel.addEventListener("focusout", () => { focused = false; start(); });
+  carousel.addEventListener("click", start);
+  carousel.addEventListener("touchstart", () => { touched = true; stop(); }, { passive: true });
+  ["touchend", "touchcancel"].forEach((type) =>
+    carousel.addEventListener(type, () => { touched = false; start(); }),
+  );
   document.addEventListener("visibilitychange", start);
   new ResizeObserver(start).observe(track);
   start();

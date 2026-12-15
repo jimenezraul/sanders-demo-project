@@ -150,6 +150,10 @@ const pageProjection = `{
   ...,
   sections[] {
     ...,
+    _type == "caseReview" => {
+      "phone": *[_type == "settings"][0].phone,
+      "phoneLabel": *[_type == "settings"][0].phoneLabel
+    },
     _type == "recentNews" => {
       "items": select(
         count(news) > 0 => news[]->${newsCardProjection},
@@ -467,6 +471,19 @@ export interface RecentNewsSection {
   items?: (NewsCard | null)[] | null;
 }
 
+export interface CaseReviewSection {
+  _type: "caseReview";
+  _key: string;
+  eyebrow?: string;
+  heading?: string;
+  text?: string;
+  consentText?: string;
+  buttonLabel?: string;
+  /** From Settings, shown when the form can't be sent */
+  phone?: string | null;
+  phoneLabel?: string | null;
+}
+
 export interface DividerSection {
   _type: "dividerSection";
   _key: string;
@@ -492,7 +509,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseReviewSection)[];
   seo?: Seo;
 }
 
@@ -500,6 +517,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseReviewSection)[];
   seo?: Seo;
 }

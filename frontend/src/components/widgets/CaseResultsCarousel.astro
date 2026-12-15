@@ -30,7 +30,7 @@ const id = `case-results-${widget?._key ?? "carousel"}`;
       {/* Cards: 1 per view on phones, 2 on tablets, 3 on desktop. Swipe or scroll sideways */}
       <ul
         id={id}
-        class="-mx-1 my-0 flex list-none snap-x snap-mandatory overflow-x-auto scroll-smooth p-0 scrollbar-none"
+        class="-mx-1 my-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
         data-carousel-track
         aria-label="Case results"
       >
@@ -64,7 +64,7 @@ const id = `case-results-${widget?._key ?? "carousel"}`;
       </ul>
 
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
-      <div class="mt-8 hidden items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose case results page"></div>
+      <div class="mt-8 hidden flex-wrap items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose case results page"></div>
     </div>
   )
 }

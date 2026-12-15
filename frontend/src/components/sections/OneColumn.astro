@@ -36,6 +36,8 @@ const boxClass =
 const fullClass = [
   "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl",
   "*:data-button-full:-mx-5 md:*:data-button-full:-mx-10 *:data-button-full:*:rounded-none",
+  // The section hides overflow, so the keyboard focus ring goes inside the button
+  "*:data-button-full:*:focus-visible:outline-2 *:data-button-full:*:focus-visible:outline-current *:data-button-full:*:focus-visible:-outline-offset-4",
   "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
 ].join(" ");
 
@@ -47,7 +49,7 @@ const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass, w
 <section
   aria-label={stegaClean(section.name)}
   data-dark={variant === "dark" ? "" : undefined}
-  class:list={["py-16 md:py-24", background]}
+  class:list={["overflow-hidden py-16 md:py-24", background]}
 >
   <RichText value={section.content} class={contentClass} />
 </section>
