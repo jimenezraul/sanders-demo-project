@@ -51,12 +51,25 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
+// Portable text with links resolved: a link set to "Phone number from Settings"
+// gets its href from the Settings phone, so changing it there updates every link
+const portableTextProjection = `{
+  ...,
+  markDefs[] {
+    ...,
+    _type == "link" && linkType == "phone" => {
+      "href": "tel:" + *[_type == "settings"][0].phone
+    }
+  }
+}`;
+
 // Shared projection for page-builder documents (page and homePage)
 const pageProjection = `{
   ...,
   sections[] {
     ...,
     _type == "hero" => {
+      intro[] ${portableTextProjection},
       background ${imageProjection},
       media {
         ...,
@@ -130,6 +143,16 @@ export interface Settings {
   searchPlaceholder?: string;
   navigation?: NavigationItem[] | null;
   headerExtraLink?: NavigationItem | null;
+}
+
+/** "No Win No Fee" call-to-action widget from rich text */
+export interface NoWinNoFeeWidget {
+  _type: "noWinNoFee";
+  _key: string;
+  heading?: string;
+  text?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
 }
 
 export interface SanityImage {

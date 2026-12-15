@@ -1,4 +1,45 @@
-import { defineType, defineArrayMember } from 'sanity'
+import { defineType, defineArrayMember, defineField } from 'sanity'
+
+type LinkValue = { linkType?: 'url' | 'phone' } | undefined
+const isPhone = (parent: unknown) => (parent as LinkValue)?.linkType === 'phone'
+
+// Link mark for rich text. Either a URL (a site path like /contact-us, a full URL, tel: or
+// mailto:) or the phone number from Settings, which the frontend query fills in.
+export const linkAnnotation = {
+  title: 'Link',
+  name: 'link',
+  type: 'object',
+  fields: [
+    defineField({
+      title: 'Link To',
+      name: 'linkType',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'URL', value: 'url' },
+          { title: 'Phone number from Settings', value: 'phone' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'url',
+    }),
+    defineField({
+      title: 'URL',
+      name: 'href',
+      type: 'url',
+      description: 'A page on this site like /contact-us, a full URL, tel:5551234567 or mailto:name@example.com',
+      hidden: ({ parent }) => isPhone(parent),
+      // Plain url fields only accept absolute http(s) links, which rejects
+      // site paths, phone links and email links
+      validation: (Rule) =>
+        Rule.uri({
+          allowRelative: true,
+          scheme: ['http', 'https', 'mailto', 'tel'],
+        }).custom((href, { parent }) => (isPhone(parent) || href ? true : 'Add a URL')),
+    }),
+  ],
+}
 
 // Text options and widgets shared by blockContent and columnContent.
 // Column widgets are left out so they can't be nested inside a column.
@@ -22,24 +63,14 @@ export const baseContentMembers = [
         { title: 'Emphasis', value: 'em' },
       ],
       annotations: [
-        {
-          title: 'URL',
-          name: 'link',
-          type: 'object',
-          fields: [
-            {
-              title: 'URL',
-              name: 'href',
-              type: 'url',
-            },
-          ],
-        },
+        linkAnnotation,
       ],
     },
   }),
   // Widgets for the portable text
   defineArrayMember({ type: 'videoEmbed' }),
   defineArrayMember({ type: 'lawyerCards' }),
+  defineArrayMember({ type: 'noWinNoFee' }),
 ]
 
 export default defineType({

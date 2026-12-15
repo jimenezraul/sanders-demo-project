@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { linkAnnotation } from '../objects/blockContent'
 
 const showFor =
     (...variants: string[]) =>
@@ -53,6 +54,14 @@ export default defineType({
                     type: 'block',
                     styles: [{ title: 'Normal', value: 'normal' }],
                     lists: [],
+                    marks: {
+                        decorators: [
+                            { title: 'Strong', value: 'strong' },
+                            { title: 'Emphasis', value: 'em' },
+                            { title: 'Underline', value: 'underline' },
+                        ],
+                        annotations: [linkAnnotation],
+                    },
                 },
             ],
         }),
