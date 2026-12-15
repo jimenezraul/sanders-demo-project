@@ -32,6 +32,7 @@ const focus = (image: PracticeAreaCard["image"]) =>
   items.length > 0 && (
     <ul
       data-wide
+      data-practice-areas
       class:list={[
         "m-0 grid list-none gap-5 p-0 md:grid-cols-2",
         items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
@@ -62,7 +63,7 @@ const focus = (image: PracticeAreaCard["image"]) =>
                   />
                 )}
               </div>
-              <h3 class="m-0 p-5 font-body text-xl font-bold leading-6 md:text-3xl md:leading-none">
+              <h3 class="m-0 px-2.5 py-5 font-body text-xl font-bold leading-6 md:text-3xl md:leading-none lg:text-2xl lg:leading-none xl:text-3xl xl:leading-none">
                 {first}
                 {rest && (
                   <>

@@ -9,13 +9,16 @@ interface Props {
 
 const { section } = Astro.props;
 
-// Dark sections get data-dark, which turns the rich text inside light (in-data-dark: classes).
-// stegaClean strips the invisible visual editing characters before comparing
+// data-dark turns the text inside light
 const variant = stegaClean(section.variant) ?? "feature";
 const width = stegaClean(section.width) ?? "box";
 
 const background =
-  { feature: "bg-gray-100", standard: "bg-white", dark: "bg-navy" }[variant] ?? "bg-white";
+  { 
+    feature: "bg-gray-100", 
+    standard: "bg-white", 
+    dark: "bg-navy" 
+  }[variant] ?? "bg-white";
 
 const alignment = {
   left: "text-left",
@@ -23,20 +26,15 @@ const alignment = {
   right: "text-right",
 }[stegaClean(section.align) ?? "left"];
 
-// Box: the section spans the same container as the other sections (max-w-360), but text
-// and most widgets stay in a readable centered column (max-w-4xl). Items marked data-wide,
-// like the case results carousel, use the full container.
+// Box: text in a centered column, data-wide items use the full container
 const boxClass =
   "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
-// Full: everything runs edge to edge, except text and buttons (marked data-text), which
-// stay in that same centered column. A Full button (data-button-full) has square corners and
-// cancels the side padding to touch the page edges; as the last item, it also cancels the
-// section's bottom padding (py-16 md:py-24) to sit flush at the bottom
+// Full: edge to edge, except text. A Full button touches the page edges and section bottom
 const fullClass = [
   "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl",
+  "md:*:data-practice-areas:-mx-5",
   "*:data-button-full:-mx-5 md:*:data-button-full:-mx-10 *:data-button-full:*:rounded-none",
-  // The section hides overflow, so the keyboard focus ring goes inside the button
   "*:data-button-full:*:focus-visible:outline-2 *:data-button-full:*:focus-visible:outline-current *:data-button-full:*:focus-visible:-outline-offset-4",
   "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
 ].join(" ");
