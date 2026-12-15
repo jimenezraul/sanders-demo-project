@@ -51,6 +51,14 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
+const lawyerCardProjection = `{
+  _id,
+  name,
+  role,
+  "slug": slug.current,
+  photo ${imageProjection}
+}`;
+
 const caseResultCardProjection = `{
   _id,
   title,
@@ -86,6 +94,12 @@ const richTextItemProjection = `
       count(results) > 0 => results[]->${caseResultCardProjection},
       *[_type == "caseResult" && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
         | order(order asc)[0...24] ${caseResultCardProjection}
+    )
+  },
+  _type == "lawyerCards" => {
+    "items": select(
+      count(lawyers) > 0 => lawyers[]->${lawyerCardProjection},
+      *[_type == "lawyer"] | order(order asc) ${lawyerCardProjection}
     )
   }
 `;
@@ -324,9 +338,23 @@ export interface CaseResultsCarouselWidget {
   items?: (CaseResultCard | null)[] | null;
 }
 
+export interface LawyerCard {
+  _id: string;
+  name?: string;
+  role?: string;
+  slug?: string;
+  photo?: SanityImage | null;
+}
+
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
+  /** On unless set to false */
+  autoplay?: boolean;
+  /** Seconds between slides, 5 by default */
+  interval?: number;
+  /** The picked lawyers, or all lawyers by Order when none are picked */
+  items?: (LawyerCard | null)[] | null;
 }
 
 /** Rich text from blockContent or columnContent: text blocks and widgets */

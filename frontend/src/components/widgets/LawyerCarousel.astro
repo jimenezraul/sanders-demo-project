@@ -1,0 +1,78 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { LawyerCard, LawyerCardsWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: LawyerCardsWidget;
+  widget?: LawyerCardsWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+
+// Picked references to deleted lawyers come back as null
+const items = (widget?.items ?? []).filter((item): item is LawyerCard => Boolean(item?.name));
+
+const id = `lawyers-${widget?._key ?? "carousel"}`;
+
+// Autoplay is on unless the editor turned it off; the interval is in seconds
+const autoplay = stegaClean(widget?.autoplay) !== false;
+const intervalMs = Math.min(Math.max(Number(stegaClean(widget?.interval)) || 5, 2), 30) * 1000;
+
+// Cards are cropped to a different shape at each screen size, so keep the editor's
+// hotspot (or the upper middle, where faces usually are) in view
+const focus = (photo: LawyerCard["photo"]) =>
+  photo?.hotspot
+    ? `${Math.round(photo.hotspot.x * 100)}% ${Math.round(photo.hotspot.y * 100)}%`
+    : "50% 25%";
+---
+
+{
+  items.length > 0 && (
+    <div class="lawyer-carousel relative" data-carousel data-wide data-autoplay={autoplay ? intervalMs : undefined}>
+      {/* Cards: 1 per view on phones, 2 on tablets, 4 on desktop. Swipe or scroll sideways */}
+      <ul
+        id={id}
+        class="-mx-2.5 my-0 flex list-none snap-x snap-mandatory overflow-x-auto scroll-smooth p-0 scrollbar-none"
+        data-carousel-track
+        aria-label="Our lawyers"
+      >
+        {items.map((lawyer) => (
+          <li class="shrink-0 basis-full snap-start px-2.5 md:basis-1/2 lg:basis-1/4">
+            <article class="relative aspect-4/5 overflow-hidden bg-gray-500 sm:aspect-8/5 md:aspect-square lg:aspect-4/5">
+              {lawyer.photo?.asset && (
+                <img
+                  src={urlFor(lawyer.photo).width(800).auto("format").quality(80).url()}
+                  srcset={buildSrcSet(lawyer.photo, [400, 600, 800, 1200])}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+                  alt=""
+                  width={lawyer.photo.width}
+                  height={lawyer.photo.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 size-full object-cover"
+                  style={{ objectPosition: focus(lawyer.photo) }}
+                />
+              )}
+
+              <div class="absolute inset-x-0 bottom-0 bg-linear-to-r from-navy/90 via-royal/80 to-royal/60 px-5 py-5 text-left text-white md:px-8 md:py-7 lg:px-5 lg:py-5">
+                <h3 class="m-0 font-body text-xl font-bold leading-tight md:text-3xl lg:text-2xl">{lawyer.name}</h3>
+                {lawyer.role && (
+                  <p class="mb-0 mt-0.5 font-body text-base font-normal tracking-wide md:text-lg lg:text-base">{lawyer.role}</p>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
+      <div class="mt-8 hidden items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose lawyers page"></div>
+    </div>
+  )
+}
+
+<script>
+  import "../../scripts/carousel";
+</script>

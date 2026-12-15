@@ -4,12 +4,12 @@ import type { RichTextValue } from "../../utils/sanity";
 import Button from "../widgets/Button.astro";
 import CaseResultsCarousel from "../widgets/CaseResultsCarousel.astro";
 import Divider from "../widgets/Divider.astro";
+import LawyerCarousel from "../widgets/LawyerCarousel.astro";
 import NoWinNoFee from "../widgets/NoWinNoFee.astro";
 import Block from "./Block.astro";
 import Columns from "./Columns.astro";
 import Link from "./Link.astro";
 import List from "./List.astro";
-import Nothing from "./Nothing.astro";
 import Video from "./Video.astro";
 
 // Renders rich text from the Studio (blockContent and columnContent), widgets included.
@@ -32,8 +32,7 @@ const components = {
     dividerWidget: Divider,
     caseResultsCarousel: CaseResultsCarousel,
     columnsWidget: Columns,
-    // Not built yet: renders nothing until the lawyer card carousel exists
-    lawyerCards: Nothing,
+    lawyerCards: LawyerCarousel,
   },
 };
 
