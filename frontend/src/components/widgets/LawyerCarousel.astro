@@ -1,5 +1,4 @@
 ---
-import { stegaClean } from "@sanity/client/stega";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import type { LawyerCard, LawyerCardsWidget } from "../../utils/sanity";
 
@@ -16,9 +15,6 @@ const items = (widget?.items ?? []).filter((item): item is LawyerCard => Boolean
 
 const id = `lawyers-${widget?._key ?? "carousel"}`;
 
-// Autoplay is on unless the editor turned it off; the interval is in seconds
-const autoplay = stegaClean(widget?.autoplay) !== false;
-const intervalMs = Math.min(Math.max(Number(stegaClean(widget?.interval)) || 5, 2), 30) * 1000;
 
 // Cards are cropped to a different shape at each screen size, so keep the editor's
 // hotspot (or the upper middle, where faces usually are) in view
@@ -30,7 +26,7 @@ const focus = (photo: LawyerCard["photo"]) =>
 
 {
   items.length > 0 && (
-    <div class="lawyer-carousel relative" data-carousel data-wide data-autoplay={autoplay ? intervalMs : undefined}>
+    <div class="lawyer-carousel relative" data-carousel data-wide>
       {/* Cards: 1 per view on phones, 2 on tablets, 4 on desktop. Swipe or scroll sideways */}
       <ul
         id={id}

@@ -1,0 +1,26 @@
+---
+import { Image } from "astro:assets";
+import googleLogo from "../../assets/google-logo.webp";
+import type { GoogleReviewsWidget } from "../../utils/sanity";
+import Stars from "../Stars.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: GoogleReviewsWidget;
+  widget?: GoogleReviewsWidget;
+}
+
+const { textBefore, textAfter } = Astro.props.node ?? Astro.props.widget ?? {};
+---
+
+{/* inline-flex, so the line follows the text alignment of the section around it */}
+<div data-text>
+  <div
+    class="inline-flex flex-wrap items-center justify-center gap-2.5 font-body text-base text-navy in-data-dark:text-white md:text-xl"
+  >
+    {textBefore && <span>{textBefore}</span>}
+    <Stars class="h-3 md:h-4" />
+    <Image src={googleLogo} alt="Google" class="h-auto w-24 md:w-35" />
+    {textAfter && <span>{textAfter}</span>}
+  </div>
+</div>

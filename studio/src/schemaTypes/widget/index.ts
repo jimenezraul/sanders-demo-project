@@ -1,6 +1,8 @@
 import videoEmbed from './video-embed'
 import lawyerCards from './lawyer-cards'
 import practiceAreaCards from './practice-area-cards'
+import googleReviews from './google-reviews'
+import testimonialCarousel from './testimonial-carousel'
 import columnsWidget from './columns-widget'
 import noWinNoFee from './no-win-no-fee'
 import buttonWidget from './button-widget'
@@ -11,6 +13,8 @@ export default [
     videoEmbed,
     lawyerCards,
     practiceAreaCards,
+    googleReviews,
+    testimonialCarousel,
     columnsWidget,
     noWinNoFee,
     buttonWidget,

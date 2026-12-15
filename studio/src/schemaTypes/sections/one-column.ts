@@ -6,6 +6,12 @@ export default defineType({
     type: 'object',
     fields: [
         defineField({
+            name: 'name',
+            title: 'Section Name',
+            type: 'string',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
             name: 'width',
             title: 'Width',
             type: 'string',
@@ -52,12 +58,6 @@ export default defineType({
                 direction: 'horizontal',
             },
             initialValue: 'left',
-        }),
-        defineField({
-            name: 'name',
-            title: 'Section Name',
-            type: 'string',
-            validation: (rule) => rule.required(),
         }),
         defineField({
             name: 'content',

@@ -69,6 +69,8 @@ const practiceAreaCardProjection = `{
   )
 }`;
 
+const testimonialCardProjection = `{ _id, name, reviewText }`;
+
 const caseResultCardProjection = `{
   _id,
   title,
@@ -114,6 +116,12 @@ const richTextItemProjection = `
   },
   _type == "practiceAreaCards" => {
     "items": practiceAreas[]->${practiceAreaCardProjection}
+  },
+  _type == "testimonialCarousel" => {
+    "items": select(
+      count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
+      *[_type == "testimonial"] | order(_createdAt desc)[0...24] ${testimonialCardProjection}
+    )
   }
 `;
 
@@ -343,10 +351,6 @@ export interface CaseResultsCarouselWidget {
   _type: "caseResultsCarousel";
   _key: string;
   variant?: "feature" | "standard";
-  /** On unless set to false */
-  autoplay?: boolean;
-  /** Seconds between slides, 5 by default */
-  interval?: number;
   /** The picked results, or all results by Order when none are picked */
   items?: (CaseResultCard | null)[] | null;
 }
@@ -362,10 +366,6 @@ export interface LawyerCard {
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
-  /** On unless set to false */
-  autoplay?: boolean;
-  /** Seconds between slides, 5 by default */
-  interval?: number;
   /** The picked lawyers, or all lawyers by Order when none are picked */
   items?: (LawyerCard | null)[] | null;
 }
@@ -385,6 +385,26 @@ export interface PracticeAreaCardsWidget {
   items?: (PracticeAreaCard | null)[] | null;
 }
 
+export interface GoogleReviewsWidget {
+  _type: "googleReviews";
+  _key: string;
+  textBefore?: string;
+  textAfter?: string;
+}
+
+export interface TestimonialCard {
+  _id: string;
+  name?: string;
+  reviewText?: string;
+}
+
+export interface TestimonialCarouselWidget {
+  _type: "testimonialCarousel";
+  _key: string;
+  /** The picked testimonials, or all of them (newest first) when none are picked */
+  items?: (TestimonialCard | null)[] | null;
+}
+
 /** Rich text from blockContent or columnContent: text blocks and widgets */
 export type RichTextValue = (
   | PortableTextBlock
@@ -396,6 +416,8 @@ export type RichTextValue = (
   | CaseResultsCarouselWidget
   | LawyerCardsWidget
   | PracticeAreaCardsWidget
+  | GoogleReviewsWidget
+  | TestimonialCarouselWidget
 )[];
 
 export interface TwoColumnSection {

@@ -1,9 +1,10 @@
-// Shared carousel behaviour for [data-carousel] elements (case results, lawyers).
+// Shared carousel behaviour for [data-carousel] elements (case results, lawyers, testimonials).
 // Markup: a [data-carousel-track] list of <li> slides and an empty [data-carousel-dots] element.
-// Optional data-autoplay="<ms>" on the carousel turns autoplay on.
+// Every carousel plays on its own, moving one page every AUTOPLAY_MS.
 // Imported from each carousel component's <script>; Astro bundles it once per page.
 // Dots: one per page of cards (cards per page comes from the slide width).
 // Clicking a dot scrolls to that page; the dot for the visible page is highlighted.
+const AUTOPLAY_MS = 5000;
 const DOT_CLASS = "size-4 cursor-pointer rounded-full border-0 p-0 transition-colors";
 const ACTIVE = ["bg-royal", "in-data-dark:bg-white"];
 const INACTIVE = [
@@ -71,12 +72,11 @@ function setUp(carousel: HTMLElement) {
   });
 }
 
-// Autoplay: moves one page every few seconds and loops back to the start.
+// Autoplay: moves one page every 5 seconds and loops back to the start.
 // Pauses while the visitor hovers, touches or has keyboard focus inside, and while
 // the tab is hidden. Never runs for visitors who ask for reduced motion.
 function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () => void) {
-  const intervalMs = Number(carousel.dataset.autoplay);
-  if (!intervalMs || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   let timer: number | undefined;
   let hovered = false;
@@ -90,8 +90,10 @@ function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () =>
   const start = () => {
     stop();
     const overflows = track.scrollWidth > track.clientWidth + 1;
-    if (!overflows || hovered || focused || touched || document.hidden) return;
-    timer = window.setInterval(advance, intervalMs);
+    // Keep an opened review ("Show More") in place while it is being read
+    const isReading = carousel.querySelector('[aria-expanded="true"]') !== null;
+    if (!overflows || isReading || hovered || focused || touched || document.hidden) return;
+    timer = window.setInterval(advance, AUTOPLAY_MS);
   };
 
   carousel.addEventListener("mouseenter", () => { hovered = true; stop(); });
@@ -101,7 +103,7 @@ function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () =>
   // After a swipe, wait a full interval before moving again
   carousel.addEventListener("touchstart", () => { touched = true; stop(); }, { passive: true });
   carousel.addEventListener("touchend", () => {
-    window.setTimeout(() => { touched = false; start(); }, intervalMs);
+    window.setTimeout(() => { touched = false; start(); }, AUTOPLAY_MS);
   });
   document.addEventListener("visibilitychange", start);
   new ResizeObserver(start).observe(track);

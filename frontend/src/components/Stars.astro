@@ -1,0 +1,19 @@
+---
+// Five blue stars. Set the size with a height class, like "h-4"
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg class:list={["w-auto fill-accent", className]} viewBox="0 0 146 25" aria-hidden="true">
+  {
+    [0, 1, 2, 3, 4].map((star) => (
+      <path
+        transform={`translate(${star * 29.47} 0)`}
+        d="M13.7347 0L16.8184 9.49047H26.7973L18.7242 15.3559L21.8078 24.8464L13.7347 18.9809L5.66166 24.8464L8.7453 15.3559L0.672226 9.49047H10.6511L13.7347 0Z"
+      />
+    ))
+  }
+</svg>

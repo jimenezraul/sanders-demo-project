@@ -25,22 +25,6 @@ export default defineType({
             validation: (rule) => rule.required(),
         }),
         defineField({
-            name: 'autoplay',
-            title: 'Autoplay',
-            type: 'boolean',
-            description:
-                'Moves to the next page of results on its own. Pauses while a visitor hovers, touches or uses the keyboard, and stays off for visitors who turn on reduce motion.',
-            initialValue: true,
-        }),
-        defineField({
-            name: 'interval',
-            title: 'Seconds Between Slides',
-            type: 'number',
-            initialValue: 5,
-            hidden: ({ parent }) => (parent as { autoplay?: boolean } | undefined)?.autoplay === false,
-            validation: (rule) => rule.min(2).max(30),
-        }),
-        defineField({
             name: 'results',
             title: 'Case Results',
             type: 'array',
