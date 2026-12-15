@@ -55,6 +55,7 @@ export async function getPost(slug: string): Promise<Post> {
 // - a link set to "Phone number from Settings" gets its href from the Settings phone,
 //   so changing it there updates every link
 // - an uploaded video gets its file URL and poster dimensions
+// - a Button set to "Phone number from Settings" gets a tel: URL the same way
 const richTextItemProjection = `
   ...,
   markDefs[] {
@@ -66,6 +67,9 @@ const richTextItemProjection = `
   _type == "videoEmbed" => {
     "fileUrl": file.asset->url,
     poster ${imageProjection}
+  },
+  _type == "buttonWidget" && linkType == "phone" => {
+    "url": "tel:" + *[_type == "settings"][0].phone
   }
 `;
 
@@ -262,6 +266,17 @@ export interface ColumnsWidget {
   columns?: { _key: string; content?: RichTextValue }[];
 }
 
+export interface ButtonWidget {
+  _type: "buttonWidget";
+  _key: string;
+  label?: string;
+  linkType?: "url" | "phone";
+  /** For "Phone number from Settings", the query fills in a tel: URL */
+  url?: string;
+  variant?: "light" | "dark";
+  align?: "left" | "center" | "right";
+}
+
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
@@ -273,6 +288,7 @@ export type RichTextValue = (
   | VideoEmbedWidget
   | ColumnsWidget
   | NoWinNoFeeWidget
+  | ButtonWidget
   | LawyerCardsWidget
 )[];
 

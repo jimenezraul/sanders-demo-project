@@ -1,0 +1,88 @@
+import { defineField, defineType } from 'sanity'
+import { LinkIcon } from '@sanity/icons'
+
+type ButtonValue = { linkType?: 'url' | 'phone' } | undefined
+const isPhone = (parent: unknown) => (parent as ButtonValue)?.linkType === 'phone'
+
+export default defineType({
+    name: 'buttonWidget',
+    title: 'Button',
+    type: 'object',
+    icon: LinkIcon,
+    fields: [
+        defineField({
+            name: 'label',
+            title: 'Label',
+            type: 'string',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'linkType',
+            title: 'Link To',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'URL', value: 'url' },
+                    { title: 'Phone number from Settings', value: 'phone' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'url',
+        }),
+        defineField({
+            name: 'url',
+            title: 'URL',
+            type: 'url',
+            description: 'A page on this site like /contact-us, a full URL, tel: or mailto:',
+            hidden: ({ parent }) => isPhone(parent),
+            validation: (rule) =>
+                rule
+                    .uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] })
+                    .custom((url, { parent }) => (isPhone(parent) || url ? true : 'Add a URL')),
+        }),
+        defineField({
+            name: 'variant',
+            title: 'Variant',
+            type: 'string',
+            description: 'Light for dark backgrounds, Dark for light backgrounds.',
+            options: {
+                list: [
+                    { title: 'Light', value: 'light' },
+                    { title: 'Dark', value: 'dark' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'dark',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
+            name: 'align',
+            title: 'Alignment',
+            type: 'string',
+            options: {
+                list: [
+                    { title: 'Left', value: 'left' },
+                    { title: 'Center', value: 'center' },
+                    { title: 'Right', value: 'right' },
+                ],
+                layout: 'radio',
+                direction: 'horizontal',
+            },
+            initialValue: 'left',
+        }),
+    ],
+    preview: {
+        select: { label: 'label', variant: 'variant', url: 'url', linkType: 'linkType' },
+        prepare: ({ label, variant, url, linkType }) => ({
+            title: label || 'Button',
+            subtitle: [
+                variant ? `Button · ${variant}` : 'Button',
+                linkType === 'phone' ? 'Settings phone' : url,
+            ]
+                .filter(Boolean)
+                .join(' · '),
+        }),
+    },
+})

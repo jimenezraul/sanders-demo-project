@@ -1,6 +1,7 @@
 ---
 import { PortableText } from "astro-portabletext";
 import type { RichTextValue } from "../../utils/sanity";
+import Button from "../widgets/Button.astro";
 import NoWinNoFee from "../widgets/NoWinNoFee.astro";
 import Block from "./Block.astro";
 import Columns from "./Columns.astro";
@@ -25,6 +26,7 @@ const components = {
   type: {
     videoEmbed: Video,
     noWinNoFee: NoWinNoFee,
+    buttonWidget: Button,
     columnsWidget: Columns,
     // Not built yet: renders nothing until the lawyer card carousel exists
     lawyerCards: Nothing,
@@ -34,7 +36,7 @@ const components = {
 
 {
   value?.length ? (
-    <div class:list={["space-y-5", className]}>
+    <div class:list={["flex flex-col gap-5", className]}>
       <PortableText value={value} components={components} />
     </div>
   ) : null

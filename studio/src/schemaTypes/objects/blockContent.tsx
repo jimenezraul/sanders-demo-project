@@ -71,6 +71,7 @@ export const baseContentMembers = [
   defineArrayMember({ type: 'videoEmbed' }),
   defineArrayMember({ type: 'lawyerCards' }),
   defineArrayMember({ type: 'noWinNoFee' }),
+  defineArrayMember({ type: 'buttonWidget' }),
 ]
 
 export default defineType({

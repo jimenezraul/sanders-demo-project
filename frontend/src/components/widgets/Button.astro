@@ -1,0 +1,43 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { ButtonWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: ButtonWidget;
+  widget?: ButtonWidget;
+}
+
+const { label, url, variant, align } = Astro.props.node ?? Astro.props.widget ?? {};
+
+// The query has already turned "Phone number from Settings" into a tel: URL
+const href = stegaClean(url);
+const isExternal = /^https?:\/\//.test(href ?? "");
+const isLight = stegaClean(variant) === "light";
+
+const alignment = {
+  left: "justify-start",
+  center: "justify-center",
+  right: "justify-end",
+}[stegaClean(align) ?? "left"];
+---
+
+{
+  label && href && (
+    <div class:list={["flex", alignment]}>
+      <a
+        href={href}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        class:list={[
+          "inline-block rounded border-2 px-16 py-3.5 text-center font-body text-lg font-bold no-underline transition-colors",
+          isLight
+            ? "border-white bg-white text-navy hover:border-azure hover:bg-azure hover:text-white"
+            : "border-royal bg-royal text-white hover:border-navy hover:bg-navy",
+        ]}
+      >
+        {label}
+      </a>
+    </div>
+  )
+}
