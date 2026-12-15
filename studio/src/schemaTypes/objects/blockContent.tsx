@@ -73,6 +73,7 @@ export const baseContentMembers = [
   defineArrayMember({ type: 'noWinNoFee' }),
   defineArrayMember({ type: 'buttonWidget' }),
   defineArrayMember({ type: 'dividerWidget' }),
+  defineArrayMember({ type: 'caseResultsCarousel' }),
 ]
 
 export default defineType({

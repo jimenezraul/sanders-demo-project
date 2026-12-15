@@ -5,3 +5,15 @@ export function formatDate(date: string) {
     year: "numeric",
   });
 }
+
+/**
+ * Formats a case result amount the way the site shows it:
+ * 2250000 → "$2.25M", 1200000000 → "$1.20B", 850000 → "$850K", 5000 → "$5,000"
+ */
+export function formatAmount(amount: number | null | undefined): string {
+  if (typeof amount !== "number" || !Number.isFinite(amount)) return "";
+  if (amount >= 1_000_000_000) return `$${(amount / 1_000_000_000).toFixed(2)}B`;
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(2)}M`;
+  if (amount >= 100_000) return `$${Math.round(amount / 1_000)}K`;
+  return `$${amount.toLocaleString("en-US")}`;
+}

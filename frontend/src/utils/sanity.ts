@@ -51,11 +51,21 @@ export async function getPost(slug: string): Promise<Post> {
   );
 }
 
+const caseResultCardProjection = `{
+  _id,
+  title,
+  amount,
+  resultType,
+  shortDescription,
+  description
+}`;
+
 // Rich text items, resolved for the frontend:
 // - a link set to "Phone number from Settings" gets its href from the Settings phone,
 //   so changing it there updates every link
 // - an uploaded video gets its file URL and poster dimensions
 // - a Button set to "Phone number from Settings" gets a tel: URL the same way
+// - a Case Results Carousel gets its results: the picked ones, or all of them by Order
 const richTextItemProjection = `
   ...,
   markDefs[] {
@@ -70,6 +80,13 @@ const richTextItemProjection = `
   },
   _type == "buttonWidget" && linkType == "phone" => {
     "url": "tel:" + *[_type == "settings"][0].phone
+  },
+  _type == "caseResultsCarousel" => {
+    "items": select(
+      count(results) > 0 => results[]->${caseResultCardProjection},
+      *[_type == "caseResult" && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
+        | order(order asc)[0...24] ${caseResultCardProjection}
+    )
   }
 `;
 
@@ -285,6 +302,28 @@ export interface DividerWidget {
   lines?: number;
 }
 
+export interface CaseResultCard {
+  _id: string;
+  title?: string;
+  /** Full dollar amount, like 2250000 */
+  amount?: number;
+  resultType?: "settlement" | "verdict" | "award";
+  shortDescription?: string;
+  description?: string;
+}
+
+export interface CaseResultsCarouselWidget {
+  _type: "caseResultsCarousel";
+  _key: string;
+  variant?: "feature" | "standard";
+  /** On unless set to false */
+  autoplay?: boolean;
+  /** Seconds between slides, 5 by default */
+  interval?: number;
+  /** The picked results, or all results by Order when none are picked */
+  items?: (CaseResultCard | null)[] | null;
+}
+
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
@@ -298,6 +337,7 @@ export type RichTextValue = (
   | NoWinNoFeeWidget
   | ButtonWidget
   | DividerWidget
+  | CaseResultsCarouselWidget
   | LawyerCardsWidget
 )[];
 

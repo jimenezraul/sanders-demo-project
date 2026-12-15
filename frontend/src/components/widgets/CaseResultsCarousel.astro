@@ -1,0 +1,180 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { formatAmount } from "../../utils";
+import type { CaseResultCard, CaseResultsCarouselWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: CaseResultsCarouselWidget;
+  widget?: CaseResultsCarouselWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+const isFeature = (stegaClean(widget?.variant) ?? "feature") === "feature";
+
+// Picked references to deleted results come back as null
+const items = (widget?.items ?? []).filter(
+  (item): item is CaseResultCard => Boolean(item && typeof item.amount === "number"),
+);
+
+const id = `case-results-${widget?._key ?? "carousel"}`;
+
+// Autoplay is on unless the editor turned it off; the interval is in seconds
+const autoplay = stegaClean(widget?.autoplay) !== false;
+const intervalMs = Math.min(Math.max(Number(stegaClean(widget?.interval)) || 5, 2), 30) * 1000;
+---
+
+{
+  items.length > 0 && (
+    <div
+      class="case-results relative mt-10"
+      data-carousel
+      data-wide
+      data-autoplay={autoplay ? intervalMs : undefined}
+    >
+      {/* Cards: 1 per view on phones, 2 on tablets, 3 on desktop. Swipe or scroll sideways */}
+      <ul
+        id={id}
+        class="-mx-1 my-0 flex list-none snap-x snap-mandatory overflow-x-auto scroll-smooth p-0 scrollbar-none"
+        data-carousel-track
+        aria-label="Case results"
+      >
+        {items.map((item) => (
+          <li class="shrink-0 basis-full snap-start px-1 md:basis-1/2 lg:basis-1/3">
+            <article
+              class:list={[
+                "flex h-full min-h-56 flex-col items-center justify-center bg-white px-8 py-12 text-center",
+                !isFeature && "justify-start",
+              ]}
+            >
+              <p class="m-0 font-body text-6xl font-extrabold leading-none text-royal md:text-7xl">
+                {formatAmount(item.amount)}
+              </p>
+
+              {isFeature ? (
+                <p class="mb-0 mt-5 font-body text-lg leading-relaxed text-navy">
+                  {item.shortDescription || item.title}
+                </p>
+              ) : (
+                <>
+                  {item.title && <h3 class="mb-0 mt-5 font-body text-xl font-bold text-navy">{item.title}</h3>}
+                  {item.description && (
+                    <p class="mb-0 mt-3 font-body text-base leading-relaxed text-navy">{item.description}</p>
+                  )}
+                </>
+              )}
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
+      <div class="mt-8 hidden items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose case results page"></div>
+    </div>
+  )
+}
+
+<script>
+  // Dots: one per page of cards (3 per page on desktop, 2 on tablets, 1 on phones).
+  // Clicking a dot scrolls to that page; the dot for the visible page is highlighted.
+  const DOT_CLASS = "size-4 cursor-pointer rounded-full border-0 p-0 transition-colors";
+  const ACTIVE = "bg-royal";
+  const INACTIVE = ["bg-royal/25", "hover:bg-royal/50"];
+
+  function setUp(carousel: HTMLElement) {
+    const track = carousel.querySelector<HTMLElement>("[data-carousel-track]");
+    const dots = carousel.querySelector<HTMLElement>("[data-carousel-dots]");
+    if (!track || !dots) return;
+
+    const cardWidth = () => track.querySelector("li")?.getBoundingClientRect().width || track.clientWidth;
+    const perPage = () => Math.max(1, Math.round(track.clientWidth / cardWidth()));
+    const pageCount = () => Math.ceil(track.children.length / perPage());
+
+    const currentPage = () => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+      return atEnd ? pageCount() - 1 : Math.round(track.scrollLeft / (cardWidth() * perPage()));
+    };
+
+    const highlight = () => {
+      const current = currentPage();
+      dots.querySelectorAll("button").forEach((dot, index) => {
+        const active = index === current;
+        dot.setAttribute("aria-current", String(active));
+        dot.classList.toggle(ACTIVE, active);
+        INACTIVE.forEach((name) => dot.classList.toggle(name, !active));
+      });
+    };
+
+    // Rebuilds the dots, since the number of pages changes with the screen size
+    const build = () => {
+      const pages = pageCount();
+      const overflows = track.scrollWidth > track.clientWidth + 1;
+      dots.classList.toggle("hidden", !overflows);
+      dots.classList.toggle("flex", overflows);
+      if (dots.children.length !== pages) {
+        dots.replaceChildren(
+          ...Array.from({ length: pages }, (_, index) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = DOT_CLASS;
+            dot.setAttribute("aria-label", `Page ${index + 1} of ${pages}`);
+            dot.addEventListener("click", () =>
+              track.scrollTo({ left: index * perPage() * cardWidth() }),
+            );
+            return dot;
+          }),
+        );
+      }
+      highlight();
+    };
+
+    track.addEventListener("scroll", highlight, { passive: true });
+    new ResizeObserver(build).observe(track);
+    build();
+
+    setUpAutoplay(carousel, track, () => {
+      const pages = pageCount();
+      const next = (currentPage() + 1) % pages;
+      track.scrollTo({ left: next * perPage() * cardWidth() });
+    });
+  }
+
+  // Autoplay: moves one page every few seconds and loops back to the start.
+  // Pauses while the visitor hovers, touches or has keyboard focus inside, and while
+  // the tab is hidden. Never runs for visitors who ask for reduced motion.
+  function setUpAutoplay(carousel: HTMLElement, track: HTMLElement, advance: () => void) {
+    const intervalMs = Number(carousel.dataset.autoplay);
+    if (!intervalMs || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let timer: number | undefined;
+    let hovered = false;
+    let focused = false;
+    let touched = false;
+
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      stop();
+      const overflows = track.scrollWidth > track.clientWidth + 1;
+      if (!overflows || hovered || focused || touched || document.hidden) return;
+      timer = window.setInterval(advance, intervalMs);
+    };
+
+    carousel.addEventListener("mouseenter", () => { hovered = true; stop(); });
+    carousel.addEventListener("mouseleave", () => { hovered = false; start(); });
+    carousel.addEventListener("focusin", () => { focused = true; stop(); });
+    carousel.addEventListener("focusout", () => { focused = false; start(); });
+    // After a swipe, wait a full interval before moving again
+    carousel.addEventListener("touchstart", () => { touched = true; stop(); }, { passive: true });
+    carousel.addEventListener("touchend", () => {
+      window.setTimeout(() => { touched = false; start(); }, intervalMs);
+    });
+    document.addEventListener("visibilitychange", start);
+    new ResizeObserver(start).observe(track);
+    start();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-carousel]").forEach(setUp);
+</script>

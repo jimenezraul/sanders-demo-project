@@ -13,14 +13,19 @@ const { section } = Astro.props;
 const variant = stegaClean(section.variant) ?? "feature";
 const width = stegaClean(section.width) ?? "box";
 
-// Box keeps the text in a readable centered column; Full lets it run edge to edge
 const alignment = {
   left: "text-left",
   center: "text-center",
   right: "text-right",
 }[stegaClean(section.align) ?? "left"];
 
-const contentClass = ["px-5 md:px-10", alignment, width === "box" && "mx-auto max-w-4xl"]
+// Box: the section spans the same container as the other sections (max-w-7xl), but text
+// and most widgets stay in a readable centered column (max-w-4xl). Items marked data-wide,
+// like the case results carousel, use the full container. Full lets everything run edge to edge.
+const boxClass =
+  "mx-auto max-w-7xl *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
+
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass]
   .filter(Boolean)
   .join(" ");
 ---

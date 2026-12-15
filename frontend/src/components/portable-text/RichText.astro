@@ -2,6 +2,7 @@
 import { PortableText } from "astro-portabletext";
 import type { RichTextValue } from "../../utils/sanity";
 import Button from "../widgets/Button.astro";
+import CaseResultsCarousel from "../widgets/CaseResultsCarousel.astro";
 import Divider from "../widgets/Divider.astro";
 import NoWinNoFee from "../widgets/NoWinNoFee.astro";
 import Block from "./Block.astro";
@@ -29,6 +30,7 @@ const components = {
     noWinNoFee: NoWinNoFee,
     buttonWidget: Button,
     dividerWidget: Divider,
+    caseResultsCarousel: CaseResultsCarousel,
     columnsWidget: Columns,
     // Not built yet: renders nothing until the lawyer card carousel exists
     lawyerCards: Nothing,
