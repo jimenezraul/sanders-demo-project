@@ -9,9 +9,13 @@ interface Props {
 
 const { section } = Astro.props;
 
+// Dark sections get data-dark, which turns the rich text inside light (in-data-dark: classes).
 // stegaClean strips the invisible visual editing characters before comparing
 const variant = stegaClean(section.variant) ?? "feature";
 const width = stegaClean(section.width) ?? "box";
+
+const background =
+  { feature: "bg-gray-100", standard: "bg-white", dark: "bg-navy" }[variant] ?? "bg-white";
 
 const alignment = {
   left: "text-left",
@@ -32,7 +36,8 @@ const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass]
 
 <section
   aria-label={stegaClean(section.name)}
-  class:list={["py-16 md:py-24", variant === "feature" ? "bg-gray-100" : "bg-white"]}
+  data-dark={variant === "dark" ? "" : undefined}
+  class:list={["py-16 md:py-24", background]}
 >
   <RichText value={section.content} class={contentClass} />
 </section>

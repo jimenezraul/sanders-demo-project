@@ -10,31 +10,31 @@ const style = node.style ?? "normal";
 
 {
   style === "eyebrow" ? (
-    <p class="font-body text-sm font-bold uppercase tracking-widest text-royal">
+    <p class="font-body text-sm font-bold uppercase tracking-widest text-royal in-data-dark:text-blue-300">
       <slot />
     </p>
   ) : style === "h1" ? (
-    <h1 class="font-display text-5xl font-semibold leading-tight text-indigo-900 md:text-6xl">
+    <h1 class="font-display text-5xl font-semibold leading-tight text-indigo-900 in-data-dark:text-white md:text-6xl">
       <slot />
     </h1>
   ) : style === "h2" ? (
-    <h2 class="font-body text-3xl font-bold leading-tight text-navy md:text-5xl">
+    <h2 class="font-body text-3xl font-bold leading-tight text-navy in-data-dark:text-white md:text-5xl">
       <slot />
     </h2>
   ) : style === "h3" ? (
-    <h3 class="font-display text-2xl font-semibold leading-snug text-indigo-900 md:text-3xl">
+    <h3 class="font-display text-2xl font-semibold leading-snug text-indigo-900 in-data-dark:text-white md:text-3xl">
       <slot />
     </h3>
   ) : style === "h4" ? (
-    <h4 class="font-body text-xl font-bold text-indigo-900">
+    <h4 class="font-body text-xl font-bold text-indigo-900 in-data-dark:text-white">
       <slot />
     </h4>
   ) : style === "blockquote" ? (
-    <blockquote class="border-l-4 border-blue-500 pl-5 font-display text-2xl italic leading-snug text-indigo-900">
+    <blockquote class="border-l-4 border-blue-500 pl-5 font-display text-2xl italic leading-snug text-indigo-900 in-data-dark:text-white">
       <slot />
     </blockquote>
   ) : (
-    <p class="font-body text-lg leading-relaxed text-navy">
+    <p class="font-body text-lg leading-relaxed text-navy in-data-dark:text-white">
       <slot />
     </p>
   )

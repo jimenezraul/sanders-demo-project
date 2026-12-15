@@ -59,6 +59,16 @@ const lawyerCardProjection = `{
   photo ${imageProjection}
 }`;
 
+const practiceAreaCardProjection = `{
+  _id,
+  "title": coalesce(shortTitle, title),
+  "slug": slug.current,
+  "image": select(
+    defined(cardImage.asset) => cardImage ${imageProjection},
+    mainImage ${imageProjection}
+  )
+}`;
+
 const caseResultCardProjection = `{
   _id,
   title,
@@ -101,6 +111,9 @@ const richTextItemProjection = `
       count(lawyers) > 0 => lawyers[]->${lawyerCardProjection},
       *[_type == "lawyer"] | order(order asc) ${lawyerCardProjection}
     )
+  },
+  _type == "practiceAreaCards" => {
+    "items": practiceAreas[]->${practiceAreaCardProjection}
   }
 `;
 
@@ -357,6 +370,21 @@ export interface LawyerCardsWidget {
   items?: (LawyerCard | null)[] | null;
 }
 
+export interface PracticeAreaCard {
+  _id: string;
+  /** The Short Title, or the Title when there is none */
+  title: string;
+  slug: string;
+  /** The Card Image, or the Main image when there is none */
+  image?: SanityImage | null;
+}
+
+export interface PracticeAreaCardsWidget {
+  _type: "practiceAreaCards";
+  _key: string;
+  items?: (PracticeAreaCard | null)[] | null;
+}
+
 /** Rich text from blockContent or columnContent: text blocks and widgets */
 export type RichTextValue = (
   | PortableTextBlock
@@ -367,13 +395,14 @@ export type RichTextValue = (
   | DividerWidget
   | CaseResultsCarouselWidget
   | LawyerCardsWidget
+  | PracticeAreaCardsWidget
 )[];
 
 export interface TwoColumnSection {
   _type: "twoColumn";
   _key: string;
   width?: "full" | "box";
-  variant?: "feature" | "standard";
+  variant?: "feature" | "standard" | "dark";
   /** Section name, used as its accessible label */
   name?: string;
   leftcolumn?: RichTextValue | null;
@@ -394,7 +423,7 @@ export interface OneColumnSection {
   _key: string;
   width?: "full" | "box";
   align?: "left" | "center" | "right";
-  variant?: "feature" | "standard";
+  variant?: "feature" | "standard" | "dark";
   /** Section name, used as its accessible label */
   name?: string;
   content?: RichTextValue | null;

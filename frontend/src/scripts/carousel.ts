@@ -5,8 +5,13 @@
 // Dots: one per page of cards (cards per page comes from the slide width).
 // Clicking a dot scrolls to that page; the dot for the visible page is highlighted.
 const DOT_CLASS = "size-4 cursor-pointer rounded-full border-0 p-0 transition-colors";
-const ACTIVE = "bg-royal";
-const INACTIVE = ["bg-royal/25", "hover:bg-royal/50"];
+const ACTIVE = ["bg-royal", "in-data-dark:bg-white"];
+const INACTIVE = [
+  "bg-royal/25",
+  "hover:bg-royal/50",
+  "in-data-dark:bg-white/30",
+  "in-data-dark:hover:bg-white/60",
+];
 
 function setUp(carousel: HTMLElement) {
   const track = carousel.querySelector<HTMLElement>("[data-carousel-track]");
@@ -27,7 +32,7 @@ function setUp(carousel: HTMLElement) {
     dots.querySelectorAll("button").forEach((dot, index) => {
       const active = index === current;
       dot.setAttribute("aria-current", String(active));
-      dot.classList.toggle(ACTIVE, active);
+      ACTIVE.forEach((name) => dot.classList.toggle(name, active));
       INACTIVE.forEach((name) => dot.classList.toggle(name, !active));
     });
   };

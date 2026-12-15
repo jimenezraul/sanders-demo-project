@@ -1,0 +1,80 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { PracticeAreaCard, PracticeAreaCardsWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: PracticeAreaCardsWidget;
+  widget?: PracticeAreaCardsWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+
+// Picked references to deleted practice areas come back as null
+const items = (widget?.items ?? []).filter((item): item is PracticeAreaCard =>
+  Boolean(item?.title && item.slug),
+);
+
+// The first word gets its own line, like "Car / Accident"
+const splitTitle = (title: string) => {
+  const [first, ...rest] = title.trim().split(" ");
+  return { first, rest: rest.join(" ") };
+};
+
+const focus = (image: PracticeAreaCard["image"]) =>
+  image?.hotspot
+    ? `${Math.round(image.hotspot.x * 100)}% ${Math.round(image.hotspot.y * 100)}%`
+    : "50% 50%";
+---
+
+{
+  items.length > 0 && (
+    <ul
+      data-wide
+      class:list={[
+        "m-0 grid list-none gap-5 p-0 md:grid-cols-2",
+        items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+      ]}
+    >
+      {items.map((item) => {
+        const { first, rest } = splitTitle(item.title);
+        return (
+          <li>
+            {/* Photos are black and white, and turn to color on hover or keyboard focus */}
+            <a
+              href={`/${stegaClean(item.slug)}`}
+              class="group flex h-full flex-col bg-accent from-royal to-accent text-center text-white no-underline hover:bg-linear-135 focus-visible:bg-linear-135"
+            >
+              <div class="relative h-42.5 overflow-hidden bg-gray-600 md:h-112.5">
+                {item.image?.asset && (
+                  <img
+                    src={urlFor(item.image).width(900).auto("format").quality(80).url()}
+                    srcset={buildSrcSet(item.image, [450, 675, 900])}
+                    sizes="(min-width: 768px) 675px, 100vw"
+                    alt=""
+                    width={item.image.width}
+                    height={item.image.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="absolute inset-0 size-full object-cover grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+                    style={{ objectPosition: focus(item.image) }}
+                  />
+                )}
+              </div>
+              <h3 class="m-0 p-5 font-body text-xl font-bold leading-6 md:text-3xl md:leading-none">
+                {first}
+                {rest && (
+                  <>
+                    <br />
+                    {rest}
+                  </>
+                )}
+              </h3>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

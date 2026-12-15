@@ -90,6 +90,16 @@ export default defineType({
       of: [{type: 'reference', to: [{type: 'practiceArea'}]}],
     }),
     defineField({
+      name: 'cardImage',
+      title: 'Card Image',
+      type: 'image',
+      group: 'card',
+      description: 'The photo behind the title on practice area cards. The card text is the Short Title.',
+      options: {
+        hotspot: true,
+      },
+    }),
+    defineField({
       name: 'seo',
       title: 'SEO',
       type: 'seo',

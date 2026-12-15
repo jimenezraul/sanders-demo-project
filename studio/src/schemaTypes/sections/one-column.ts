@@ -24,10 +24,12 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
+            description: 'Background color. Feature is gray, Standard is white, Dark is navy blue with light text.',
             options: {
                 list: [
                     { title: 'Feature', value: 'feature' },
-                    { title: 'Standard', value: 'standard' }
+                    { title: 'Standard', value: 'standard' },
+                    { title: 'Dark', value: 'dark' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',

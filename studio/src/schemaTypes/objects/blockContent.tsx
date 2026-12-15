@@ -70,6 +70,7 @@ export const baseContentMembers = [
   // Widgets for the portable text
   defineArrayMember({ type: 'videoEmbed' }),
   defineArrayMember({ type: 'lawyerCards' }),
+  defineArrayMember({ type: 'practiceAreaCards' }),
   defineArrayMember({ type: 'noWinNoFee' }),
   defineArrayMember({ type: 'buttonWidget' }),
   defineArrayMember({ type: 'dividerWidget' }),
