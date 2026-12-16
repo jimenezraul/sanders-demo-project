@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import {PhoneInput, phoneRule} from '../../components/PhoneInput'
 
 // for the groups i need Branding, navigation, footer, practice area
 
@@ -39,7 +40,8 @@ export default defineType({
             title: 'Phone',
             type: 'string',
             group: 'branding',
-            validation: (Rule) => Rule.required(),
+            components: { input: PhoneInput },
+            validation: (Rule) => [Rule.required(), phoneRule(Rule)],
         }),
         defineField({
             name: 'socialLinks',

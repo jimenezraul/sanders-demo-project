@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {PhoneInput, phoneRule} from '../../components/PhoneInput'
 
 export default defineType({
   name: 'office',
@@ -20,6 +21,8 @@ export default defineType({
       title: 'Phone',
       type: 'string',
       group: 'details',
+      components: {input: PhoneInput},
+      validation: phoneRule,
     }),
     defineField({
         name: 'hours',

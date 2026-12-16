@@ -19,3 +19,8 @@ export function formatAmount(amount: number | null | undefined): string {
   if (amount >= 100_000) return `$${Math.round(amount / 1_000)}K`;
   return `$${amount.toLocaleString("en-US")}`;
 }
+
+/** "5167414799" becomes "516-741-4799". Anything else is shown as it is */
+export function formatPhone(phone: string): string {
+  return phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
+}

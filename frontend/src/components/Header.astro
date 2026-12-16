@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { formatPhone } from "../utils";
 import { urlFor } from "../utils/image";
 import Caret from "./Caret.astro";
 import type { NavigationLink, Settings } from "../utils/sanity";
@@ -23,7 +24,7 @@ const isCurrent = (link: NavigationLink) => href(link) === Astro.url.pathname;
 
 // The link always dials the digits. The label can be a vanity number like "(833) SANDERS"
 const digits = stegaClean(settings?.phone)?.replace(/\D/g, "");
-const phoneLabel = settings?.phoneLabel || settings?.phone;
+const phoneLabel = settings?.phoneLabel || formatPhone(stegaClean(settings?.phone) ?? "");
 const extraLink = headerExtraLink?.title && headerExtraLink.url ? headerExtraLink : undefined;
 const showSearch = stegaClean(headerSearch) === true;
 const searchHeading = stegaClean(settings?.searchHeading) || "Looking for something?";

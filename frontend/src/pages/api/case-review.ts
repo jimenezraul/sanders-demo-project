@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import {
   deliverCaseReview,
+  normalizePhone,
   NotConnectedError,
   WHAT_HAPPENED,
   type CaseReview,
@@ -29,17 +30,16 @@ export const POST: APIRoute = async ({ request }) => {
   const review: CaseReview = {
     firstName: read("firstName", 100),
     lastName: read("lastName", 100),
-    phone: read("phone", 40),
+    phone: normalizePhone(read("phone", 40)) ?? "",
     email: read("email", 200),
     whatHappened: read("whatHappened", 100),
     details: read("details", 5000),
   };
 
-  const digits = review.phone.replace(/\D/g, "").length;
   const invalid = [
     !review.firstName && "firstName",
     !review.lastName && "lastName",
-    (digits < 10 || digits > 15) && "phone",
+    !review.phone && "phone",
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(review.email) && "email",
     !WHAT_HAPPENED.includes(review.whatHappened) && "whatHappened",
     !review.details && "details",

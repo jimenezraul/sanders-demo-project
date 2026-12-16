@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { formatPhone } from "../utils";
 import { urlFor } from "../utils/image";
 import type { NavigationLink, Office, Settings } from "../utils/sanity";
 import SocialIcon from "./SocialIcon.astro";
@@ -12,7 +13,7 @@ const { settings } = Astro.props;
 const { siteTitle, footerLogo, headerTagline, footerDisclaimerTitle, footerDisclaimer, footerCopyright } = settings ?? {};
 
 const digits = stegaClean(settings?.phone)?.replace(/\D/g, "");
-const phoneLabel = settings?.footerPhoneLabel || settings?.phoneLabel || settings?.phone;
+const phoneLabel = settings?.footerPhoneLabel || settings?.phoneLabel || formatPhone(stegaClean(settings?.phone) ?? "");
 
 const hasLink = (link: NavigationLink) => link.title && link.url;
 const navigation = (settings?.footerNavigation ?? []).filter(hasLink);

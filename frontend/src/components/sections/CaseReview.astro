@@ -1,6 +1,7 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import statue from "../../assets/statue-of-liberty.webp";
+import { formatPhone } from "../../utils";
 import { WHAT_HAPPENED } from "../../utils/case-review";
 import type { CaseReviewSection } from "../../utils/sanity";
 
@@ -137,7 +138,7 @@ const fieldClass =
             <>
               Please call us at{" "}
               <a class="font-bold text-royal underline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
-                {section.phoneLabel || phone}
+                {section.phoneLabel || formatPhone(phone)}
               </a>.
             </>
           ) : (

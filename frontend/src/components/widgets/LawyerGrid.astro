@@ -28,7 +28,7 @@ const focus = (photo: NonNullable<LawyerCard["photo"]>) =>
         return (
           <li>
             <Wrapper {...link} class="group block no-underline">
-              <div class="h-84 overflow-hidden bg-gray-500 md:h-95">
+              <div class="h-84 bg-gray-500 transition-shadow duration-300 hover:shadow-photo group-focus-visible:shadow-photo md:h-95">
                 {lawyer.photo?.asset && (
                   <img
                     src={urlFor(lawyer.photo).width(800).auto("format").quality(80).url()}
@@ -39,7 +39,7 @@ const focus = (photo: NonNullable<LawyerCard["photo"]>) =>
                     height={lawyer.photo.height}
                     loading="lazy"
                     decoding="async"
-                    class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    class="size-full object-cover"
                     style={{ objectPosition: focus(lawyer.photo) }}
                   />
                 )}
