@@ -97,6 +97,7 @@ export default defineType({
     ...baseContentMembers,
     defineArrayMember({ type: 'breadcrumbsWidget' }),
     defineArrayMember({ type: 'locationCards' }),
+    defineArrayMember({ type: 'contactCard' }),
     defineArrayMember({ type: 'columnsWidget' }),
   ],
 })

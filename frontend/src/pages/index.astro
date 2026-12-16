@@ -1,5 +1,5 @@
 ---
-import PageView from "../components/PageView.astro";
+import PageBuilder from "../components/sections/PageBuilder.astro";
 import Layout from "../layouts/Layout.astro";
 import { getHomePage } from "../utils/sanity";
 
@@ -9,7 +9,7 @@ const page = await getHomePage();
 
 {
   page ? (
-    <PageView page={page} />
+    <PageBuilder page={page} />
   ) : (
     <Layout title="Home" fullWidth>
       <p class="px-5 py-24 text-center">

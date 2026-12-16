@@ -40,7 +40,7 @@ export default defineConfig({
           },
           {
             route: '/:slug',
-            filter: ({params}) => `_type == "page" && slug.current == "${params.slug}"`,
+            filter: ({params}) => `_type in ["page", "practiceArea"] && slug.current == "${params.slug}"`,
           },
         ]),
         // Maps page and post documents to their preview URLs,
@@ -56,6 +56,12 @@ export default defineConfig({
               locations: doc?.slug
                 ? [{title: doc?.title || 'Untitled', href: doc.slug === '/' ? '/' : `/${doc.slug}`}]
                 : [],
+            }),
+          }),
+          practiceArea: defineLocations({
+            select: {title: 'title', slug: 'slug.current'},
+            resolve: (doc) => ({
+              locations: doc?.slug ? [{title: doc?.title || 'Untitled', href: `/${doc.slug}`}] : [],
             }),
           }),
           lawyer: defineLocations({

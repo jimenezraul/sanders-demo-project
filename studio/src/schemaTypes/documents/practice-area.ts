@@ -1,4 +1,5 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
+import {linkAnnotation} from '../objects/blockContent'
 
 export default defineType({
   name: 'practiceArea',
@@ -8,7 +9,6 @@ export default defineType({
     {name: 'hero', title: 'Hero', default: true},
     {name: 'content', title: 'Content'},
     {name: 'sidebar', title: 'Sidebar'},
-    {name: 'bottomForm', title: 'Bottom Form'},
     {name: 'card', title: 'Listing card'},
     {name: 'seo', title: 'SEO'},
   ],
@@ -46,34 +46,57 @@ export default defineType({
       description: 'If this practice area is a sub-area of another, select the parent here.',
     }),
     defineField({
+      name: 'intro',
+      title: 'Intro',
+      type: 'array',
+      group: 'hero',
+      description: 'A short paragraph under the title.',
+      of: [
+        defineArrayMember({
+          type: 'block',
+          styles: [{title: 'Normal', value: 'normal'}],
+          lists: [],
+          marks: {
+            decorators: [
+              {title: 'Strong', value: 'strong'},
+              {title: 'Emphasis', value: 'em'},
+            ],
+            annotations: [linkAnnotation],
+          },
+        }),
+      ],
+    }),
+    defineField({
       name: 'mainImage',
-      title: 'Main image',
+      title: 'Background Image',
       type: 'image',
       group: 'hero',
+      description: 'Optional. The photo behind the title at the top of the page. Leave empty to use the Manhattan skyline. The Featured image, shown on Google, is in the SEO tab, and the one for the cards is in the Listing card tab.',
       options: {
         hotspot: true,
       },
-			fields: [
-				defineField({
-					name: 'alt',
-					title: 'Alternative text',
-					type: 'string',
-					validation: (Rule) => Rule.required(),
-				}),
-			],
+    }),
+    defineField({
+      name: 'reviewedBy',
+      title: 'Content Reviewed By',
+      type: 'reference',
+      group: 'content',
+      description: 'Optional. Uses the Default Reviewer from Settings when empty.',
+      to: [{type: 'lawyer'}],
     }),
     defineField({
       name: 'body',
       title: 'Body',
       type: 'blockContent',
       group: 'content',
+      description: 'Every Heading 2 is added to the table of contents.',
     }),
     defineField({
       name: 'extraSection',
       title: 'Extra Section',
       type: 'blockContent',
       group: 'content',
-      description: 'This section is optional. Use it for additional content, such as testimonials, related pages, or any other section.',
+      description: 'Optional. A white box at the end of the article, for a closing message.',
     }),
     defineField({
       name: 'office',
@@ -111,7 +134,7 @@ export default defineType({
     select: {
       title: 'title',
       author: 'author.name',
-      media: 'mainImage',
+      media: 'cardImage',
     },
     prepare(selection) {
       const {author} = selection

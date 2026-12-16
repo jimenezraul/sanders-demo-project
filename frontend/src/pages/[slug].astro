@@ -1,14 +1,18 @@
 ---
-import PageView from "../components/PageView.astro";
-import { getPage } from "../utils/sanity";
+import PageBuilder from "../components/sections/PageBuilder.astro";
+import PracticeAreaTemplate from "../components/templates/PracticeAreaTemplate.astro";
+import { getPage, getPracticeArea } from "../utils/sanity";
 
+// Pages and practice areas share the same kind of URL. A page wins if both use the same slug
 const { slug } = Astro.params;
 
 const page = await getPage(slug!);
+const practiceArea = page ? null : await getPracticeArea(slug!);
 
-if (!page) {
+if (!page && !practiceArea) {
   return Astro.rewrite("/404");
 }
 ---
 
-<PageView page={page} />
+{page && <PageBuilder page={page} />}
+{practiceArea && <PracticeAreaTemplate practiceArea={practiceArea} />}

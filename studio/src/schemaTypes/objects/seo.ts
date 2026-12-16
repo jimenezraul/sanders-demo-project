@@ -27,9 +27,9 @@ export default defineType({
     }),
     defineField({
       name: 'ogImage',
-      title: 'Social share image',
+      title: 'Featured image',
       type: 'image',
-      description: 'Overrides the main image when sharing on social media. Recommended size: 1200×630px.',
+      description: 'The photo for this page on Google and social media. Best size: 1200×630px.',
       options: {
         hotspot: true,
       },

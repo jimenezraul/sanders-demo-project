@@ -1,30 +1,14 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import statue from "../../assets/statue-of-liberty.webp";
-import { formatPhone } from "../../utils";
-import { WHAT_HAPPENED } from "../../utils/case-review";
 import type { CaseReviewSection } from "../../utils/sanity";
+import CaseReviewForm from "../ui/CaseReviewForm.astro";
 
 interface Props {
   section: CaseReviewSection;
 }
 
 const { section } = Astro.props;
-const phone = stegaClean(section.phone);
-
-// Unique per section, so labels still match if a page has the form twice
-const id = (name: string) => `case-review-${section._key}-${name}`;
-
-const textFields = [
-  { name: "firstName", label: "First Name", type: "text", autocomplete: "given-name", max: 100 },
-  { name: "lastName", label: "Last Name", type: "text", autocomplete: "family-name", max: 100 },
-  { name: "phone", label: "Phone Number", type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
-  { name: "email", label: "Email", type: "email", autocomplete: "email", max: 200 },
-] as const;
-
-const labelClass = "mb-1.5 block text-sm";
-const fieldClass =
-  "block w-full rounded-none border-0 bg-white px-2.5 text-base text-navy outline-accent placeholder:text-royal/70 focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400";
 ---
 
 <section data-framed class="overflow-hidden bg-gray-100 p-5 font-body" aria-label={stegaClean(section.heading)}>
@@ -39,112 +23,7 @@ const fieldClass =
           {section.text && <p class="mb-0 mt-5 text-base leading-7.5 md:text-lg lg:mt-7.5">{section.text}</p>}
         </div>
 
-        <form
-          class="relative mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2 md:mt-7.5"
-          method="post"
-          action="/api/case-review"
-          data-case-review
-        >
-          {textFields.map((field) => (
-            <div>
-              <label class={labelClass} for={id(field.name)}>
-                {field.label} <span aria-hidden="true">*</span>
-              </label>
-              <input
-                class:list={[fieldClass, "h-12.5"]}
-                id={id(field.name)}
-                name={field.name}
-                type={field.type}
-                autocomplete={field.autocomplete}
-                maxlength={field.max}
-                placeholder={"placeholder" in field ? field.placeholder : undefined}
-                required
-              />
-            </div>
-          ))}
-
-          <div class="sm:col-span-2">
-            <label class={labelClass} for={id("whatHappened")}>
-              Tell us what happened <span aria-hidden="true">*</span>
-            </label>
-            <select class:list={[fieldClass, "h-15"]} id={id("whatHappened")} name="whatHappened" required>
-              <option value="">What Happened</option>
-              {WHAT_HAPPENED.map((option) => <option value={option}>{option}</option>)}
-            </select>
-          </div>
-
-          <div class="sm:col-span-2">
-            <label class={labelClass} for={id("details")}>
-              Tell us more about your injury <span aria-hidden="true">*</span>
-            </label>
-            <textarea
-              class:list={[fieldClass, "h-25 py-2.5"]}
-              id={id("details")}
-              name="details"
-              maxlength="5000"
-              required></textarea>
-          </div>
-
-          {/* The checkbox sits inside the text, so the next lines wrap underneath it */}
-          <label class="block text-sm leading-snug px-3 sm:col-span-2" for={id("consent")}>
-            <span class="relative mr-2 inline-block size-4 align-text-bottom">
-              <input
-                class="peer m-0 block size-4 cursor-pointer appearance-none rounded-none border-0 bg-white outline-accent focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400"
-                id={id("consent")}
-                name="consent"
-                type="checkbox"
-                value="yes"
-                required
-              />
-              <svg
-                class="pointer-events-none invisible absolute inset-0 size-4 text-royal peer-checked:visible"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                aria-hidden="true"
-              >
-                <path d="m3 8.5 3.5 3.5L13 4.5" />
-              </svg>
-            </span>
-            {section.consentText} <span aria-hidden="true">*</span>
-          </label>
-
-          {/* TODO: reCAPTCHA is not set up yet. Connect it before launch, or remove this line */}
-          <p class="m-0 px-3 text-sm leading-snug sm:col-span-2">This site is protected by reCAPTCHA.</p>
-
-          {/* Spam trap: people never see this field, bots fill it in */}
-          <div class="absolute -left-full size-px overflow-hidden" aria-hidden="true">
-            <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-          </div>
-
-          <div class="sm:col-span-2">
-            <button
-              class="w-full cursor-pointer rounded border-0 bg-white px-8 py-4 font-body text-base font-bold leading-none text-royal transition-colors hover:bg-accent hover:text-white disabled:cursor-wait disabled:opacity-60 md:w-auto md:text-lg md:leading-none"
-              type="submit"
-            >
-              {section.buttonLabel || "Get Help Now"}
-            </button>
-          </div>
-        </form>
-
-        {/* Filled in by the script after sending. Focusable, so screen readers announce it */}
-        <div class="mt-5 bg-white p-5 text-base text-navy" data-message="success" tabindex="-1" hidden>
-          <strong>Thank you.</strong> We received your message and will contact you soon.
-        </div>
-        <div class="mt-5 bg-white p-5 text-base text-navy" data-message="error" tabindex="-1" hidden>
-          <strong>Your message was not sent.</strong>{" "}
-          {phone ? (
-            <>
-              Please call us at{" "}
-              <a class="font-bold text-royal underline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
-                {section.phoneLabel || formatPhone(phone)}
-              </a>.
-            </>
-          ) : (
-            "Please try again later or call us."
-          )}
-        </div>
+        <CaseReviewForm section={section} />
       </div>
 
       <div class="flex items-end justify-center">
@@ -161,52 +40,3 @@ const fieldClass =
     </div>
   </div>
 </section>
-
-<script>
-  // Sends the form without leaving the page. The browser checks the fields first
-  document.querySelectorAll<HTMLFormElement>("[data-case-review]").forEach((form) => {
-    const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-    const message = (kind: string) =>
-      form.parentElement?.querySelector<HTMLElement>(`[data-message="${kind}"]`);
-
-    // Server-side errors are cleared as soon as the visitor edits the field
-    form.addEventListener("input", (event) => {
-      (event.target as HTMLInputElement).setCustomValidity?.("");
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const error = message("error");
-      const success = message("success");
-      if (error) error.hidden = true;
-      if (button) button.disabled = true;
-
-      const show = (box: HTMLElement | null | undefined) => {
-        if (!box) return;
-        box.hidden = false;
-        box.focus();
-      };
-
-      try {
-        const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
-        const result = await response.json();
-        if (result.ok) {
-          form.hidden = true;
-          show(success);
-          return;
-        }
-        const field = form.elements.namedItem(result.fields?.[0] ?? "");
-        if (field instanceof HTMLElement && "setCustomValidity" in field) {
-          (field as HTMLInputElement).setCustomValidity("Please check this field.");
-          form.reportValidity();
-        } else {
-          show(error);
-        }
-      } catch {
-        show(error);
-      } finally {
-        if (button) button.disabled = false;
-      }
-    });
-  });
-</script>

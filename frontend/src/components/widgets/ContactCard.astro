@@ -1,0 +1,28 @@
+---
+import { slugify } from "../../utils";
+import { stegaClean } from "@sanity/client/stega";
+import type { ContactCardWidget } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: ContactCardWidget;
+}
+
+const { heading, content } = Astro.props.node;
+---
+
+{/* data-light keeps the text dark when the card is inside a dark section */}
+<div data-article data-light class="bg-white p-5 text-left font-body text-navy md:p-7.5">
+  {
+    heading && (
+      <h2
+        id={slugify(stegaClean(heading)) || undefined}
+        class="mb-5 mt-5 scroll-mt-7.5 border-b border-gray-100 pb-7.5 font-display text-3xl font-semibold leading-none md:mt-7.5 md:pb-10 md:text-5xl md:leading-tight"
+      >
+        {heading}
+      </h2>
+    )
+  }
+  <RichText value={content} class="gap-5 *:data-text:mt-0 *:data-text:gap-7.5" />
+</div>

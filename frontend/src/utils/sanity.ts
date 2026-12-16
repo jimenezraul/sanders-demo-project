@@ -141,7 +141,7 @@ const richTextItemProjection = `
   }
 `;
 
-// Use as `field[] ${richTextProjection}`. Also resolves the content of Columns widgets
+// Use as `field[] ${richTextProjection}`. Also resolves the content of Columns and Contact Card widgets
 const richTextProjection = `{
   ${richTextItemProjection},
   _type == "columnsWidget" => {
@@ -149,6 +149,9 @@ const richTextProjection = `{
       ...,
       content[] { ${richTextItemProjection} }
     }
+  },
+  _type == "contactCard" => {
+    content[] { ${richTextItemProjection} }
   }
 }`;
 
@@ -217,6 +220,12 @@ export async function getPage(slug: string): Promise<Page | null> {
   );
 }
 
+const homeCaseReview = `*[_id == "homePage"][0].sections[_type == "caseReview"][0] {
+  ...,
+  "phone": *[_type == "settings"][0].phone,
+  "phoneLabel": *[_type == "settings"][0].phoneLabel
+}`;
+
 // A lawyer's page. Testimonials are the picked ones, or the newest when none are picked, and
 // the case review form is the one from the home page, so it's only edited in one place
 export async function getLawyer(slug: string): Promise<Lawyer | null> {
@@ -232,11 +241,36 @@ export async function getLawyer(slug: string): Promise<Lawyer | null> {
         count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
         *[_type == "testimonial"] | order(_createdAt desc)[0...6] ${testimonialCardProjection}
       ),
-      "caseReview": *[_id == "homePage"][0].sections[_type == "caseReview"][0] {
+      "caseReview": ${homeCaseReview},
+      seo {
         ...,
-        "phone": *[_type == "settings"][0].phone,
-        "phoneLabel": *[_type == "settings"][0].phoneLabel
-      },
+        ogImage ${imageProjection}
+      }
+    }`,
+    { slug },
+  );
+}
+
+// A practice area's page. The case review form is the one from the home page
+export async function getPracticeArea(slug: string): Promise<PracticeArea | null> {
+  return loadQuery<PracticeArea | null>(
+    groq`*[_type == "practiceArea" && slug.current == $slug][0] {
+      _id,
+      _type,
+      title,
+      intro[] ${richTextProjection},
+      mainImage ${imageProjection},
+      parent->{ "title": coalesce(shortTitle, title), "slug": slug.current },
+      "reviewedBy": coalesce(
+        reviewedBy->{ name, "slug": slug.current },
+        *[_type == "settings"][0].defaultReviewer->{ name, "slug": slug.current }
+      ),
+      _updatedAt,
+      body[] ${richTextProjection},
+      extraSection[] ${richTextProjection},
+      office->{ _id, title, street, city, state, zip, mapUrl },
+      "relatedPracticeAreas": relatedPracticeAreas[]->{ _id, title, "slug": slug.current },
+      "caseReview": ${homeCaseReview},
       seo {
         ...,
         ogImage ${imageProjection}
@@ -425,6 +459,13 @@ export interface ColumnsWidget {
   columns?: { _key: string; content?: RichTextValue }[];
 }
 
+export interface ContactCardWidget {
+  _type: "contactCard";
+  _key: string;
+  heading?: string;
+  content?: RichTextValue | null;
+}
+
 export interface ImageWidget {
   _type: "imageWidget";
   _key: string;
@@ -524,6 +565,26 @@ export interface Lawyer extends LawyerCard {
   seo?: Seo;
 }
 
+/** A practice area's own page */
+export interface PracticeArea {
+  _id: string;
+  _type: "practiceArea";
+  title?: string;
+  intro?: RichTextValue | null;
+  mainImage?: SanityImage | null;
+  parent?: { title?: string; slug?: string } | null;
+  /** The picked lawyer, or the Default Reviewer from Settings */
+  reviewedBy?: { name?: string; slug?: string } | null;
+  _updatedAt: string;
+  body?: RichTextValue | null;
+  extraSection?: RichTextValue | null;
+  office?: Office | null;
+  /** Deleted practice areas come back as null */
+  relatedPracticeAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
+  caseReview?: CaseReviewSection | null;
+  seo?: Seo;
+}
+
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
@@ -597,6 +658,7 @@ export type RichTextValue = (
   | CaseResultsCarouselWidget
   | LawyerCardsWidget
   | LocationCardsWidget
+  | ContactCardWidget
   | PracticeAreaCardsWidget
   | GoogleReviewsWidget
   | TestimonialCarouselWidget

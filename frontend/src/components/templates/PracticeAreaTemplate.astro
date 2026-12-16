@@ -1,0 +1,208 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import skyline from "../../assets/manhattan-skyline.webp";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../utils";
+import { getHeadings } from "../../utils/headings";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import { officeLocation } from "../../utils/office";
+import type { PracticeArea } from "../../utils/sanity";
+import CaseReviewForm from "../ui/CaseReviewForm.astro";
+import RichText from "../portable-text/RichText.astro";
+import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
+import CaseReview from "../sections/CaseReview.astro";
+import Button from "../widgets/Button.astro";
+
+// Template for every practice area page. The content comes from the Practice Area document
+interface Props {
+  practiceArea: PracticeArea;
+}
+
+const { practiceArea } = Astro.props;
+const { title, intro, mainImage, parent, reviewedBy, body, extraSection, office, caseReview } = practiceArea;
+
+const headings = [...getHeadings(body), ...getHeadings(extraSection)];
+const location = office && officeLocation(office);
+const related = (practiceArea.relatedPracticeAreas ?? []).filter((area) => area?.slug);
+
+// The skyline is the default, unless the practice area has its own Background Image
+const background = mainImage?.asset
+  ? {
+      src: urlFor(mainImage).width(1600).auto("format").quality(80).url(),
+      srcset: buildSrcSet(mainImage, [640, 1000, 1600]),
+      width: mainImage.width,
+      height: mainImage.height,
+      position: mainImage.hotspot ? `${mainImage.hotspot.x * 100}% ${mainImage.hotspot.y * 100}%` : "center",
+    }
+  : { src: skyline.src, width: skyline.width, height: skyline.height, position: "center" };
+
+const ogImageSource = practiceArea.seo?.ogImage ?? mainImage;
+const ogImage = ogImageSource?.asset
+  ? urlFor(ogImageSource).width(1200).height(630).fit("crop").auto("format").quality(80).url()
+  : new URL(skyline.src, Astro.url.origin).href;
+
+const richTextClass = "gap-7.5 *:data-text:mt-0 *:data-text:gap-7.5";
+const boxTitleClass =
+  "m-0 border-b border-gray-100 pb-5 font-display text-xl font-semibold leading-6 md:text-3xl md:leading-7.5";
+---
+
+<Layout
+  title={stegaClean(practiceArea.seo?.metaTitle || title) || "Practice Area"}
+  description={stegaClean(practiceArea.seo?.metaDescription)}
+  image={ogImage}
+  fullWidth
+>
+  <BreadcrumbsSection
+    section={{
+      _type: "breadcrumbsSection",
+      _key: "breadcrumbs",
+      links: parent?.slug ? [{ _key: "parent", title: parent.title, url: `/${stegaClean(parent.slug)}` }] : [],
+      currentTitle: title,
+    }}
+  />
+
+  {/* Hero: the photo is below the text on phones and tablets, and fades in from the right on desktop */}
+  <div data-dark class="relative isolate overflow-hidden bg-navy font-body text-white">
+    <div class="mx-auto max-w-360 px-5 py-12.5 md:px-10 md:py-20 lg:py-25">
+      <div class="flex flex-col gap-7.5 text-center md:gap-10 md:text-left lg:w-2/3">
+        <h1 class="m-0 text-balance font-display text-4xl font-semibold leading-none md:text-7xl md:leading-none">{title}</h1>
+        {intro && <div data-article><RichText value={intro} class={`${richTextClass} [&_a]:text-white`} /></div>}
+        {caseReview && (
+          <Button
+            widget={{ _type: "buttonWidget", _key: "help", label: "Get Help Now", url: "#case-review", variant: "light" }}
+          />
+        )}
+      </div>
+    </div>
+    <div class="relative h-70 md:h-100 lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-auto lg:w-3/5">
+      <img
+        class="size-full object-cover"
+        style={{ objectPosition: background.position }}
+        src={background.src}
+        srcset={background.srcset}
+        sizes={background.srcset && "(min-width: 1024px) 60vw, 100vw"}
+        width={background.width}
+        height={background.height}
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="absolute -inset-px bg-linear-to-b from-navy to-navy/60 lg:bg-linear-to-r lg:from-10% lg:via-navy/60 lg:via-60% lg:to-navy/90" />
+    </div>
+  </div>
+
+  <div class="bg-gray-100 py-10 font-body text-base text-navy md:text-lg lg:pb-20">
+    <div class="mx-auto grid max-w-360 gap-12.5 px-5 md:px-10 lg:grid-cols-3 lg:items-start lg:gap-20">
+      <div class="flex min-w-0 flex-col gap-10 lg:col-span-2">
+        <div class="flex justify-between gap-5 text-sm leading-5 md:text-xl md:leading-7.5">
+          {
+            reviewedBy?.name && (
+              <p class="m-0">
+                Content Reviewed by:
+                <a
+                  href={reviewedBy.slug ? `/attorneys/${stegaClean(reviewedBy.slug)}` : undefined}
+                  class="block font-bold text-inherit no-underline hover:text-accent"
+                >
+                  {reviewedBy.name}
+                </a>
+              </p>
+            )
+          }
+          <p class:list={["m-0", reviewedBy?.name && "text-right"]}>
+            Date Last Updated:
+            <time class="block font-bold" datetime={practiceArea._updatedAt}>{formatDate(practiceArea._updatedAt)}</time>
+          </p>
+        </div>
+
+        {
+          headings.length > 0 && (
+            <details class="group bg-white">
+              <summary class="flex cursor-pointer list-none items-center gap-6 p-5 font-display text-xl font-semibold leading-none md:text-3xl md:leading-none [&::-webkit-details-marker]:hidden">
+                <svg viewBox="0 0 24 24" class="size-6 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" class="fill-royal" />
+                  <path d="m7 10 5 5 5-5" fill="none" stroke="white" stroke-width="3" />
+                </svg>
+                Table of Contents
+              </summary>
+              <ol class="m-0 flex list-decimal flex-col gap-2.5 px-5 pb-7.5 pl-12.5 leading-7.5 marker:text-royal">
+                {headings.map((heading) => (
+                  <li>
+                    <a href={`#${heading.id}`} class="text-royal no-underline hover:text-accent hover:underline">{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )
+        }
+
+        <article data-article class="flex flex-col gap-7.5">
+          <RichText value={body} class={richTextClass} />
+          {
+            Boolean(extraSection?.length) && (
+              <div class="bg-white p-5 md:p-7.5">
+                <RichText value={extraSection} class={richTextClass} />
+              </div>
+            )
+          }
+        </article>
+      </div>
+
+      <aside class="flex min-w-0 flex-col gap-7.5">
+        {/* Phones and tablets already have the big form below */}
+        {
+          caseReview && (
+            <div class="hidden bg-royal p-5 pt-7.5 text-white lg:block">
+              <h2 class="m-0 text-center font-display text-4xl font-semibold leading-tight xl:text-5xl xl:leading-none">
+                Get a Free Case Review
+              </h2>
+              <CaseReviewForm section={caseReview} compact />
+            </div>
+          )
+        }
+
+        {
+          office && location?.address && (
+            <div class="bg-white px-5 py-7.5">
+              <h2 class={boxTitleClass}>Office Location</h2>
+              <p class="mb-2.5 mt-2.5 font-bold leading-7.5 md:text-xl md:leading-7.5">{office.title}</p>
+              <address class="not-italic leading-7.5">{location.address}</address>
+              <a
+                href={location.directions}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 inline-block leading-7.5 text-accent no-underline hover:text-royal"
+              >
+                Get Directions
+              </a>
+              <iframe
+                src={location.map}
+                title={`Map of ${stegaClean(office.title)}`}
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+                class="mt-2.5 block h-84 w-full border-0"
+              />
+            </div>
+          )
+        }
+
+        {
+          related.length > 0 && (
+            <div class="bg-white px-5 py-7.5">
+              <h2 class={boxTitleClass}>Related Pages</h2>
+              <ul class="mb-0 mt-2.5 grid list-none gap-x-5 gap-y-4 p-0 md:grid-cols-2 lg:grid-cols-1">
+                {related.map((area) => (
+                  <li class="leading-7.5">
+                    <a href={`/${stegaClean(area!.slug)}`} class="text-inherit no-underline hover:text-accent">{area!.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+
+  {caseReview && <div id="case-review"><CaseReview section={caseReview} /></div>}
+</Layout>

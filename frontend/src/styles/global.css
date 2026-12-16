@@ -54,6 +54,13 @@ sanity-visual-editing > * {
   padding-top: 0;
 }
 
+/* Links to a place on the same page scroll there smoothly, unless the visitor turned off motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html {
   background-color: var(--color-white);
   font-family: var(--font-sans);

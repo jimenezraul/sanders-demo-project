@@ -1,7 +1,9 @@
 ---
 import type { BlockProps } from "astro-portabletext/types";
+import { headingId } from "../../utils/headings";
 
-// Text styles from the Studio's rich text editor (blockContent)
+// Text styles from the Studio's rich text editor (blockContent).
+// in-data-article: long pages like practice areas, where headings need more space above
 type Props = BlockProps;
 
 const { node } = Astro.props;
@@ -14,27 +16,27 @@ const style = node.style ?? "normal";
       <slot />
     </p>
   ) : style === "h1" ? (
-    <h1 class="font-display text-5xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl">
+    <h1 class="font-display text-5xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl in-data-light:text-navy">
       <slot />
     </h1>
   ) : style === "h2" ? (
-    <h2 class="font-body text-4xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl in-data-framed:mb-5 in-data-framed:font-display in-data-framed:text-3xl md:in-data-framed:text-5xl">
+    <h2 id={headingId(node)} class="scroll-mt-7.5 font-body text-4xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl in-data-framed:mb-5 in-data-framed:font-display in-data-framed:text-3xl md:in-data-framed:text-5xl in-data-article:mb-0 in-data-article:mt-5 in-data-article:font-display in-data-article:text-3xl in-data-article:leading-none md:in-data-article:mt-7.5 md:in-data-article:text-5xl md:in-data-article:leading-tight in-data-light:text-navy">
       <slot />
     </h2>
   ) : style === "h3" ? (
-    <h3 class="font-display text-2xl font-semibold leading-snug text-indigo-900 in-data-dark:text-white md:text-3xl">
+    <h3 class="font-display text-2xl font-medium leading-snug text-indigo-900 in-data-dark:text-white md:text-3xl in-data-article:mb-0 in-data-article:mt-5 in-data-article:font-body in-data-article:text-navy md:in-data-article:mt-7.5 md:in-data-article:text-4xl in-data-light:text-navy">
       <slot />
     </h3>
   ) : style === "h4" ? (
-    <h4 class="font-body text-xl font-bold text-indigo-900 in-data-dark:text-white">
+    <h4 class="font-body text-xl font-bold text-indigo-900 in-data-dark:text-white in-data-light:text-navy">
       <slot />
     </h4>
   ) : style === "blockquote" ? (
-    <blockquote class="border-l-4 border-blue-500 pl-5 font-display text-2xl italic leading-snug text-indigo-900 in-data-dark:text-white">
+    <blockquote class="border-l-4 border-blue-500 pl-5 font-display text-2xl italic leading-snug text-indigo-900 in-data-dark:text-white in-data-light:text-navy">
       <slot />
     </blockquote>
   ) : (
-    <p class="font-body text-lg leading-relaxed text-navy in-data-dark:text-white">
+    <p class="font-body text-lg leading-relaxed text-navy in-data-dark:text-white in-data-article:text-base in-data-article:leading-7.5 md:in-data-article:text-lg md:in-data-article:leading-7.5 in-data-light:text-navy">
       <slot />
     </p>
   )

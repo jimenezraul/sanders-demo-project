@@ -13,7 +13,7 @@ const parents = [
   { title: "Home", url: "/" },
   ...(links ?? []).filter((link) => link.title && link.url),
 ];
-// PageView sets pageTitle
+// PageBuilder sets pageTitle
 const current = currentTitle || Astro.locals.pageTitle;
 
 // Lets Google show the breadcrumbs in search results

@@ -24,3 +24,13 @@ export function formatAmount(amount: number | null | undefined): string {
 export function formatPhone(phone: string): string {
   return phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
 }
+
+/** Text to a link anchor: "Why Choose Us?" becomes "why-choose-us" */
+export function slugify(text: string): string {
+  return text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}

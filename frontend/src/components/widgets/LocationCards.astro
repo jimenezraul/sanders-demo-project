@@ -2,6 +2,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
 import { urlFor } from "../../utils/image";
+import { officeLocation } from "../../utils/office";
 import type { LocationCardsWidget, Office } from "../../utils/sanity";
 import Button from "./Button.astro";
 
@@ -15,19 +16,7 @@ const { items, icon, text, buttonLabel, buttonUrl, _key } = Astro.props.node;
 // Picked references to deleted offices come back as null
 const offices = (items ?? [])
   .filter((office): office is Office => Boolean(office?.title))
-  .map((office) => {
-    const region = [office.state, office.zip].filter(Boolean).join(" ");
-    const address = [office.street, office.city, region].filter(Boolean).join(", ");
-    const query = encodeURIComponent(stegaClean(address));
-    return {
-      title: office.title,
-      address,
-      phone: stegaClean(office.phone),
-      directions: stegaClean(office.mapUrl) || `https://www.google.com/maps/search/?api=1&query=${query}`,
-      // Google draws the map from the address
-      map: `https://maps.google.com/maps?q=${query}&z=15&output=embed`,
-    };
-  });
+  .map((office) => ({ title: office.title, phone: stegaClean(office.phone), ...officeLocation(office) }));
 
 const buttonClass =
   "rounded border border-royal px-3.5 py-2.5 leading-7.5 no-underline transition-colors sm:flex-1";
