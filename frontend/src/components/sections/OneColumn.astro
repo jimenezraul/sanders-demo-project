@@ -35,10 +35,11 @@ const alignment = {
 const boxClass =
   "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
-// Sections with practice areas or testimonials sit tighter than the rest, like the original site
+// Sections with practice areas, testimonials or locations sit tighter than the rest, like the original site
 const hasPracticeAreas = section.content?.some((item) => item._type === "practiceAreaCards");
 const hasTestimonials = section.content?.some((item) => item._type === "testimonialCarousel");
-const isTight = hasTestimonials && !hasPracticeAreas;
+const hasLocations = section.content?.some((item) => item._type === "locationCards");
+const isTight = (hasTestimonials || hasLocations) && !hasPracticeAreas;
 // Breadcrumbs at the top sit right below the header
 const startsWithBreadcrumbs = section.content?.[0]?._type === "breadcrumbsWidget";
 const hasBreadcrumbs = startsWithBreadcrumbs || Boolean(breadcrumbsAbove);
@@ -48,7 +49,7 @@ const paddingTop = startsWithBreadcrumbs
     ? "pt-3.5 md:pt-6"
     : hasPracticeAreas
       ? "pt-10 md:pt-20"
-      : hasTestimonials
+      : isTight
         ? "pt-12.5 md:pt-20"
         : "pt-16 md:pt-24";
 // The -mb values in bandClass and fullClass must match this
@@ -83,7 +84,7 @@ const fullClass = [
   .filter(Boolean)
   .join(" ");
 
-const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed || hasBreadcrumbs ? wideBoxClass : boxClass), width === "full" && fullClass, (isFramed || width === "full") && bandClass, hasPracticeAreas && practiceAreasClass, isTight && testimonialsClass]
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed || hasBreadcrumbs ? wideBoxClass : boxClass), width === "full" && fullClass, (isFramed || width === "full") && bandClass, hasPracticeAreas && practiceAreasClass, hasTestimonials && isTight && testimonialsClass]
   .filter(Boolean)
   .join(" ");
 ---

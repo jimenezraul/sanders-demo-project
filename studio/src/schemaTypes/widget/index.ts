@@ -1,5 +1,6 @@
 import videoEmbed from './video-embed'
 import lawyerCards from './lawyer-cards'
+import locationCards from './location-cards'
 import practiceAreaCards from './practice-area-cards'
 import googleReviews from './google-reviews'
 import testimonialCarousel from './testimonial-carousel'
@@ -16,6 +17,7 @@ import caseResultsCarousel from './case-results-carousel'
 export default [
     videoEmbed,
     lawyerCards,
+    locationCards,
     practiceAreaCards,
     googleReviews,
     testimonialCarousel,

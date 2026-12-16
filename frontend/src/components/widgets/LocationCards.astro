@@ -1,0 +1,96 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { formatPhone } from "../../utils";
+import { urlFor } from "../../utils/image";
+import type { LocationCardsWidget, Office } from "../../utils/sanity";
+import Button from "./Button.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: LocationCardsWidget;
+}
+
+const { items, icon, text, buttonLabel, buttonUrl, _key } = Astro.props.node;
+
+// Picked references to deleted offices come back as null
+const offices = (items ?? [])
+  .filter((office): office is Office => Boolean(office?.title))
+  .map((office) => {
+    const region = [office.state, office.zip].filter(Boolean).join(" ");
+    const address = [office.street, office.city, region].filter(Boolean).join(", ");
+    const query = encodeURIComponent(stegaClean(address));
+    return {
+      title: office.title,
+      address,
+      phone: stegaClean(office.phone),
+      directions: stegaClean(office.mapUrl) || `https://www.google.com/maps/search/?api=1&query=${query}`,
+      // Google draws the map from the address
+      map: `https://maps.google.com/maps?q=${query}&z=15&output=embed`,
+    };
+  });
+
+const buttonClass =
+  "rounded border border-royal px-3.5 py-2.5 leading-7.5 no-underline transition-colors sm:flex-1";
+---
+
+{
+  (offices.length > 0 || text) && (
+    <ul data-wide class="m-0 grid list-none gap-5 p-0 text-left font-body md:text-lg lg:grid-cols-2">
+      {offices.map((office) => (
+        <li class="flex min-w-0 flex-col gap-4 bg-white p-6 text-navy">
+          <h2 class="m-0 font-display text-xl font-semibold leading-7.5 md:text-3xl md:leading-7.5">{office.title}</h2>
+          {office.address && (
+            <a href={office.directions} target="_blank" rel="noopener noreferrer" class="leading-7.5 text-royal underline hover:text-accent">
+              {office.address}
+            </a>
+          )}
+          <div class="mt-auto flex flex-col gap-2.5 sm:flex-row">
+            {office.phone && (
+              <a href={`tel:${office.phone}`} class={`${buttonClass} bg-royal text-white hover:border-navy hover:bg-navy`}>
+                Phone: {formatPhone(office.phone)}
+              </a>
+            )}
+            {office.address && (
+              <a
+                href={office.directions}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Get Directions to ${stegaClean(office.title)}`}
+                class={`${buttonClass} font-semibold text-royal hover:bg-royal hover:text-white`}
+              >
+                Get Directions
+              </a>
+            )}
+          </div>
+          {office.address && (
+            <iframe
+              src={office.map}
+              title={`Map of ${stegaClean(office.title)}`}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+              class="block h-84 w-full border-0"
+            />
+          )}
+        </li>
+      ))}
+      {text && (
+        <li class="flex flex-col items-center gap-10 bg-navy-glow p-7.5 text-center text-white md:p-12.5">
+          {icon?.asset && (
+            <img
+              src={urlFor(icon).width(160).auto("format").url()}
+              alt=""
+              width={icon.width}
+              height={icon.height}
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-18"
+            />
+          )}
+          <p class="m-0 whitespace-pre-line text-xl font-medium leading-7.5">{text}</p>
+          <Button widget={{ _type: "buttonWidget", _key, label: buttonLabel, url: buttonUrl, variant: "light" }} />
+        </li>
+      )}
+    </ul>
+  )
+}

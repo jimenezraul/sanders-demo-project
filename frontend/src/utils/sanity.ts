@@ -123,6 +123,13 @@ const richTextItemProjection = `
       *[_type == "lawyer"] | order(order asc) ${lawyerCardProjection}
     )
   },
+  _type == "locationCards" => {
+    icon ${imageProjection},
+    "items": select(
+      count(offices) > 0 => offices[]->{ _id, title, phone, street, city, state, zip, mapUrl },
+      *[_type == "office"] | order(title asc) { _id, title, phone, street, city, state, zip, mapUrl }
+    )
+  },
   _type == "practiceAreaCards" => {
     "items": practiceAreas[]->${practiceAreaCardProjection}
   },
@@ -316,6 +323,8 @@ export interface SocialLink {
 export interface Office {
   _id: string;
   title?: string;
+  /** Digits only */
+  phone?: string;
   street?: string;
   city?: string;
   state?: string;
@@ -524,6 +533,18 @@ export interface LawyerCardsWidget {
   items?: (LawyerCard | null)[] | null;
 }
 
+export interface LocationCardsWidget {
+  _type: "locationCards";
+  _key: string;
+  /** The picked offices, or all offices by name when none are picked */
+  items?: (Office | null)[] | null;
+  /** The navy card after the offices, hidden without text */
+  icon?: SanityImage | null;
+  text?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+}
+
 export interface PracticeAreaCard {
   _id: string;
   /** The Short Title, or the Title when there is none */
@@ -575,6 +596,7 @@ export type RichTextValue = (
   | DividerWidget
   | CaseResultsCarouselWidget
   | LawyerCardsWidget
+  | LocationCardsWidget
   | PracticeAreaCardsWidget
   | GoogleReviewsWidget
   | TestimonialCarouselWidget
