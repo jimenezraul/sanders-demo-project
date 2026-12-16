@@ -293,6 +293,13 @@ export async function getHomePage(): Promise<HomePage | null> {
   );
 }
 
+// Menu links. A picked page becomes its current URL, and is empty when the page isn't published
+const navigationLinkFields = `
+  _key,
+  title,
+  "url": select(linkType == "page" => "/" + page->slug.current, url)
+`;
+
 // Site-wide header and footer data from the Settings singleton
 export async function getSettings(): Promise<Settings | null> {
   return loadQuery<Settings | null>(
@@ -305,17 +312,17 @@ export async function getSettings(): Promise<Settings | null> {
       headerSearch,
       searchHeading,
       searchPlaceholder,
-      navigation,
-      headerExtraLink,
+      navigation[] { ${navigationLinkFields}, children[] { ${navigationLinkFields} } },
+      headerExtraLink { ${navigationLinkFields} },
       footerLogo ${imageProjection},
       footerPhoneLabel,
       socialLinks,
-      footerNavigation,
+      footerNavigation[] { ${navigationLinkFields} },
       "footerOffices": footerOffices[]->{ _id, title, street, city, state, zip, mapUrl },
       footerDisclaimerTitle,
       footerDisclaimer,
       footerCopyright,
-      footerLegalLinks
+      footerLegalLinks[] { ${navigationLinkFields} }
     }`,
   );
 }
@@ -637,6 +644,8 @@ export interface PracticeAreaCardsWidget {
   _key: string;
   /** Widgets saved before this option existed have none, and show cards */
   layout?: "cards" | "list";
+  /** Cards per row on desktop, 3 when empty */
+  columns?: 2 | 3 | 4;
   items?: (PracticeAreaCard | null)[] | null;
 }
 

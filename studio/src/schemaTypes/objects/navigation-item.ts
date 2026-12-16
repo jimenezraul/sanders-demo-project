@@ -1,67 +1,97 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-const urlDescription = 'A page on this site like /about, or a full URL like https://example.com'
-const uriOptions = {allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}
+type LinkParent = {linkType?: 'page' | 'url'; children?: unknown[]} | undefined
+
+// Links saved before Link To existed have none, and use the URL
+const isPage = (parent: unknown) => (parent as LinkParent)?.linkType === 'page'
+// An item with dropdown links can go without a link of its own
+const hasDropdown = (parent: unknown) => Boolean((parent as LinkParent)?.children?.length)
+
+// The fields of every menu link: a page picked from the site, or a URL
+const linkFields = [
+  defineField({
+    name: 'title',
+    title: 'Title',
+    type: 'string',
+    validation: (Rule) => Rule.required(),
+  }),
+  defineField({
+    name: 'linkType',
+    title: 'Link To',
+    type: 'string',
+    options: {
+      list: [
+        {title: 'Page', value: 'page'},
+        {title: 'URL', value: 'url'},
+      ],
+      layout: 'radio',
+      direction: 'horizontal',
+    },
+    initialValue: 'page',
+  }),
+  defineField({
+    name: 'page',
+    title: 'Page',
+    type: 'reference',
+    description: 'The link follows the page if its slug changes. Publish the page before publishing the Settings.',
+    to: [{type: 'page'}, {type: 'practiceArea'}],
+    options: {disableNew: true},
+    hidden: ({parent}) => !isPage(parent),
+    validation: (Rule) =>
+      Rule.custom((page, {parent}) => (!isPage(parent) || page || hasDropdown(parent) ? true : 'Pick a page')),
+  }),
+  defineField({
+    name: 'url',
+    title: 'URL',
+    type: 'url',
+    description: 'A full URL like https://example.com, or a path on this site like /about',
+    hidden: ({parent}) => isPage(parent),
+    validation: (Rule) =>
+      Rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}).custom((url, {parent}) =>
+        isPage(parent) || url || hasDropdown(parent) ? true : 'Add a URL',
+      ),
+  }),
+]
+
+const previewSelect = {
+  title: 'title',
+  linkType: 'linkType',
+  url: 'url',
+  pageTitle: 'page.title',
+}
+const linkLabel = ({linkType, url, pageTitle}: Record<string, string | undefined>) =>
+  linkType === 'page' ? pageTitle : url
 
 export default defineType({
   name: 'navigationItem',
   title: 'Navigation Item',
   type: 'object',
   fields: [
-    defineField({
-      name: 'title',
-      title: 'Title',
-      type: 'string',
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'url',
-      title: 'URL',
-      type: 'url',
-      description: `${urlDescription}. Can be left empty when the item only opens a dropdown.`,
-      validation: (Rule) =>
-        Rule.uri(uriOptions).custom(
-          (url, context) => {
-            const parent = context.parent as {children?: unknown[]} | undefined
-            return url || parent?.children?.length ? true : 'Add a URL, or add dropdown links'
-          },
-        ),
-    }),
+    ...linkFields,
     defineField({
       name: 'children',
       title: 'Dropdown Links',
-      description: 'Optional. Shown in a dropdown under this item in the header.',
+      description: 'Optional. Shown in a dropdown under this item in the header. The item itself can then go without a link.',
       type: 'array',
       of: [
         defineArrayMember({
           name: 'navigationChild',
           title: 'Dropdown Link',
           type: 'object',
-          fields: [
-            defineField({
-              name: 'title',
-              title: 'Title',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: 'url',
-              title: 'URL',
-              type: 'url',
-              description: urlDescription,
-              validation: (Rule) => Rule.required().uri(uriOptions),
-            }),
-          ],
-          preview: {select: {title: 'title', subtitle: 'url'}},
+          fields: linkFields,
+          preview: {
+            select: previewSelect,
+            prepare: (selection) => ({title: selection.title, subtitle: linkLabel(selection)}),
+          },
         }),
       ],
     }),
   ],
   preview: {
-    select: {title: 'title', url: 'url', children: 'children'},
-    prepare: ({title, url, children}) => ({
-      title,
-      subtitle: [url, children?.length ? `${children.length} dropdown links` : null]
+    select: {...previewSelect, children: 'children'},
+    prepare: ({children, ...selection}) => ({
+      title: selection.title,
+      subtitle: [linkLabel(selection), children?.length ? `${children.length} dropdown links` : null]
         .filter(Boolean)
         .join(' · '),
     }),

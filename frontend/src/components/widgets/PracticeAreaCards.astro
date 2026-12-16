@@ -12,6 +12,9 @@ interface Props {
 const widget = Astro.props.node ?? Astro.props.widget;
 const isList = stegaClean(widget?.layout) === "list";
 
+// Cards per row on desktop
+const columnsClass = { 2: "", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" }[widget?.columns ?? 3];
+
 // Picked references to deleted practice areas come back as null
 const items = (widget?.items ?? []).filter((item): item is PracticeAreaCard =>
   Boolean(item?.title && item.slug),
@@ -64,7 +67,7 @@ const focus = (image: PracticeAreaCard["image"]) =>
       data-practice-areas
       class:list={[
         "m-0 grid list-none gap-5 p-0 md:grid-cols-2",
-        items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+        columnsClass,
       ]}
     >
       {items.map((item) => {

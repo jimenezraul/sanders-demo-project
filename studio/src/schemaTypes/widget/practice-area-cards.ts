@@ -23,6 +23,19 @@ export default defineType({
       initialValue: 'cards',
     }),
     defineField({
+      name: 'columns',
+      title: 'Columns',
+      type: 'number',
+      description: 'How many cards per row on desktop. Tablets show 2 and phones show 1.',
+      options: {
+        list: [2, 3, 4],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 3,
+      hidden: ({parent}) => parent?.layout === 'list',
+    }),
+    defineField({
       name: 'practiceAreas',
       title: 'Practice Areas',
       type: 'array',
