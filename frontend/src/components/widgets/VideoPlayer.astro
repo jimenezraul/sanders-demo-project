@@ -1,4 +1,7 @@
 ---
+import avatar from "../../assets/youtube-channel.webp";
+import { getYouTubeDetails } from "../../utils/youtube";
+
 interface Props {
   /** A YouTube or Vimeo link, or the address of a video file */
   url: string;
@@ -14,20 +17,53 @@ const { url, title = "Video", poster, class: className } = Astro.props;
 const youtubeId = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
 const vimeoId = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
 
+// YouTube shows as a cover that looks like its player, and the real player loads on click. It's faster, and
+// Chrome's device preview draws players from other sites at the wrong size
+const youtube = youtubeId ? await getYouTubeDetails(youtubeId) : undefined;
+const label = youtube?.title ?? title;
+const isFirmChannel = youtube?.channelUrl?.endsWith("/@SandersLawFirm");
+
 const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 ---
 
 {
   youtubeId ? (
-    <iframe
-      class:list={["block aspect-video w-full border-0", className]}
-      src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-      title={title}
-      allow={allow}
-      referrerpolicy="strict-origin-when-cross-origin"
-      loading="lazy"
-      allowfullscreen
-    />
+    <div data-youtube={youtubeId} data-title={label} class:list={["relative isolate aspect-video w-full overflow-hidden bg-black font-sans text-white", className]}>
+      <img src={youtube!.cover} alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 size-full object-cover" />
+      <button
+        type="button"
+        aria-label={`Play video: ${label}`}
+        class="group absolute inset-0 size-full cursor-pointer border-0 bg-transparent p-0 text-left text-white"
+      >
+        <span class="absolute inset-x-0 top-0 flex items-center gap-3 bg-linear-to-b from-black/70 to-transparent p-4 pb-10">
+          {isFirmChannel && <img src={avatar.src} alt="" width="36" height="36" class="size-9 shrink-0 rounded-full" />}
+          <span class="min-w-0">
+            <span class="block truncate text-lg font-medium leading-tight">{youtube!.title}</span>
+            <span class="block truncate text-xs">{youtube!.channel}</span>
+          </span>
+        </span>
+        <svg viewBox="0 0 68 48" class="absolute left-1/2 top-1/2 h-12 w-17 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+          <path
+            class="fill-[#f03] transition-colors group-hover:fill-[#d9002b]"
+            d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3S12.8 .3 7.5 1.700a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.300a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.700s21.2 0 26.5-1.400a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.300Z"
+          />
+          <path fill="#fff" d="M45 24 27 14v20Z" />
+        </svg>
+      </button>
+      <a
+        href={`https://www.youtube.com/watch?v=${youtubeId}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-4 py-2 text-sm font-medium text-white no-underline hover:bg-black/80"
+      >
+        Watch on
+        <svg viewBox="0 0 68 48" class="h-3.5 w-5" aria-hidden="true">
+          <rect width="68" height="48" rx="12" fill="#fff" />
+          <path d="M45 24 27 14v20Z" />
+        </svg>
+        <span class="-ml-0.5 font-bold tracking-tight">YouTube</span>
+      </a>
+    </div>
   ) : vimeoId ? (
     <iframe
       class:list={["aspect-video w-full rounded-lg border-0", className]}
@@ -48,3 +84,21 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
     />
   )
 }
+
+<script>
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest("[data-youtube] > button");
+    const video = button?.parentElement;
+    if (!video) return;
+
+    const player = document.createElement("iframe");
+    player.src = `https://www.youtube-nocookie.com/embed/${video.dataset.youtube}?autoplay=1`;
+    player.title = video.dataset.title ?? "Video";
+    player.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.allowFullscreen = true;
+    player.className = "absolute inset-0 size-full border-0";
+    video.replaceChildren(player);
+    player.focus();
+  });
+</script>
