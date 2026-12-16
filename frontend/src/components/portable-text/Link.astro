@@ -1,6 +1,7 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import type { MarkProps } from "astro-portabletext/types";
+import { textStyles } from "../../utils/text-styles";
 
 // The query has already turned "Phone number from Settings" links into tel: links
 type Props = MarkProps<{ href?: string }>;
@@ -14,7 +15,7 @@ const isExternal = /^https?:\/\//.test(href ?? "");
   href={href}
   target={isExternal ? "_blank" : undefined}
   rel={isExternal ? "noopener noreferrer" : undefined}
-  class="font-semibold text-blue-500 underline underline-offset-4 transition-colors hover:text-indigo-900 in-data-dark:text-blue-300 in-data-dark:hover:text-white in-data-framed:font-normal in-data-framed:text-white in-data-framed:hover:text-accent in-data-article:font-normal in-data-article:text-royal in-data-article:hover:text-accent in-data-light:text-royal in-data-light:hover:text-accent"
+  class={textStyles.link}
 >
   <slot />
 </a>

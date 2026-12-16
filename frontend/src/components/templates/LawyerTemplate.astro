@@ -8,6 +8,7 @@ import TestimonialCarousel from "../widgets/TestimonialCarousel.astro";
 import Layout from "../../layouts/Layout.astro";
 import { formatPhone } from "../../utils";
 import { buildSrcSet, urlFor } from "../../utils/image";
+import { textStyles } from "../../utils/text-styles";
 import type { Lawyer } from "../../utils/sanity";
 
 // Template for every lawyer page. The content comes from the Lawyer document
@@ -108,7 +109,7 @@ const ogImage = ogImageSource?.asset
 
         <div class="flex flex-col gap-7.5 md:gap-10 lg:col-span-2">
           <div class="flex flex-col gap-4 md:flex-col-reverse md:justify-end">
-            <h1 class="m-0 font-display text-5xl font-semibold leading-none md:text-7xl">{name}</h1>
+            <h1 class:list={["m-0", textStyles.h1]}>{name}</h1>
             {role && <p class="m-0 text-royal md:text-xl">{role}</p>}
           </div>
 

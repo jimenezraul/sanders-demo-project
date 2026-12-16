@@ -6,6 +6,7 @@ import { formatDate } from "../../utils";
 import { getHeadings } from "../../utils/headings";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import { officeLocation } from "../../utils/office";
+import { textStyles } from "../../utils/text-styles";
 import type { PracticeArea } from "../../utils/sanity";
 import CaseReviewForm from "../ui/CaseReviewForm.astro";
 import RichText from "../portable-text/RichText.astro";
@@ -66,8 +67,8 @@ const boxTitleClass =
   <div data-dark class="relative isolate overflow-hidden bg-navy font-body text-white">
     <div class="mx-auto max-w-360 px-5 py-12.5 md:px-10 md:py-20 lg:py-25">
       <div class="flex flex-col gap-7.5 text-center md:gap-10 md:text-left lg:w-2/3">
-        <h1 class="m-0 text-balance font-display text-4xl font-semibold leading-none md:text-7xl md:leading-none">{title}</h1>
-        {intro && <div data-article><RichText value={intro} class={`${richTextClass} [&_a]:text-white`} /></div>}
+        <h1 class:list={["m-0 text-balance", textStyles.h1]}>{title}</h1>
+        {intro && <div data-article><RichText value={intro} class={`${richTextClass} ${textStyles.heroIntro}`} /></div>}
         {caseReview && (
           <Button
             widget={{ _type: "buttonWidget", _key: "help", label: "Get Help Now", url: "#case-review", variant: "light" }}

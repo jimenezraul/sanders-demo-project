@@ -1,8 +1,9 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
-import { PortableText } from "astro-portabletext";
 import { buildSrcSet, urlFor } from "../../utils/image";
+import { textStyles } from "../../utils/text-styles";
 import type { HeroSection, SanityImage } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
 import VideoPlayer from "../widgets/VideoPlayer.astro";
 
 interface Props {
@@ -34,7 +35,7 @@ type Element =
   | "categories" | "category" | "badges" | "badgeItem" | "badge"
   | "media" | "photo" | "videoUrl";
 
-// Every class in this component, keyed mostly by the schema field it styles.
+// Every class in this component except the text styles, keyed mostly by the schema field it styles.
 // `base` applies to all variants, and each variant adds to it
 const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial<Record<Element, string>>> = {
   base: {
@@ -46,7 +47,7 @@ const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial
     eyebrow: "mb-3 font-body text-sm font-bold uppercase tracking-widest",
     heading: "m-0 antialiased",
     subheading: "mb-0 mt-5 font-body text-xl",
-    intro: "mt-5 space-y-3 font-body text-lg [&_a]:underline [&_a]:underline-offset-4 [&_a]:transition-colors",
+    intro: "mt-5 *:data-text:mt-0 *:data-text:gap-3",
     categories: "mt-8 flex list-none flex-wrap justify-center gap-3 p-0",
     category: "rounded-full border border-current px-4 py-2 text-sm font-bold",
     badges: "flex list-none flex-wrap items-center gap-8 p-0",
@@ -60,10 +61,10 @@ const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial
     background: "bg-[linear-gradient(180deg,rgb(7,8,61)_16%,rgba(19,21,163,0.1)_100%)] md:bg-[linear-gradient(180deg,rgb(7,8,61)_25%,rgba(19,21,163,0.1)_100%)] desktop:bg-[linear-gradient(90deg,rgb(7,8,61)_0%,rgba(19,21,163,0.1)_124%)]",
     layout: "gap-[30px] pt-[50px] md:gap-[60px] md:pt-20 desktop:min-h-[710px] desktop:grid-cols-2 desktop:gap-x-20",
     content: "desktop:justify-start desktop:pb-14",
-    heading: "font-body font-bold uppercase text-center text-[45px] leading-[54px] tracking-[-0.675px] md:tracking-[-1.35px] desktop:max-w-160 desktop:text-left desktop:text-[90px] desktop:leading-[99px]",
+    heading: `${textStyles.h1Feature} text-center desktop:max-w-160 desktop:text-left`,
     eyebrow: "text-sky-400 text-center desktop:text-left",
     subheading: "text-sky-400 text-center desktop:text-left",
-    intro: "[&_a:hover]:text-sky-400",
+    intro: textStyles.heroIntro,
     badges: "mt-8 justify-center md:mt-[52px] desktop:justify-start",
     badgeItem: "only:w-full md:only:w-4/5 desktop:only:w-full desktop:only:max-w-160",
     badge: "h-[50px] w-full object-contain md:h-20",
@@ -75,10 +76,10 @@ const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial
     section: "bg-[#0d1142] text-white",
     background: "bg-[#0d1142]/90",
     layout: `gap-10 items-center py-16 md:py-24 ${photo || videoUrl ? "desktop:grid-cols-2" : ""}`,
-    heading: "font-display font-semibold text-[45px] leading-[54px] tracking-[-0.675px] md:text-[90px] md:leading-[99px] md:tracking-[-1.13px] text-center md:text-left",
+    heading: `${textStyles.h1Large} text-center md:text-left`,
     eyebrow: "text-sky-400 text-center md:text-left",
     subheading: "text-sky-400 text-center md:text-left",
-    intro: "[&_a:hover]:text-sky-400 text-center md:mx-0 md:text-left",
+    intro: `${textStyles.heroIntro} text-center md:text-left`,
     media: "items-center",
     photo: "h-auto rounded-lg",
   },
@@ -86,21 +87,20 @@ const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial
     section: "bg-[#0d1142] text-white",
     background: "bg-[#0d1142]/90",
     layout: "gap-10 py-20 text-center md:py-28",
-    content: "mx-auto max-w-3xl items-center",
-    heading: "font-display font-bold text-4xl leading-tight md:text-6xl",
+    content: "items-center",
+    heading: textStyles.h1,
     eyebrow: "text-sky-400",
     subheading: "text-sky-400",
-    intro: "[&_a:hover]:text-sky-400 text-center lg:text-left",
+    intro: textStyles.heroIntro,
   },
   fade: {
     section: "bg-white text-black",
     background: "bg-linear-to-b from-white/40 via-white/80 to-white",
     layout: "gap-10 py-24 text-center md:py-36",
     content: "mx-auto max-w-3xl items-center",
-    heading: "font-display font-bold text-4xl leading-tight md:text-6xl",
+    heading: textStyles.h1,
     eyebrow: "text-blue-600",
     subheading: "text-blue-600",
-    intro: "[&_a:hover]:text-blue-600",
   },
 };
 
@@ -109,7 +109,7 @@ const classes = (element: Element) =>
   [heroVariants.base[element], heroVariants[variant][element]].filter(Boolean).join(" ");
 ---
 
-<section class={classes("section")}>
+<section data-dark={variant === "fade" ? undefined : ""} class={classes("section")}>
   {
     background?.asset && (
       <>
@@ -144,9 +144,7 @@ const classes = (element: Element) =>
         </p>
       )}
       {intro && (
-        <div class={classes("intro")}>
-          <PortableText value={intro} />
-        </div>
+        <RichText value={intro} class={classes("intro")} />
       )}
 
       {showCategories && (
