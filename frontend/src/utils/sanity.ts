@@ -69,7 +69,7 @@ const practiceAreaCardProjection = `{
   )
 }`;
 
-const testimonialCardProjection = `{ _id, name, reviewText }`;
+const testimonialCardProjection = `{ _id, name, title, reviewText }`;
 
 const caseResultCardProjection = `{
   _id,
@@ -99,6 +99,9 @@ const richTextItemProjection = `
   },
   _type == "badgesWidget" => {
     badges[] ${imageProjection}
+  },
+  _type == "photoBanner" => {
+    photo ${imageProjection}
   },
   _type == "personBanner" => {
     photo ${imageProjection}
@@ -136,7 +139,7 @@ const richTextItemProjection = `
   _type == "testimonialCarousel" => {
     "items": select(
       count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
-      *[_type == "testimonial"] | order(_createdAt desc)[0...24] ${testimonialCardProjection}
+      *[_type == "testimonial"] | order(_createdAt desc)[0...100] ${testimonialCardProjection}
     )
   }
 `;
@@ -466,6 +469,16 @@ export interface ContactCardWidget {
   content?: RichTextValue | null;
 }
 
+export interface PhotoBannerWidget {
+  _type: "photoBanner";
+  _key: string;
+  heading?: string;
+  text?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+  photo?: SanityImage | null;
+}
+
 export interface ImageWidget {
   _type: "imageWidget";
   _key: string;
@@ -633,6 +646,8 @@ export interface GoogleReviewsWidget {
 export interface TestimonialCard {
   _id: string;
   name?: string;
+  /** A short headline above the review */
+  title?: string;
   reviewText?: string;
 }
 
@@ -659,6 +674,7 @@ export type RichTextValue = (
   | LawyerCardsWidget
   | LocationCardsWidget
   | ContactCardWidget
+  | PhotoBannerWidget
   | PracticeAreaCardsWidget
   | GoogleReviewsWidget
   | TestimonialCarouselWidget

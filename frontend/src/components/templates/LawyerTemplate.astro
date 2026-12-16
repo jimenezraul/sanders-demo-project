@@ -218,11 +218,5 @@ const ogImage = ogImageSource?.asset
     </div>
   </div>
 
-  {
-    caseReview && (
-      <div id="case-review">
-        <CaseReview section={caseReview} />
-      </div>
-    )
-  }
+  {caseReview && <CaseReview section={caseReview} />}
 </Layout>

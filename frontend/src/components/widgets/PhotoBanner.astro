@@ -1,0 +1,52 @@
+---
+import ladyJustice from "../../assets/lady-justice.webp";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { PhotoBannerWidget } from "../../utils/sanity";
+import Button from "./Button.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: PhotoBannerWidget;
+}
+
+const { heading, text, buttonLabel, buttonUrl, photo, _key } = Astro.props.node;
+
+// Lady Justice is the default, unless the widget has its own photo
+const image = photo?.asset
+  ? {
+      src: urlFor(photo).width(1200).auto("format").quality(80).url(),
+      srcset: buildSrcSet(photo, [480, 900, 1200, 1800]),
+      width: photo.width,
+      height: photo.height,
+      position: photo.hotspot ? `${photo.hotspot.x * 100}% ${photo.hotspot.y * 100}%` : "center",
+    }
+  : { src: ladyJustice.src, width: ladyJustice.width, height: ladyJustice.height, position: "center" };
+---
+
+{/* The photo is above the text on phones, and behind it from tablets up */}
+<div class="relative isolate overflow-hidden bg-navy px-5 pb-7.5 text-left font-body text-white md:px-7.5 md:pt-7.5">
+  <div class="relative -z-10 -mx-5 -mb-10 h-62.5 md:absolute md:inset-0 md:m-0 md:h-auto">
+    <img
+      class="size-full object-cover"
+      style={{ objectPosition: image.position }}
+      src={image.src}
+      srcset={image.srcset}
+      sizes={image.srcset && "(min-width: 1024px) 900px, 100vw"}
+      width={image.width}
+      height={image.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="absolute -inset-px bg-linear-to-t from-navy to-transparent md:bg-linear-to-r md:from-48%"></div>
+    {/* Blue glow in the top left corner */}
+    <div class="absolute inset-y-0 left-0 hidden w-3/5 bg-radial-[at_0%_0%] from-royal to-transparent to-40% md:block"></div>
+  </div>
+
+  <div class="flex flex-col gap-5 md:w-3/5 md:pr-7.5">
+    <p class="m-0 font-display text-2xl font-semibold leading-none md:text-5xl md:leading-none">{heading}</p>
+    {text && <p class="m-0 whitespace-pre-line text-base leading-7.5 md:text-lg md:leading-7.5">{text}</p>}
+    <Button widget={{ _type: "buttonWidget", _key, label: buttonLabel, url: buttonUrl, variant: "light", align: "left" }} />
+  </div>
+  <div class="mt-7.5 h-1.25 bg-royal"></div>
+</div>

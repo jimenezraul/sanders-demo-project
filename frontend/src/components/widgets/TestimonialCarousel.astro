@@ -21,7 +21,8 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
 
 {
   items.length > 0 && (
-    <div class="relative" data-carousel data-wide data-testimonials>
+    <div class="relative in-data-article:bg-white in-data-article:p-5 md:in-data-article:p-7.5" data-carousel data-wide data-testimonials>
+      {/* Inside an article (practice areas) it is one white card, with the line and the dots below the name */}
       {/* Cards: 1 per view on phones, 2 on tablets, 3 on desktop. Swipe or scroll sideways */}
       <ul
         class="-mx-1.25 my-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
@@ -30,9 +31,12 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
       >
         {items.map((item, index) => (
           <li class:list={["shrink-0 basis-full snap-start px-1.25", !single && "md:basis-1/2 lg:basis-1/3 md:in-data-article:basis-full lg:in-data-article:basis-full"]}>
-            <figure class="m-0 flex h-full flex-col justify-between gap-10 bg-white p-7.5 text-left font-body text-base text-navy md:text-lg">
+            <figure class="m-0 flex h-full flex-col justify-between gap-10 bg-white p-7.5 text-left font-body text-base text-navy md:text-lg in-data-article:p-0">
               <div data-review>
                 <Stars class="h-6" />
+                {item.title && (
+                  <p class="mb-0 mt-7.5 font-display text-xl font-bold leading-6 text-royal md:text-3xl md:leading-8">{item.title}</p>
+                )}
                 <blockquote
                   id={`${id}-${index}`}
                   class="m-0 mt-7.5 line-clamp-5 whitespace-pre-line italic leading-7.5"
@@ -53,7 +57,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
                 </button>
               </div>
               {item.name && (
-                <figcaption class="border-t border-royal pt-5 font-bold leading-7.5">{item.name}</figcaption>
+                <figcaption class="border-t border-royal pt-5 font-bold leading-7.5 in-data-article:border-b in-data-article:border-t-0 in-data-article:border-navy in-data-article:pb-7.5 in-data-article:pt-0">{item.name}</figcaption>
               )}
             </figure>
           </li>
@@ -61,7 +65,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
       </ul>
 
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
-      <div class="mt-5 hidden flex-wrap items-center justify-center gap-1.5" data-carousel-dots aria-label="Choose testimonials page"></div>
+      <div class="mt-5 hidden flex-wrap items-center justify-center gap-1.5 in-data-article:mt-7.5 in-data-article:justify-start" data-carousel-dots aria-label="Choose testimonials page"></div>
     </div>
   )
 }

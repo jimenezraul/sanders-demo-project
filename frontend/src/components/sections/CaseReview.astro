@@ -11,7 +11,8 @@ interface Props {
 const { section } = Astro.props;
 ---
 
-<section data-framed class="overflow-hidden bg-gray-100 p-5 font-body" aria-label={stegaClean(section.heading)}>
+{/* Buttons can link to #case-review */}
+<section id="case-review" data-framed class="overflow-hidden bg-gray-100 p-5 font-body" aria-label={stegaClean(section.heading)}>
   <div class="bg-royal text-white">
     <div class="mx-auto grid max-w-360 px-5 md:px-10 lg:grid-cols-2 lg:gap-10">
       <div class="py-7.5 md:py-12.5">

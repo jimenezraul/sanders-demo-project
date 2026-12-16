@@ -12,6 +12,7 @@ import imageWidget from './image-widget'
 import badgesWidget from './badges-widget'
 import breadcrumbsWidget from './breadcrumbs-widget'
 import contactCard from './contact-card'
+import photoBanner from './photo-banner'
 import personBanner from './person-banner'
 import caseResultsCarousel from './case-results-carousel'
 
@@ -30,6 +31,7 @@ export default [
     badgesWidget,
     breadcrumbsWidget,
     contactCard,
+    photoBanner,
     personBanner,
     caseResultsCarousel,
 ]

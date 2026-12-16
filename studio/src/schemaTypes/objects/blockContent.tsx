@@ -98,6 +98,7 @@ export default defineType({
     defineArrayMember({ type: 'breadcrumbsWidget' }),
     defineArrayMember({ type: 'locationCards' }),
     defineArrayMember({ type: 'contactCard' }),
+    defineArrayMember({ type: 'photoBanner' }),
     defineArrayMember({ type: 'columnsWidget' }),
   ],
 })

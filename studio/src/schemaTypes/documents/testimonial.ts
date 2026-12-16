@@ -14,6 +14,7 @@ export default defineType({
             name: 'title',
             title: 'Title',
             type: 'string',
+            description: 'Optional. A short headline above the review.',
         }),
         defineField({
             name: 'reviewText',
