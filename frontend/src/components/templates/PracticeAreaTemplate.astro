@@ -11,6 +11,7 @@ import CaseReviewForm from "../ui/CaseReviewForm.astro";
 import RichText from "../portable-text/RichText.astro";
 import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
 import CaseReview from "../sections/CaseReview.astro";
+import Sections from "../sections/Sections.astro";
 import Button from "../widgets/Button.astro";
 
 // Template for every practice area page. The content comes from the Practice Area document
@@ -19,9 +20,9 @@ interface Props {
 }
 
 const { practiceArea } = Astro.props;
-const { title, intro, mainImage, parent, reviewedBy, body, extraSection, office, caseReview } = practiceArea;
+const { title, intro, mainImage, parent, reviewedBy, body, extraSections, office, caseReview } = practiceArea;
 
-const headings = [...getHeadings(body), ...getHeadings(extraSection)];
+const headings = getHeadings(body);
 const location = office && officeLocation(office);
 const related = (practiceArea.relatedPracticeAreas ?? []).filter((area) => area?.slug);
 
@@ -135,15 +136,8 @@ const boxTitleClass =
           )
         }
 
-        <article data-article class="flex flex-col gap-7.5">
+        <article data-article>
           <RichText value={body} class={richTextClass} />
-          {
-            Boolean(extraSection?.length) && (
-              <div class="bg-white p-5 md:p-7.5">
-                <RichText value={extraSection} class={richTextClass} />
-              </div>
-            )
-          }
         </article>
       </div>
 
@@ -203,6 +197,8 @@ const boxTitleClass =
       </aside>
     </div>
   </div>
+
+  <Sections sections={extraSections} />
 
   {caseReview && <CaseReview section={caseReview} />}
 </Layout>

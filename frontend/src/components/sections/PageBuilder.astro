@@ -3,15 +3,7 @@ import { stegaClean } from "@sanity/client/stega";
 import Layout from "../../layouts/Layout.astro";
 import { urlFor } from "../../utils/image";
 import type { HomePage, Page } from "../../utils/sanity";
-import Banner from "./Banner.astro";
-import BreadcrumbsSection from "./BreadcrumbsSection.astro";
-import CaseResults from "./CaseResults.astro";
-import CaseReview from "./CaseReview.astro";
-import DividerSection from "./DividerSection.astro";
-import Hero from "./Hero.astro";
-import OneColumn from "./OneColumn.astro";
-import RecentNews from "./RecentNews.astro";
-import TwoColumn from "./TwoColumn.astro";
+import Sections from "./Sections.astro";
 
 interface Props {
   page: Page | HomePage;
@@ -25,25 +17,6 @@ Astro.locals.pageTitle = page.title;
 const ogImage = page.seo?.ogImage
   ? urlFor(page.seo.ogImage).width(1200).height(630).fit("crop").auto("format").quality(80).url()
   : undefined;
-
-type Section = NonNullable<(Page | HomePage)["sections"]>[number];
-const columnBackground = (section?: Section) =>
-  section?._type === "oneColumn" || section?._type === "twoColumn"
-    ? (stegaClean(section.variant) ?? "feature")
-    : undefined;
-
-const breadcrumbsVariant = (section?: Section) =>
-  section?._type === "breadcrumbsSection" ? (stegaClean(section.variant) ?? "feature") : undefined;
-
-// A full button or Person Banner at the edge of a section needs space below it
-const endsFlush = (section?: Section) =>
-  section?._type === "oneColumn" &&
-  Boolean(
-    section.content?.some(
-      (item) =>
-        item._type === "personBanner" || (item._type === "buttonWidget" && "align" in item && stegaClean(item.align) === "full"),
-    ),
-  );
 ---
 
 <Layout
@@ -52,38 +25,5 @@ const endsFlush = (section?: Section) =>
   image={ogImage}
   fullWidth
 >
-  {
-    page.sections?.map((section, index, sections) => {
-      switch (section._type) {
-        case "hero":
-          return <Hero section={section} />;
-        case "banner":
-          return <Banner section={section} />;
-        case "breadcrumbsSection":
-          return <BreadcrumbsSection section={section} />;
-        case "oneColumn":
-          return <OneColumn section={section} breadcrumbsAbove={breadcrumbsVariant(sections[index - 1])} />;
-        case "twoColumn":
-          return <TwoColumn section={section} continues={columnBackground(section) === columnBackground(sections[index - 1])} />;
-        case "dividerSection":
-          return <DividerSection section={section} />;
-        case "recentNews":
-          return (
-            <RecentNews
-              section={section}
-              continues={
-                (stegaClean(section.variant) ?? "feature") === columnBackground(sections[index - 1]) &&
-                !endsFlush(sections[index - 1])
-              }
-            />
-          );
-        case "caseResults":
-          return <CaseResults section={section} />;
-        case "caseReview":
-          return <CaseReview section={section} />;
-        default:
-          return null;
-      }
-    })
-  }
+  <Sections sections={page.sections} />
 </Layout>

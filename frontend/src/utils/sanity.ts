@@ -168,48 +168,51 @@ const newsCardProjection = `{
   "image": mainImage ${imageProjection}
 }`;
 
+// Page builder sections. Use as `field[] ${sectionsProjection}`
+const sectionsProjection = `{
+  ...,
+  _type == "caseReview" => {
+    "phone": *[_type == "settings"][0].phone,
+    "phoneLabel": *[_type == "settings"][0].phoneLabel
+  },
+  _type == "caseResults" => {
+    "items": select(
+      count(results) > 0 => results[]->${caseResultCardProjection},
+      *[_type == "caseResult" && defined(amount)] | order(order asc)[0...3] ${caseResultCardProjection}
+    )
+  },
+  _type == "recentNews" => {
+    "items": select(
+      count(news) > 0 => news[]->${newsCardProjection},
+      *[_type == "news" && defined(publishedAt)] | order(publishedAt desc)[0...3] ${newsCardProjection}
+    )
+  },
+  _type == "hero" => {
+    intro[] ${richTextProjection},
+    background ${imageProjection},
+    media {
+      ...,
+      photo ${imageProjection}
+    },
+    "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
+    "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+  },
+  _type == "twoColumn" => {
+    leftcolumn[] ${richTextProjection},
+    rightColumn[] ${richTextProjection}
+  },
+  _type == "oneColumn" => {
+    content[] ${richTextProjection}
+  },
+  _type == "banner" => {
+    icon ${imageProjection},
+    "phone": select(showPhone == true => *[_type == "settings"][0].phone)
+  }
+}`;
+
 const pageProjection = `{
   ...,
-  sections[] {
-    ...,
-    _type == "caseReview" => {
-      "phone": *[_type == "settings"][0].phone,
-      "phoneLabel": *[_type == "settings"][0].phoneLabel
-    },
-    _type == "caseResults" => {
-      "items": select(
-        count(results) > 0 => results[]->${caseResultCardProjection},
-        *[_type == "caseResult" && defined(amount)] | order(order asc)[0...3] ${caseResultCardProjection}
-      )
-    },
-    _type == "recentNews" => {
-      "items": select(
-        count(news) > 0 => news[]->${newsCardProjection},
-        *[_type == "news" && defined(publishedAt)] | order(publishedAt desc)[0...3] ${newsCardProjection}
-      )
-    },
-    _type == "hero" => {
-      intro[] ${richTextProjection},
-      background ${imageProjection},
-      media {
-        ...,
-        photo ${imageProjection}
-      },
-      "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
-      "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
-    },
-    _type == "twoColumn" => {
-      leftcolumn[] ${richTextProjection},
-      rightColumn[] ${richTextProjection}
-    },
-    _type == "oneColumn" => {
-      content[] ${richTextProjection}
-    },
-    _type == "banner" => {
-      icon ${imageProjection},
-      "phone": select(showPhone == true => *[_type == "settings"][0].phone)
-    }
-  },
+  sections[] ${sectionsProjection},
   seo {
     ...,
     ogImage ${imageProjection}
@@ -270,7 +273,7 @@ export async function getPracticeArea(slug: string): Promise<PracticeArea | null
       ),
       _updatedAt,
       body[] ${richTextProjection},
-      extraSection[] ${richTextProjection},
+      extraSections[] ${sectionsProjection},
       office->{ _id, title, street, city, state, zip, mapUrl },
       "relatedPracticeAreas": relatedPracticeAreas[]->{ _id, title, "slug": slug.current },
       "caseReview": ${homeCaseReview},
@@ -590,7 +593,8 @@ export interface PracticeArea {
   reviewedBy?: { name?: string; slug?: string } | null;
   _updatedAt: string;
   body?: RichTextValue | null;
-  extraSection?: RichTextValue | null;
+  /** Limited in the Studio to One Column, Two Column, Case Results and Recent News */
+  extraSections?: Section[] | null;
   office?: Office | null;
   /** Deleted practice areas come back as null */
   relatedPracticeAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
@@ -759,12 +763,24 @@ export interface OneColumnSection {
   content?: RichTextValue | null;
 }
 
+/** The sections of the page builder */
+export type Section =
+  | HeroSection
+  | BannerSection
+  | BreadcrumbsSection
+  | OneColumnSection
+  | TwoColumnSection
+  | DividerSection
+  | RecentNewsSection
+  | CaseResultsSection
+  | CaseReviewSection;
+
 export interface Page {
   _id: string;
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | BreadcrumbsSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
+  sections?: Section[];
   seo?: Seo;
 }
 
@@ -772,6 +788,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | BreadcrumbsSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
+  sections?: Section[];
   seo?: Seo;
 }

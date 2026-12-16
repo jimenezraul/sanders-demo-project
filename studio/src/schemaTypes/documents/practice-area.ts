@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {linkAnnotation} from '../objects/blockContent'
+import {sectionsMenu} from '../objects/pageBuilder'
 
 export default defineType({
   name: 'practiceArea',
@@ -92,11 +93,18 @@ export default defineType({
       description: 'Every Heading 2 is added to the table of contents.',
     }),
     defineField({
-      name: 'extraSection',
-      title: 'Extra Section',
-      type: 'blockContent',
+      name: 'extraSections',
+      title: 'Extra Sections',
+      type: 'array',
       group: 'content',
-      description: 'Optional. A white box at the end of the article, for a closing message.',
+      description: 'Optional. Full width sections below the article and the sidebar, above the case review form.',
+      of: [
+        defineArrayMember({type: 'oneColumn'}),
+        defineArrayMember({type: 'twoColumn'}),
+        defineArrayMember({type: 'caseResults'}),
+        defineArrayMember({type: 'recentNews'}),
+      ],
+      options: {insertMenu: sectionsMenu},
     }),
     defineField({
       name: 'office',

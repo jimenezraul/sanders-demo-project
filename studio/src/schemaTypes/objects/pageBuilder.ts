@@ -1,4 +1,16 @@
-import { defineType, defineArrayMember } from "sanity";
+import { defineType, defineArrayMember, type InsertMenuOptions } from "sanity";
+
+// The section picker, with a picture of each section
+export const sectionsMenu: InsertMenuOptions = {
+    views: [
+        {
+            name: 'grid',
+            previewImageUrl: (schemaTypeName) =>
+                `/static/page-builder-thumbnails/${schemaTypeName}.webp`,
+        },
+        { name: 'list' },
+    ],
+};
 
 export const pageBuilderType = defineType({
     name: "pageBuilder",
@@ -14,19 +26,5 @@ export const pageBuilderType = defineType({
         defineArrayMember({ type: "caseResults" }),
         defineArrayMember({ type: "caseReview" }),
     ],
-    options: {
-        insertMenu: {
-            views: [
-                {
-                    name: 'grid',
-                    previewImageUrl: (schemaTypeName) =>
-                        `/static/page-builder-thumbnails/${schemaTypeName}.webp`,
-                },
-                { name: 'list' },
-            ],
-            groups: [
-                // optional category filters, e.g. Hero, Content, CTA
-            ],
-        },
-    },
+    options: { insertMenu: sectionsMenu },
 });
