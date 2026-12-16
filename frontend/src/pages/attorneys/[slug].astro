@@ -1,0 +1,224 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import RichText from "../../components/portable-text/RichText.astro";
+import CaseReview from "../../components/sections/CaseReview.astro";
+import Breadcrumbs from "../../components/widgets/Breadcrumbs.astro";
+import Button from "../../components/widgets/Button.astro";
+import TestimonialCarousel from "../../components/widgets/TestimonialCarousel.astro";
+import Layout from "../../layouts/Layout.astro";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import { getLawyer } from "../../utils/sanity";
+
+// Template for every lawyer page. The content comes from the Lawyer document
+const { slug } = Astro.params;
+const lawyer = await getLawyer(slug!);
+
+if (!lawyer) {
+  return Astro.rewrite("/404");
+}
+
+const { name, role, photo, office, phone, phoneExtension, fax, email, caseReview } = lawyer;
+
+const address = [office?.street, office?.city, [office?.state, office?.zip].filter(Boolean).join(" ")]
+  .filter(Boolean)
+  .join(", ");
+
+const tel = (number?: string) => `tel:${stegaClean(number)?.replace(/[^\d+]/g, "")}`;
+const extension = stegaClean(phoneExtension);
+
+// Font Awesome icons
+const contacts = [
+  {
+    label: "Phone",
+    text: phone && (extension ? `${phone} ext. ${extension}` : phone),
+    href: extension ? `${tel(phone)};ext=${extension}` : tel(phone),
+    icon: "M493.4 24.6l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-36 76.7-98.9 140.5-177.2 177.2l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48C3.9 366.5-2 378.1.6 389.4l24 104C27.1 504.2 36.7 512 48 512c256.1 0 464-207.5 464-464 0-11.2-7.7-20.9-18.6-23.4z",
+  },
+  {
+    label: "Fax",
+    text: fax,
+    icon: "M480 160V77.25a32 32 0 0 0-9.38-22.63L425.37 9.37A32 32 0 0 0 402.75 0H160a32 32 0 0 0-32 32v448a32 32 0 0 0 32 32h320a32 32 0 0 0 32-32V192a32 32 0 0 0-32-32zM288 432a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16zm0-128a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16zm128 128a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16zm0-128a16 16 0 0 1-16 16h-32a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16h32a16 16 0 0 1 16 16zm16-112H192V64h176v48a16 16 0 0 0 16 16h48zM64 128H32a32 32 0 0 0-32 32v320a32 32 0 0 0 32 32h32a32 32 0 0 0 32-32V160a32 32 0 0 0-32-32z",
+  },
+  {
+    label: "Email",
+    text: email,
+    href: `mailto:${stegaClean(email)}`,
+    icon: "M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z",
+  },
+].filter((contact) => contact.text);
+
+const credentials = [
+  { title: "Education", items: lawyer.education },
+  { title: "Bar Admission", items: lawyer.barAdmissions },
+  { title: "Languages", items: lawyer.languages },
+  { title: "Speaking/Events", items: lawyer.speakingEvents },
+  { title: "Publications", items: lawyer.publications },
+].filter((group) => group.items?.length);
+
+// Deleted practice areas come back as null
+const practiceAreas = (lawyer.practiceAreas ?? []).filter((area) => area?.slug);
+
+const ogImageSource = lawyer.seo?.ogImage ?? photo;
+const ogImage = ogImageSource?.asset
+  ? urlFor(ogImageSource).width(1200).height(630).fit("crop").auto("format").quality(80).url()
+  : undefined;
+---
+
+<Layout
+  title={stegaClean(lawyer.seo?.metaTitle || [name, role].filter(Boolean).join(" | ")) || "Attorney"}
+  description={stegaClean(lawyer.seo?.metaDescription)}
+  image={ogImage}
+  fullWidth
+>
+  <div class="overflow-hidden bg-gray-100 pb-12.5 pt-4 font-body text-base text-navy md:pb-20 md:text-lg">
+    <div class="mx-auto max-w-360 px-5 md:px-10">
+      <div>
+        <Breadcrumbs
+          node={{
+            _type: "breadcrumbsWidget",
+            _key: "breadcrumbs",
+            links: [{ _key: "attorneys", title: "Attorneys", url: "/attorneys" }],
+            currentTitle: name,
+          }}
+        />
+      </div>
+
+      <div class="mt-10 grid gap-5 md:mt-12.5 md:grid-cols-2 md:gap-10 lg:grid-cols-3 lg:gap-20">
+        <div class="h-85 bg-gray-500 md:h-135">
+          {
+            photo?.asset && (
+              <img
+                class="size-full object-cover object-top"
+                src={urlFor(photo).width(800).auto("format").quality(85).url()}
+                srcset={buildSrcSet(photo, [400, 800, 1200], 85)}
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"
+                width={photo.width}
+                height={photo.height}
+                alt={stegaClean(name) ?? ""}
+                loading="eager"
+                fetchpriority="high"
+              />
+            )
+          }
+        </div>
+
+        <div class="flex flex-col gap-7.5 md:gap-10 lg:col-span-2">
+          <div class="flex flex-col gap-4 md:flex-col-reverse md:justify-end">
+            <h1 class="m-0 font-display text-5xl font-semibold leading-none md:text-7xl">{name}</h1>
+            {role && <p class="m-0 text-royal md:text-xl">{role}</p>}
+          </div>
+
+          {
+            address && (
+              <p class="m-0 leading-7.5">
+                <strong>Primary Office:</strong> {address}
+              </p>
+            )
+          }
+
+          {
+            contacts.length > 0 && (
+              <ul class="m-0 flex list-none flex-col gap-x-10 gap-y-5 p-0 lg:flex-row lg:flex-wrap lg:justify-between">
+                {contacts.map((contact) => (
+                  <li class="flex min-w-0 items-center gap-5">
+                    <svg viewBox="0 0 512 512" class="size-6 shrink-0 fill-royal" role="img" aria-label={contact.label}>
+                      <path d={contact.icon} />
+                    </svg>
+                    {contact.href ? (
+                      <a href={contact.href} class="min-w-0 wrap-break-word text-royal no-underline hover:text-accent">
+                        {contact.text}
+                      </a>
+                    ) : (
+                      <span>{contact.text}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+
+          {
+            caseReview && (
+              <Button
+                widget={{
+                  _type: "buttonWidget",
+                  _key: "case-review",
+                  label: "Get a Free Case Review",
+                  url: "#case-review",
+                  variant: "dark",
+                }}
+              />
+            )
+          }
+
+          {
+            practiceAreas.length > 0 && (
+              <div class="grid gap-5 border-y border-royal py-5 leading-7.5 lg:grid-cols-4">
+                <h2 class="m-0 text-base font-bold leading-7.5 md:text-lg md:leading-7.5">Practice Areas:</h2>
+                <ul class="m-0 grid list-none gap-x-10 gap-y-2.5 p-0 lg:col-span-3 lg:grid-cols-2">
+                  {practiceAreas.map((area) => (
+                    <li>
+                      <a href={`/${stegaClean(area!.slug)}`} class="text-royal no-underline hover:text-accent">
+                        {area!.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </div>
+
+      {/* The bio comes first on phones and tablets, and sits on the right on desktop */}
+      <div class="mt-10 grid gap-10 md:mt-12.5 lg:grid-cols-3 lg:items-start lg:gap-20">
+        <div class="min-w-0 lg:order-last lg:col-span-2">
+          <RichText value={lawyer.bio} class="gap-7.5 *:data-text:mt-0 *:data-text:gap-7.5" />
+        </div>
+
+        <aside class="flex min-w-0 flex-col gap-5">
+          {
+            credentials.length > 0 && (
+              <div class="flex flex-col gap-10 bg-white p-7.5">
+                {credentials.map((group) => (
+                  <div>
+                    <h2 class="m-0 border-b border-royal pb-2.5 font-display text-2xl font-semibold leading-none text-royal lg:text-4xl lg:leading-none">
+                      {group.title}
+                    </h2>
+                    <ul class="mb-0 mt-2.5 flex list-disc flex-col gap-2.5 pl-5 leading-7.5 marker:text-royal">
+                      {group.items!.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )
+          }
+
+          {
+            Boolean(lawyer.testimonials?.length) && (
+              <div>
+                <h2 class="m-0 py-2.5 text-center font-display text-2xl font-semibold leading-none text-royal lg:text-4xl lg:leading-none">
+                  Hear From Our Clients
+                </h2>
+                <div class="mt-5">
+                  <TestimonialCarousel
+                    widget={{ _type: "testimonialCarousel", _key: "lawyer", items: lawyer.testimonials }}
+                    single
+                  />
+                </div>
+              </div>
+            )
+          }
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  {
+    caseReview && (
+      <div id="case-review">
+        <CaseReview section={caseReview} />
+      </div>
+    )
+  }
+</Layout>

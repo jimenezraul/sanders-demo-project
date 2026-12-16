@@ -31,6 +31,10 @@ export default defineConfig({
             filter: ({params}) => `_type == "post" && slug.current == "${params.slug}"`,
           },
           {
+            route: '/attorneys/:slug',
+            filter: ({params}) => `_type == "lawyer" && slug.current == "${params.slug}"`,
+          },
+          {
             route: '/',
             filter: () => `_type == "homePage" && _id == "homePage"`,
           },
@@ -51,6 +55,17 @@ export default defineConfig({
             resolve: (doc) => ({
               locations: doc?.slug
                 ? [{title: doc?.title || 'Untitled', href: doc.slug === '/' ? '/' : `/${doc.slug}`}]
+                : [],
+            }),
+          }),
+          lawyer: defineLocations({
+            select: {name: 'name', slug: 'slug.current'},
+            resolve: (doc) => ({
+              locations: doc?.slug
+                ? [
+                    {title: doc?.name || 'Untitled', href: `/attorneys/${doc.slug}`},
+                    {title: 'Attorneys', href: '/attorneys'},
+                  ]
                 : [],
             }),
           }),

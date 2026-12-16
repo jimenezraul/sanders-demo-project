@@ -210,6 +210,35 @@ export async function getPage(slug: string): Promise<Page | null> {
   );
 }
 
+// A lawyer's page. Testimonials are the picked ones, or the newest when none are picked, and
+// the case review form is the one from the home page, so it's only edited in one place
+export async function getLawyer(slug: string): Promise<Lawyer | null> {
+  return loadQuery<Lawyer | null>(
+    groq`*[_type == "lawyer" && slug.current == $slug][0] {
+      ...,
+      "slug": slug.current,
+      photo ${imageProjection},
+      bio[] ${richTextProjection},
+      office->{ _id, title, street, city, state, zip },
+      "practiceAreas": practiceAreas[]->{ _id, "title": coalesce(shortTitle, title), "slug": slug.current },
+      "testimonials": select(
+        count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
+        *[_type == "testimonial"] | order(_createdAt desc)[0...6] ${testimonialCardProjection}
+      ),
+      "caseReview": *[_id == "homePage"][0].sections[_type == "caseReview"][0] {
+        ...,
+        "phone": *[_type == "settings"][0].phone,
+        "phoneLabel": *[_type == "settings"][0].phoneLabel
+      },
+      seo {
+        ...,
+        ogImage ${imageProjection}
+      }
+    }`,
+    { slug },
+  );
+}
+
 // The home page is a singleton document with the fixed ID "homePage"
 export async function getHomePage(): Promise<HomePage | null> {
   return loadQuery<HomePage | null>(
@@ -464,6 +493,26 @@ export interface LawyerCard {
   role?: string;
   slug?: string;
   photo?: SanityImage | null;
+}
+
+/** A lawyer's own page */
+export interface Lawyer extends LawyerCard {
+  _type: "lawyer";
+  bio?: RichTextValue | null;
+  education?: string[];
+  barAdmissions?: string[];
+  languages?: string[];
+  speakingEvents?: string[];
+  publications?: string[];
+  office?: Office | null;
+  phone?: string;
+  phoneExtension?: string;
+  fax?: string;
+  email?: string;
+  practiceAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
+  testimonials?: (TestimonialCard | null)[] | null;
+  caseReview?: CaseReviewSection | null;
+  seo?: Seo;
 }
 
 export interface LawyerCardsWidget {
