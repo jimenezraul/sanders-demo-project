@@ -202,7 +202,7 @@ export async function getHomePage(): Promise<HomePage | null> {
   );
 }
 
-// Site-wide header data from the Settings singleton
+// Site-wide header and footer data from the Settings singleton
 export async function getSettings(): Promise<Settings | null> {
   return loadQuery<Settings | null>(
     groq`*[_type == "settings"][0] {
@@ -215,7 +215,16 @@ export async function getSettings(): Promise<Settings | null> {
       searchHeading,
       searchPlaceholder,
       navigation,
-      headerExtraLink
+      headerExtraLink,
+      footerLogo ${imageProjection},
+      footerPhoneLabel,
+      socialLinks,
+      footerNavigation,
+      "footerOffices": footerOffices[]->{ _id, title, street, city, state, zip, mapUrl },
+      footerDisclaimerTitle,
+      footerDisclaimer,
+      footerCopyright,
+      footerLegalLinks
     }`,
   );
 }
@@ -242,6 +251,32 @@ export interface Settings {
   searchPlaceholder?: string;
   navigation?: NavigationItem[] | null;
   headerExtraLink?: NavigationItem | null;
+  footerLogo?: SanityImage | null;
+  footerPhoneLabel?: string;
+  socialLinks?: SocialLink[] | null;
+  footerNavigation?: NavigationLink[] | null;
+  /** Deleted offices come back as null */
+  footerOffices?: (Office | null)[] | null;
+  footerDisclaimerTitle?: string;
+  footerDisclaimer?: string;
+  footerCopyright?: string;
+  footerLegalLinks?: NavigationLink[] | null;
+}
+
+export interface SocialLink {
+  _key: string;
+  platform?: "facebook" | "instagram" | "linkedin" | "youtube";
+  url?: string;
+}
+
+export interface Office {
+  _id: string;
+  title?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+  mapUrl?: string;
 }
 
 /** "No Win No Fee" call-to-action widget from rich text */

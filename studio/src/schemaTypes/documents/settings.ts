@@ -30,6 +30,7 @@ export default defineType({
         defineField({
             name: 'footerLogo',
             title: 'Footer Logo',
+            description: 'Shown on the dark blue footer, so use a white version.',
             type: 'image',
             group: 'branding',
         }),
@@ -68,7 +69,7 @@ export default defineType({
         defineField({
             name: 'headerTagline',
             title: 'Header Tagline',
-            description: 'Short text in the strip above the header, like "Free consultation 24/7".',
+            description: 'Short text in the strip above the header, like "Free consultation 24/7". Also shown above the phone in the footer.',
             type: 'string',
             group: 'navigation',
         }),
@@ -114,12 +115,14 @@ export default defineType({
         defineField({
             name: 'footerPhoneLabel',
             title: 'Footer Phone Label',
+            description: 'Optional. Leave empty to use the Phone Label from Navigation.',
             type: 'string',
             group: 'footer',
         }),
         defineField({
             name: 'footerDisclaimerTitle',
             title: 'Footer Disclaimer Title',
+            description: 'Shown in bold before the disclaimer, like "Attorney Advertising".',
             type: 'string',
             group: 'footer',
         }),
@@ -127,6 +130,7 @@ export default defineType({
             name: 'footerDisclaimer',
             title: 'Footer Disclaimer',
             type: 'text',
+            rows: 3,
             group: 'footer',
         }),
         defineField({
@@ -150,11 +154,13 @@ export default defineType({
             of: [{ type: 'navigationItem' }],
         }),
         defineField({
-            name: 'footerOffice',
-            title: 'Footer Office',
-            type: 'reference',
+            name: 'footerOffices',
+            title: 'Footer Offices',
+            description: 'Shown side by side, in this order. Drag to reorder.',
+            type: 'array',
             group: 'footer',
-            to: [{ type: 'office' }],
+            of: [{ type: 'reference', to: [{ type: 'office' }] }],
+            validation: (Rule) => Rule.unique(),
         }),
         defineField({
             name: 'defaultReviewer',
