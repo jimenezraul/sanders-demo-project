@@ -3,30 +3,46 @@ import {PanelRightIcon} from '@sanity/icons'
 
 export default defineType({
   name: 'practiceAreaCards',
-  title: 'Practice Area Cards',
+  title: 'Practice Areas',
   type: 'object',
   icon: PanelRightIcon,
   fields: [
+    defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      description: 'Cards are photos side by side. List is one row per practice area with an arrow, and fits well in a Two Column section.',
+      options: {
+        list: [
+          {title: 'Cards', value: 'cards'},
+          {title: 'List', value: 'list'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'cards',
+    }),
     defineField({
       name: 'practiceAreas',
       title: 'Practice Areas',
       type: 'array',
       description:
-        'Pick the practice areas to show, in this order. Each card uses the Short Title and the Card Image of the practice area.',
+        'Pick the practice areas to show, in this order. They use the Short Title, and cards also use the Card Image.',
       of: [defineArrayMember({type: 'reference', to: [{type: 'practiceArea'}]})],
       validation: (rule) => rule.required().min(1).unique(),
     }),
   ],
   preview: {
     select: {
+      layout: 'layout',
       practiceAreas: 'practiceAreas',
       first: 'practiceAreas.0.cardImage',
     },
-    prepare({practiceAreas, first}: {practiceAreas?: unknown[]; first?: PreviewValue['media']}) {
+    prepare({layout, practiceAreas, first}: {layout?: string; practiceAreas?: unknown[]; first?: PreviewValue['media']}) {
       const count = practiceAreas?.length ?? 0
       return {
-        title: 'Practice Area Cards',
-        subtitle: `${count} practice area${count === 1 ? '' : 's'}`,
+        title: 'Practice Areas',
+        subtitle: `${layout === 'list' ? 'List' : 'Cards'} · ${count} practice area${count === 1 ? '' : 's'}`,
         media: first ?? PanelRightIcon,
       }
     },

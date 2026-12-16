@@ -4,17 +4,23 @@ export default defineType({
     name: 'oneColumn',
     title: 'One Column',
     type: 'object',
+    groups: [
+        {
+            name: 'content',
+            title: 'Content',
+            default: true,
+        },
+        {
+            name: 'settings',
+            title: 'Settings',
+        }
+    ],
     fields: [
-        defineField({
-            name: 'name',
-            title: 'Section Name',
-            type: 'string',
-            validation: (rule) => rule.required(),
-        }),
         defineField({
             name: 'width',
             title: 'Width',
             type: 'string',
+            group: 'settings',
             description: 'How wide cards and carousels can get. Text and buttons always stay in a centered column.',
             options: {
                 list: [
@@ -31,6 +37,7 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
+            group: 'settings',
             description: 'Background color. Feature is gray, Standard is white, Dark is navy blue with light text. Dark Framed adds a gray frame, a blue glow, serif headings and wider text.',
             options: {
                 list: [
@@ -49,6 +56,7 @@ export default defineType({
             name: 'align',
             title: 'Alignment',
             type: 'string',
+            group: 'settings',
             options: {
                 list: [
                     { title: 'Left', value: 'left' },
@@ -61,9 +69,17 @@ export default defineType({
             initialValue: 'left',
         }),
         defineField({
+            name: 'name',
+            title: 'Section Name',
+            type: 'string',
+            group: 'content',
+            validation: (rule) => rule.required(),
+        }),
+        defineField({
             name: 'content',
             title: 'Content',
-            type: 'blockContent'
+            type: 'blockContent',
+            group: 'content',
         }),
     ],
     preview: {

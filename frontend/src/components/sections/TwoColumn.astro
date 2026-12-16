@@ -5,9 +5,11 @@ import RichText from "../portable-text/RichText.astro";
 
 interface Props {
   section: TwoColumnSection;
+  /** The section above is a column section with the same background */
+  continues?: boolean;
 }
 
-const { section } = Astro.props;
+const { section, continues } = Astro.props;
 
 // Dark sections get data-dark, which turns the rich text inside light (in-data-dark: classes).
 // stegaClean strips the invisible visual editing characters before comparing
@@ -16,12 +18,24 @@ const width = stegaClean(section.width) ?? "box";
 
 const background =
   { feature: "bg-gray-100", standard: "bg-white", dark: "bg-navy" }[variant] ?? "bg-white";
+
+// Sections with practice areas sit tighter than the rest, like the original site. After a
+// section with the same background, they continue it instead of adding a second padding
+const hasPracticeAreas = [...(section.leftcolumn ?? []), ...(section.rightColumn ?? [])].some(
+  (item) => item._type === "practiceAreaCards",
+);
+const padding = !hasPracticeAreas
+  ? "py-16 md:py-24"
+  : continues
+    ? "-mt-5 pb-12.5 md:-mt-6 md:pb-20"
+    : "py-12.5 md:py-20";
+const columnClass = hasPracticeAreas ? "*:data-text:first:mt-0 *:data-text:not-first:-mt-7.5" : undefined;
 ---
 
 <section
   aria-label={stegaClean(section.name)}
   data-dark={variant === "dark" ? "" : undefined}
-  class:list={["overflow-hidden py-16 md:py-24", background]}
+  class:list={["overflow-hidden", padding, background]}
 >
   <div
     class:list={[
@@ -30,7 +44,7 @@ const background =
       width === "box" && "mx-auto max-w-360",
     ]}
   >
-    <RichText value={section.leftcolumn} />
-    <RichText value={section.rightColumn} />
+    <RichText value={section.leftcolumn} class={columnClass} />
+    <RichText value={section.rightColumn} class={columnClass} />
   </div>
 </section>

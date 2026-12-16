@@ -97,6 +97,9 @@ const richTextItemProjection = `
   _type == "imageWidget" => {
     image ${imageProjection}
   },
+  _type == "badgesWidget" => {
+    badges[] ${imageProjection}
+  },
   _type == "personBanner" => {
     photo ${imageProjection}
   },
@@ -393,6 +396,12 @@ export interface ImageWidget {
   url?: string;
 }
 
+export interface BadgesWidget {
+  _type: "badgesWidget";
+  _key: string;
+  badges?: (SanityImage & { _key: string; url?: string })[] | null;
+}
+
 export interface PersonBannerWidget {
   _type: "personBanner";
   _key: string;
@@ -467,6 +476,8 @@ export interface PracticeAreaCard {
 export interface PracticeAreaCardsWidget {
   _type: "practiceAreaCards";
   _key: string;
+  /** Widgets saved before this option existed have none, and show cards */
+  layout?: "cards" | "list";
   items?: (PracticeAreaCard | null)[] | null;
 }
 
@@ -494,6 +505,7 @@ export interface TestimonialCarouselWidget {
 export type RichTextValue = (
   | PortableTextBlock
   | ImageWidget
+  | BadgesWidget
   | PersonBannerWidget
   | VideoEmbedWidget
   | ColumnsWidget

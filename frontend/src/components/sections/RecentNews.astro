@@ -7,9 +7,11 @@ import Button from "../widgets/Button.astro";
 
 interface Props {
   section: RecentNewsSection;
+  // Follows a section with the same background, whose bottom padding is already the gap
+  continues?: boolean;
 }
 
-const { section } = Astro.props;
+const { section, continues = false } = Astro.props;
 
 // Dark sections get data-dark, which turns the text and button light (in-data-dark: classes).
 // stegaClean strips the invisible visual editing characters before comparing
@@ -31,30 +33,20 @@ const focus = (image: SanityImage) =>
     <section
       aria-label={stegaClean(section.heading)}
       data-dark={variant === "dark" ? "" : undefined}
-      class:list={["overflow-hidden py-16 font-body md:py-24", background]}
+      class:list={["overflow-hidden pb-12.5 font-body md:pb-20", !continues && "pt-12.5 md:pt-20", background]}
     >
-      <div class="mx-auto max-w-360 px-5 md:px-10">
-        <div class="flex flex-col items-center gap-7.5 text-center lg:flex-row lg:items-end lg:justify-between lg:text-left">
-          <div>
-            {section.eyebrow && (
-              <p class="m-0 text-lg text-royal in-data-dark:text-blue-300 md:text-xl">{section.eyebrow}</p>
-            )}
-            <h2 class="mb-0 mt-5 text-4xl font-bold leading-tight text-navy in-data-dark:text-white md:text-6xl">
-              {section.heading}
-            </h2>
-          </div>
-          <Button
-            widget={{
-              _type: "buttonWidget",
-              _key: `${section._key}-button`,
-              label: section.buttonLabel,
-              url: section.buttonUrl,
-              variant: "dark",
-            }}
-          />
+      <div class="mx-auto flex max-w-360 flex-col items-center gap-7.5 px-5 text-center md:px-10 lg:flex-row lg:flex-wrap lg:items-end lg:gap-y-12.5 lg:text-left">
+        <div class="lg:flex-1">
+          {section.eyebrow && (
+            <p class="m-0 text-lg text-royal in-data-dark:text-blue-300 md:text-xl">{section.eyebrow}</p>
+          )}
+          <h2 class="mb-0 mt-5 text-4xl font-bold leading-tight text-navy in-data-dark:text-white md:text-6xl">
+            {section.heading}
+          </h2>
         </div>
 
-        <ul class="mx-0 mb-0 mt-12.5 grid list-none gap-5 p-0 md:grid-cols-2 lg:grid-cols-3">
+        {/* The button sits next to the heading on desktop and below the cards on smaller screens */}
+        <ul class="m-0 grid w-full list-none gap-5 p-0 text-left md:grid-cols-2 lg:order-last lg:grid-cols-3">
           {items.map((item) => (
             <li>
               {/* The title's link covers the whole card, so a click anywhere opens the article */}
@@ -103,6 +95,16 @@ const focus = (image: SanityImage) =>
             </li>
           ))}
         </ul>
+
+        <Button
+          widget={{
+            _type: "buttonWidget",
+            _key: `${section._key}-button`,
+            label: section.buttonLabel,
+            url: section.buttonUrl,
+            variant: "dark",
+          }}
+        />
       </div>
     </section>
   )

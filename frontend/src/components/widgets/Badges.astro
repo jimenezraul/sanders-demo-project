@@ -1,0 +1,40 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../utils/image";
+import type { BadgesWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: BadgesWidget;
+}
+
+const badges = (Astro.props.node.badges ?? []).filter((badge) => badge.asset);
+---
+
+{
+  badges.length > 0 && (
+    <ul class="m-0 flex list-none flex-wrap items-center justify-around gap-x-4 gap-y-8 p-0 md:gap-x-10 lg:justify-between">
+      {badges.map((badge) => {
+        const href = stegaClean(badge.url);
+        const Wrapper = href ? "a" : "span";
+        const link = href ? { href, target: "_blank", rel: "noopener noreferrer" } : {};
+        return (
+          <li>
+            <Wrapper {...link} class="block">
+              {/* Same height for all, but wide logos stop at max-w */}
+              <img
+                class="h-10.5 w-auto max-w-24 object-contain in-data-dark:brightness-0 in-data-dark:invert md:h-20 md:max-w-45"
+                src={urlFor(badge).height(160).fit("max").auto("format").url()}
+                width={badge.width}
+                height={badge.height}
+                alt={stegaClean(badge.alt) ?? ""}
+                loading="lazy"
+                decoding="async"
+              />
+            </Wrapper>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

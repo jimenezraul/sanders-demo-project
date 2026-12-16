@@ -33,24 +33,46 @@ const alignment = {
 const boxClass =
   "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
+// Sections with practice areas or testimonials sit tighter than the rest, like the original site
+const hasPracticeAreas = section.content?.some((item) => item._type === "practiceAreaCards");
+const hasTestimonials = section.content?.some((item) => item._type === "testimonialCarousel");
+const padding = hasPracticeAreas
+  ? "pt-10 pb-16 md:pt-20 md:pb-24"
+  : hasTestimonials
+    ? "pt-12.5 pb-10 md:py-20"
+    : "py-16 md:py-24";
+const practiceAreasClass =
+  "*:data-text:first:mt-0 *:data-practice-areas:-mt-5 *:data-practice-areas:has-[+[data-button-full]]:-mb-10";
+const testimonialsClass =
+  "*:data-text:first:mt-0 md:*:data-text:first:gap-10 *:not-first:-mt-7.5 md:*:not-first:-mt-2.5 *:data-testimonials:not-last:mb-2.5";
+
 // Framed: text uses the full container too
 const framedBoxClass =
   "*:not-data-band:mx-auto *:not-data-band:w-full *:not-data-band:max-w-340";
 
+// The flush items below use -mb values that must match the section's bottom padding
+const isTight = hasTestimonials && !hasPracticeAreas;
+
 // A Person Banner touches the section edges, and its bottom when it is last
-const bandClass =
-  "*:data-band:-mx-5 md:*:data-band:-mx-10 *:data-band:last:-mb-16 md:*:data-band:last:-mb-24";
+const bandClass = [
+  "*:data-band:-mx-5 md:*:data-band:-mx-10",
+  isTight
+    ? "*:data-band:last:-mb-10 md:*:data-band:last:-mb-20"
+    : "*:data-band:last:-mb-16 md:*:data-band:last:-mb-24",
+].join(" ");
 
 // Full: edge to edge, except text. A Full button touches the page edges and section bottom
 const fullClass = [
   "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl",
   "md:*:data-practice-areas:-mx-5",
-  "*:data-button-full:-mx-5 md:*:data-button-full:-mx-10 *:data-button-full:*:rounded-none",
+  "*:data-button-full:-mx-5 md:*:data-button-full:-mx-10 *:data-button-full:*:rounded-none *:data-button-full:*:py-2.5",
   "*:data-button-full:*:focus-visible:outline-2 *:data-button-full:*:focus-visible:outline-current *:data-button-full:*:focus-visible:-outline-offset-4",
-  "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
+  isTight
+    ? "*:data-button-full:last:-mb-10 md:*:data-button-full:last:-mb-20"
+    : "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
 ].join(" ");
 
-const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed ? framedBoxClass : boxClass), width === "full" && fullClass, (isFramed || width === "full") && bandClass]
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed ? framedBoxClass : boxClass), width === "full" && fullClass, (isFramed || width === "full") && bandClass, hasPracticeAreas && practiceAreasClass, isTight && testimonialsClass]
   .filter(Boolean)
   .join(" ");
 ---
@@ -61,7 +83,7 @@ const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed ?
   data-framed={isFramed ? "" : undefined}
   class:list={["overflow-hidden", isFramed && "bg-gray-100 p-5 antialiased"]}
 >
-  <div class:list={["py-16 md:py-24", background]}>
+  <div class:list={[padding, background]}>
     <RichText value={section.content} class={contentClass} />
   </div>
 </section>

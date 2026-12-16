@@ -69,6 +69,7 @@ export const baseContentMembers = [
   }),
   // Widgets for the portable text
   defineArrayMember({ type: 'imageWidget' }),
+  defineArrayMember({ type: 'badgesWidget' }),
   defineArrayMember({ type: 'personBanner' }),
   defineArrayMember({ type: 'videoEmbed' }),
   defineArrayMember({ type: 'lawyerCards' }),

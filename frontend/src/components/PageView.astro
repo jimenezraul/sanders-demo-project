@@ -21,6 +21,22 @@ const { page } = Astro.props;
 const ogImage = page.seo?.ogImage
   ? urlFor(page.seo.ogImage).width(1200).height(630).fit("crop").auto("format").quality(80).url()
   : undefined;
+
+type Section = NonNullable<(Page | HomePage)["sections"]>[number];
+const columnBackground = (section?: Section) =>
+  section?._type === "oneColumn" || section?._type === "twoColumn"
+    ? (stegaClean(section.variant) ?? "feature")
+    : undefined;
+
+// A full button or Person Banner at the edge of a section needs space below it
+const endsFlush = (section?: Section) =>
+  section?._type === "oneColumn" &&
+  Boolean(
+    section.content?.some(
+      (item) =>
+        item._type === "personBanner" || (item._type === "buttonWidget" && "align" in item && stegaClean(item.align) === "full"),
+    ),
+  );
 ---
 
 <Layout
@@ -30,7 +46,7 @@ const ogImage = page.seo?.ogImage
   fullWidth
 >
   {
-    page.sections?.map((section) => {
+    page.sections?.map((section, index, sections) => {
       switch (section._type) {
         case "hero":
           return <Hero section={section} />;
@@ -39,11 +55,19 @@ const ogImage = page.seo?.ogImage
         case "oneColumn":
           return <OneColumn section={section} />;
         case "twoColumn":
-          return <TwoColumn section={section} />;
+          return <TwoColumn section={section} continues={columnBackground(section) === columnBackground(sections[index - 1])} />;
         case "dividerSection":
           return <DividerSection section={section} />;
         case "recentNews":
-          return <RecentNews section={section} />;
+          return (
+            <RecentNews
+              section={section}
+              continues={
+                (stegaClean(section.variant) ?? "feature") === columnBackground(sections[index - 1]) &&
+                !endsFlush(sections[index - 1])
+              }
+            />
+          );
         case "caseResults":
           return <CaseResults section={section} />;
         case "caseReview":

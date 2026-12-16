@@ -1,6 +1,9 @@
 ---
+import { stegaClean } from "@sanity/client/stega";
 import { PortableText } from "astro-portabletext";
+import type { PortableTextBlock } from "@portabletext/types";
 import type { RichTextValue } from "../../utils/sanity";
+import Badges from "../widgets/Badges.astro";
 import Button from "../widgets/Button.astro";
 import CaseResultsCarousel from "../widgets/CaseResultsCarousel.astro";
 import Divider from "../widgets/Divider.astro";
@@ -32,6 +35,7 @@ const components = {
   mark: { link: Link },
   type: {
     imageWidget: Image,
+    badgesWidget: Badges,
     personBanner: PersonBanner,
     videoEmbed: Video,
     noWinNoFee: NoWinNoFee,
@@ -46,11 +50,17 @@ const components = {
   },
 };
 
+// Blank lines at the end are ignored. The Studio easily leaves one after a widget
+const isBlank = (item: RichTextValue[number]) =>
+  item._type === "block" &&
+  (item as PortableTextBlock).children.every((child) => "text" in child && !stegaClean(String(child.text)).trim());
+const items = (value ?? []).slice(0, (value ?? []).findLastIndex((item) => !isBlank(item)) + 1);
+
 // Spacing: consecutive text blocks (eyebrow, headings, paragraphs, lists) and images are grouped and
 // sit 20px apart; widgets and text groups sit 60px apart from each other.
 type Item = RichTextValue[number];
 const groups: { key: string; items: Item[]; isText: boolean }[] = [];
-for (const item of value ?? []) {
+for (const item of items) {
   const isText = item._type === "block" || item._type === "imageWidget";
   const last = groups.at(-1);
   if (isText && last?.isText) last.items.push(item);

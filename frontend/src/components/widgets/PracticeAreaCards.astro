@@ -10,6 +10,7 @@ interface Props {
 }
 
 const widget = Astro.props.node ?? Astro.props.widget;
+const isList = stegaClean(widget?.layout) === "list";
 
 // Picked references to deleted practice areas come back as null
 const items = (widget?.items ?? []).filter((item): item is PracticeAreaCard =>
@@ -29,7 +30,35 @@ const focus = (image: PracticeAreaCard["image"]) =>
 ---
 
 {
-  items.length > 0 && (
+  items.length > 0 && isList && (
+    <ul class="my-auto flex list-none flex-col gap-5 p-0">
+      {items.map((item) => (
+        <li>
+          <a
+            href={`/${stegaClean(item.slug)}`}
+            class="group flex items-center justify-between gap-2.5 rounded border border-royal p-5 text-left font-display text-xl font-semibold leading-tight text-navy no-underline antialiased transition-colors duration-300 hover:bg-royal hover:text-white focus-visible:bg-royal focus-visible:text-white in-data-dark:border-white in-data-dark:text-white md:text-2xl xl:text-3xl"
+          >
+            {item.title}
+            <svg
+              class="size-12.5 shrink-0 text-royal transition-colors duration-300 group-hover:text-white group-focus-visible:text-white in-data-dark:text-white"
+              viewBox="0 0 50 50"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="25" cy="25" r="24" />
+              <path d="M15 25.5h20M28.5 19l6.5 6.5-6.5 6.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  items.length > 0 && !isList && (
     <ul
       data-wide
       data-practice-areas
