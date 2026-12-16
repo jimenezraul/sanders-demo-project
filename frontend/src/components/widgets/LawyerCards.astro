@@ -1,0 +1,15 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { LawyerCardsWidget } from "../../utils/sanity";
+import LawyerCarousel from "./LawyerCarousel.astro";
+import LawyerGrid from "./LawyerGrid.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: LawyerCardsWidget;
+}
+
+const { node } = Astro.props;
+---
+
+{stegaClean(node.layout) === "grid" ? <LawyerGrid widget={node} /> : <LawyerCarousel widget={node} />}

@@ -9,6 +9,7 @@ import buttonWidget from './button-widget'
 import dividerWidget from './divider-widget'
 import imageWidget from './image-widget'
 import badgesWidget from './badges-widget'
+import breadcrumbsWidget from './breadcrumbs-widget'
 import personBanner from './person-banner'
 import caseResultsCarousel from './case-results-carousel'
 
@@ -24,6 +25,7 @@ export default [
     dividerWidget,
     imageWidget,
     badgesWidget,
+    breadcrumbsWidget,
     personBanner,
     caseResultsCarousel,
 ]

@@ -3,10 +3,25 @@ import {UsersIcon} from '@sanity/icons'
 
 export default defineType({
   name: 'lawyerCards',
-  title: 'Lawyer Card Carousel',
+  title: 'Lawyers',
   type: 'object',
   icon: UsersIcon,
   fields: [
+    defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      description: 'Carousel slides a few lawyers at a time. Grid shows them all.',
+      options: {
+        list: [
+          {title: 'Carousel', value: 'carousel'},
+          {title: 'Grid', value: 'grid'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: 'carousel',
+    }),
     defineField({
       name: 'lawyers',
       title: 'Lawyers',
@@ -18,13 +33,14 @@ export default defineType({
   ],
   preview: {
     select: {
+      layout: 'layout',
       lawyers: 'lawyers',
       first: 'lawyers.0.photo',
     },
-    prepare({lawyers, first}: {lawyers?: unknown[]; first?: PreviewValue['media']}) {
+    prepare({layout, lawyers, first}: {layout?: string; lawyers?: unknown[]; first?: PreviewValue['media']}) {
       const count = lawyers?.length ?? 0
       return {
-        title: 'Lawyer Card Carousel',
+        title: layout === 'grid' ? 'Lawyer Grid' : 'Lawyer Carousel',
         subtitle: count ? `${count} lawyer${count === 1 ? '' : 's'}` : 'All lawyers',
         media: first ?? UsersIcon,
       }

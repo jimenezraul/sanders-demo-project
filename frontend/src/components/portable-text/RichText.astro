@@ -4,12 +4,13 @@ import { PortableText } from "astro-portabletext";
 import type { PortableTextBlock } from "@portabletext/types";
 import type { RichTextValue } from "../../utils/sanity";
 import Badges from "../widgets/Badges.astro";
+import Breadcrumbs from "../widgets/Breadcrumbs.astro";
 import Button from "../widgets/Button.astro";
 import CaseResultsCarousel from "../widgets/CaseResultsCarousel.astro";
 import Divider from "../widgets/Divider.astro";
 import GoogleReviews from "../widgets/GoogleReviews.astro";
 import Image from "../widgets/Image.astro";
-import LawyerCarousel from "../widgets/LawyerCarousel.astro";
+import LawyerCards from "../widgets/LawyerCards.astro";
 import NoWinNoFee from "../widgets/NoWinNoFee.astro";
 import PersonBanner from "../widgets/PersonBanner.astro";
 import PracticeAreaCards from "../widgets/PracticeAreaCards.astro";
@@ -36,6 +37,7 @@ const components = {
   type: {
     imageWidget: Image,
     badgesWidget: Badges,
+    breadcrumbsWidget: Breadcrumbs,
     personBanner: PersonBanner,
     videoEmbed: Video,
     noWinNoFee: NoWinNoFee,
@@ -43,7 +45,7 @@ const components = {
     dividerWidget: Divider,
     caseResultsCarousel: CaseResultsCarousel,
     columnsWidget: Columns,
-    lawyerCards: LawyerCarousel,
+    lawyerCards: LawyerCards,
     practiceAreaCards: PracticeAreaCards,
     googleReviews: GoogleReviews,
     testimonialCarousel: TestimonialCarousel,

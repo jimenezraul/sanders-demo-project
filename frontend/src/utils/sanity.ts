@@ -402,6 +402,15 @@ export interface BadgesWidget {
   badges?: (SanityImage & { _key: string; url?: string })[] | null;
 }
 
+export interface BreadcrumbsWidget {
+  _type: "breadcrumbsWidget";
+  _key: string;
+  /** Pages between Home and the current page */
+  links?: (NavigationLink & { _key: string })[] | null;
+  /** Replaces the page title */
+  currentTitle?: string;
+}
+
 export interface PersonBannerWidget {
   _type: "personBanner";
   _key: string;
@@ -460,6 +469,8 @@ export interface LawyerCard {
 export interface LawyerCardsWidget {
   _type: "lawyerCards";
   _key: string;
+  /** Widgets saved before this option existed have none, and show the carousel */
+  layout?: "carousel" | "grid";
   /** The picked lawyers, or all lawyers by Order when none are picked */
   items?: (LawyerCard | null)[] | null;
 }
@@ -506,6 +517,7 @@ export type RichTextValue = (
   | PortableTextBlock
   | ImageWidget
   | BadgesWidget
+  | BreadcrumbsWidget
   | PersonBannerWidget
   | VideoEmbedWidget
   | ColumnsWidget

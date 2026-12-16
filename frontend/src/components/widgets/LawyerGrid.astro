@@ -1,0 +1,59 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { LawyerCard, LawyerCardsWidget } from "../../utils/sanity";
+
+interface Props {
+  widget: LawyerCardsWidget;
+}
+
+// Picked references to deleted lawyers come back as null
+const items = (Astro.props.widget.items ?? []).filter((item): item is LawyerCard => Boolean(item?.name));
+
+// Keeps the editor's hotspot in view, or the top of the photo
+const focus = (photo: NonNullable<LawyerCard["photo"]>) =>
+  photo.hotspot ? `${Math.round(photo.hotspot.x * 100)}% ${Math.round(photo.hotspot.y * 100)}%` : "50% 0%";
+---
+
+{
+  items.length > 0 && (
+    <ul
+      data-wide
+      class="m-0 grid list-none gap-10 p-0 text-left font-body not-first:-mt-5 md:grid-cols-2 md:not-first:mt-2.5 lg:grid-cols-4"
+    >
+      {items.map((lawyer) => {
+        const slug = stegaClean(lawyer.slug);
+        const Wrapper = slug ? "a" : "div";
+        const link = slug ? { href: `/attorneys/${slug}` } : {};
+        return (
+          <li>
+            <Wrapper {...link} class="group block no-underline">
+              <div class="h-84 overflow-hidden bg-gray-500 md:h-95">
+                {lawyer.photo?.asset && (
+                  <img
+                    src={urlFor(lawyer.photo).width(800).auto("format").quality(80).url()}
+                    srcset={buildSrcSet(lawyer.photo, [400, 600, 800, 1200])}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+                    alt=""
+                    width={lawyer.photo.width}
+                    height={lawyer.photo.height}
+                    loading="lazy"
+                    decoding="async"
+                    class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    style={{ objectPosition: focus(lawyer.photo) }}
+                  />
+                )}
+              </div>
+              <h3 class="mb-0 mt-5 text-xl font-bold leading-tight text-navy in-data-dark:text-white md:text-2xl xl:text-3xl xl:leading-8">
+                {lawyer.name}
+              </h3>
+              {lawyer.role && (
+                <p class="mb-0 mt-1 text-sm tracking-wide text-royal in-data-dark:text-blue-300">{lawyer.role}</p>
+              )}
+            </Wrapper>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

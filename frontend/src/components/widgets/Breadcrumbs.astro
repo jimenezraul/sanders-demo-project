@@ -1,0 +1,51 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { BreadcrumbsWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: BreadcrumbsWidget;
+}
+
+const { links, currentTitle } = Astro.props.node;
+
+const parents = [
+  { title: "Home", url: "/" },
+  ...(links ?? []).filter((link) => link.title && link.url),
+];
+// PageView sets pageTitle
+const current = currentTitle || Astro.locals.pageTitle;
+
+// Lets Google show the breadcrumbs in search results
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [...parents, { title: current, url: Astro.url.pathname }]
+    .filter((item) => item.title)
+    .map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: stegaClean(item.title),
+      item: new URL(stegaClean(item.url)!, Astro.url.origin).href,
+    })),
+};
+---
+
+<nav
+  aria-label="Breadcrumbs"
+  data-wide
+  class="font-body text-sm text-navy not-last:-mb-7.5 in-data-dark:text-white md:not-last:-mb-5"
+>
+  <ol class="m-0 inline-flex list-none flex-wrap gap-x-1 p-0">
+    {
+      parents.map((link) => (
+        <li class="flex gap-x-1">
+          <a href={stegaClean(link.url)} class="text-inherit no-underline hover:underline">{link.title}</a>
+          <span aria-hidden="true">|</span>
+        </li>
+      ))
+    }
+    {current && <li aria-current="page" class="text-royal in-data-dark:text-blue-300">{current}</li>}
+  </ol>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+</nav>

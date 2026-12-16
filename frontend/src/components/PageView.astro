@@ -18,6 +18,9 @@ interface Props {
 
 const { page } = Astro.props;
 
+// For the Breadcrumbs widget
+Astro.locals.pageTitle = page.title;
+
 const ogImage = page.seo?.ogImage
   ? urlFor(page.seo.ogImage).width(1200).height(630).fit("crop").auto("format").quality(80).url()
   : undefined;
