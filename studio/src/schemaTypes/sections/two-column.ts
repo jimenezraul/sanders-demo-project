@@ -4,11 +4,23 @@ export default defineType({
     name: 'twoColumn',
     title: 'Two Column',
     type: 'object',
+    groups: [
+        {
+            name: 'content',
+            title: 'Content',
+            default: true,
+        },
+        {
+            name: 'settings',
+            title: 'Settings',
+        }
+    ],
     fields: [
         defineField({
             name: 'width',
             title: 'Width',
             type: 'string',
+            group: 'settings',
             options: {
                 list: [
                     { title: 'Full', value: 'full' },
@@ -24,6 +36,7 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
+            group: 'settings',
             description: 'Background color. Feature is gray, Standard is white, Dark is navy blue with light text.',
             options: {
                 list: [
@@ -41,17 +54,20 @@ export default defineType({
             name: 'name',
             title: 'Section Name',
             type: 'string',
+            group: 'content',
             validation: (rule) => rule.required(),
         }),
         defineField({
             name: 'leftcolumn',
             title: 'Left Column Content',
-            type: 'blockContent'
+            type: 'blockContent',
+            group: 'content'
         }),
         defineField({
             name: 'rightColumn',
             title: 'Right Column Content',
-            type: 'blockContent'
+            type: 'blockContent',
+            group: 'content'
         }),
     ],
     preview: {
