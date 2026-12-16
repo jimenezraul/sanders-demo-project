@@ -4,6 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import { urlFor } from "../utils/image";
 import type { HomePage, Page } from "../utils/sanity";
 import Banner from "./sections/Banner.astro";
+import BreadcrumbsSection from "./sections/BreadcrumbsSection.astro";
 import CaseResults from "./sections/CaseResults.astro";
 import CaseReview from "./sections/CaseReview.astro";
 import DividerSection from "./sections/DividerSection.astro";
@@ -18,7 +19,7 @@ interface Props {
 
 const { page } = Astro.props;
 
-// For the Breadcrumbs widget
+// For the breadcrumbs
 Astro.locals.pageTitle = page.title;
 
 const ogImage = page.seo?.ogImage
@@ -30,6 +31,9 @@ const columnBackground = (section?: Section) =>
   section?._type === "oneColumn" || section?._type === "twoColumn"
     ? (stegaClean(section.variant) ?? "feature")
     : undefined;
+
+const breadcrumbsVariant = (section?: Section) =>
+  section?._type === "breadcrumbsSection" ? (stegaClean(section.variant) ?? "feature") : undefined;
 
 // A full button or Person Banner at the edge of a section needs space below it
 const endsFlush = (section?: Section) =>
@@ -55,8 +59,10 @@ const endsFlush = (section?: Section) =>
           return <Hero section={section} />;
         case "banner":
           return <Banner section={section} />;
+        case "breadcrumbsSection":
+          return <BreadcrumbsSection section={section} />;
         case "oneColumn":
-          return <OneColumn section={section} />;
+          return <OneColumn section={section} breadcrumbsAbove={breadcrumbsVariant(sections[index - 1])} />;
         case "twoColumn":
           return <TwoColumn section={section} continues={columnBackground(section) === columnBackground(sections[index - 1])} />;
         case "dividerSection":

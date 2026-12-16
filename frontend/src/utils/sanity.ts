@@ -643,6 +643,11 @@ export interface DividerSection {
   width?: "full" | "box";
 }
 
+export interface BreadcrumbsSection extends Omit<BreadcrumbsWidget, "_type"> {
+  _type: "breadcrumbsSection";
+  variant?: "feature" | "standard" | "dark";
+}
+
 export interface OneColumnSection {
   _type: "oneColumn";
   _key: string;
@@ -659,7 +664,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
+  sections?: (HeroSection | BannerSection | BreadcrumbsSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
   seo?: Seo;
 }
 
@@ -667,6 +672,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
+  sections?: (HeroSection | BannerSection | BreadcrumbsSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
   seo?: Seo;
 }

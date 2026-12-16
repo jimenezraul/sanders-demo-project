@@ -1,6 +1,7 @@
 
 import hero  from './hero'
 import banner from './banner'
+import breadcrumbsSection from './breadcrumbs-section'
 import oneColumn from './one-column'
 import twoColumn from './two-column'
 import dividerSection from './divider-section'
@@ -11,6 +12,7 @@ import caseResults from './case-results'
 export default [
     hero,
     banner,
+    breadcrumbsSection,
     oneColumn,
     twoColumn,
     dividerSection,

@@ -1,0 +1,20 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { BreadcrumbsSection } from "../../utils/sanity";
+import Breadcrumbs from "../widgets/Breadcrumbs.astro";
+
+interface Props {
+  section: BreadcrumbsSection;
+}
+
+const { section } = Astro.props;
+
+const variant = stegaClean(section.variant) ?? "feature";
+const background = { feature: "bg-gray-100", standard: "bg-white", dark: "bg-navy" }[variant] ?? "bg-white";
+---
+
+<div data-dark={variant === "dark" ? "" : undefined} class:list={["py-4", background]}>
+  <div class="mx-auto max-w-360 px-5 md:px-10">
+    <Breadcrumbs node={{ ...section, _type: "breadcrumbsWidget" }} />
+  </div>
+</div>

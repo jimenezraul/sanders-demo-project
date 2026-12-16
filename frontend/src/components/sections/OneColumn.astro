@@ -5,9 +5,11 @@ import RichText from "../portable-text/RichText.astro";
 
 interface Props {
   section: OneColumnSection;
+  /** The variant of the Breadcrumbs section right above, if there is one */
+  breadcrumbsAbove?: string;
 }
 
-const { section } = Astro.props;
+const { section, breadcrumbsAbove } = Astro.props;
 
 // data-dark turns the text inside light
 const variant = stegaClean(section.variant) ?? "feature";
@@ -38,14 +40,17 @@ const hasPracticeAreas = section.content?.some((item) => item._type === "practic
 const hasTestimonials = section.content?.some((item) => item._type === "testimonialCarousel");
 const isTight = hasTestimonials && !hasPracticeAreas;
 // Breadcrumbs at the top sit right below the header
-const hasBreadcrumbs = section.content?.[0]?._type === "breadcrumbsWidget";
-const paddingTop = hasBreadcrumbs
+const startsWithBreadcrumbs = section.content?.[0]?._type === "breadcrumbsWidget";
+const hasBreadcrumbs = startsWithBreadcrumbs || Boolean(breadcrumbsAbove);
+const paddingTop = startsWithBreadcrumbs
   ? "pt-4"
-  : hasPracticeAreas
-    ? "pt-10 md:pt-20"
-    : hasTestimonials
-      ? "pt-12.5 md:pt-20"
-      : "pt-16 md:pt-24";
+  : breadcrumbsAbove === variant
+    ? "pt-3.5 md:pt-6"
+    : hasPracticeAreas
+      ? "pt-10 md:pt-20"
+      : hasTestimonials
+        ? "pt-12.5 md:pt-20"
+        : "pt-16 md:pt-24";
 // The -mb values in bandClass and fullClass must match this
 const paddingBottom = isTight ? "pb-10 md:pb-20" : "pb-16 md:pb-24";
 const practiceAreasClass =
@@ -53,7 +58,7 @@ const practiceAreasClass =
 const testimonialsClass =
   "*:data-text:first:mt-0 md:*:data-text:first:gap-10 *:not-first:-mt-7.5 md:*:not-first:-mt-2.5 *:data-testimonials:not-last:mb-2.5";
 
-// Framed, or starting with breadcrumbs: text uses the full container too
+// Framed, or with breadcrumbs at the top: text uses the full container too
 const wideBoxClass =
   "*:not-data-band:mx-auto *:not-data-band:w-full *:not-data-band:max-w-340";
 
