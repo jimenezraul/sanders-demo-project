@@ -1,0 +1,44 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import type { ImageWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: ImageWidget;
+}
+
+const { image, alt, size, url } = Astro.props.node;
+
+const { class: sizeClass, sizes, widths } = {
+  small: { class: "w-50 md:w-60", sizes: "240px", widths: [240, 480] },
+  medium: { class: "w-120", sizes: "480px", widths: [480, 960] },
+  full: { class: "w-full", sizes: "(min-width: 1440px) 1360px, 100vw", widths: [480, 960, 1440, 2000] },
+}[stegaClean(size) ?? "medium"];
+
+const href = stegaClean(url);
+const isExternal = /^https?:\/\//.test(href ?? "");
+const Wrapper = href ? "a" : "span";
+const link = href ? { href, ...(isExternal && { target: "_blank", rel: "noopener noreferrer" }) } : {};
+---
+
+{/* Follows the alignment of the text around it */}
+{
+  image?.asset && (
+    <div>
+      <Wrapper {...link} class="inline-block max-w-full">
+        <img
+          class:list={["h-auto max-w-full", sizeClass]}
+          src={urlFor(image).width(widths[1]).auto("format").url()}
+          srcset={buildSrcSet(image, widths)}
+          sizes={sizes}
+          width={image.width}
+          height={image.height}
+          alt={stegaClean(alt) ?? ""}
+          loading="lazy"
+          decoding="async"
+        />
+      </Wrapper>
+    </div>
+  )
+}

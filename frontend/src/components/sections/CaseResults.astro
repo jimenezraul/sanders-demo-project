@@ -1,0 +1,48 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { CaseResultCard, CaseResultsSection } from "../../utils/sanity";
+
+interface Props {
+  section: CaseResultsSection;
+}
+
+const { section } = Astro.props;
+
+// Picked references to deleted results come back as null
+const items = (section.items ?? []).filter(
+  (item): item is CaseResultCard => Boolean(item && typeof item.amount === "number"),
+);
+
+const url = stegaClean(section.buttonUrl);
+const isExternal = /^https?:\/\//.test(url ?? "");
+---
+
+{
+  items.length > 0 && (
+    <section aria-label="Case results" data-framed class="overflow-hidden bg-gray-100 p-5 font-body">
+      <div class="grid gap-2.5 lg:min-h-62.5 lg:auto-cols-fr lg:grid-flow-col">
+        {items.map((item) => (
+          <article class="flex flex-col items-center justify-center gap-1 bg-white px-2.5 py-5 text-center">
+            <p class="m-0 font-display text-4xl font-semibold leading-tight text-royal md:text-6xl md:leading-none lg:text-4xl xl:text-6xl xl:leading-none">
+              ${item.amount?.toLocaleString("en-US")}
+            </p>
+            <p class="m-0 px-2.5 text-lg leading-relaxed text-navy antialiased xl:px-5">
+              {item.shortDescription || item.title}
+            </p>
+          </article>
+        ))}
+
+        {section.buttonLabel && url && (
+          <a
+            href={url}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            class="flex items-center justify-center rounded bg-royal px-5 py-4 text-center text-lg font-semibold leading-none text-white no-underline transition-colors hover:bg-navy"
+          >
+            {section.buttonLabel}
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}

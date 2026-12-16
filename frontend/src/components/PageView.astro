@@ -4,6 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import { urlFor } from "../utils/image";
 import type { HomePage, Page } from "../utils/sanity";
 import Banner from "./sections/Banner.astro";
+import CaseResults from "./sections/CaseResults.astro";
 import CaseReview from "./sections/CaseReview.astro";
 import DividerSection from "./sections/DividerSection.astro";
 import Hero from "./sections/Hero.astro";
@@ -43,6 +44,8 @@ const ogImage = page.seo?.ogImage
           return <DividerSection section={section} />;
         case "recentNews":
           return <RecentNews section={section} />;
+        case "caseResults":
+          return <CaseResults section={section} />;
         case "caseReview":
           return <CaseReview section={section} />;
         default:

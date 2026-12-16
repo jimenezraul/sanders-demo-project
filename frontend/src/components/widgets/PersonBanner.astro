@@ -1,0 +1,49 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../utils/image";
+import type { PersonBannerWidget } from "../../utils/sanity";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`
+  node: PersonBannerWidget;
+}
+
+const { photo, label, name, buttonLabel, buttonUrl } = Astro.props.node;
+
+const href = stegaClean(buttonUrl);
+const isExternal = /^https?:\/\//.test(href ?? "");
+---
+
+{
+  name && (
+    <div data-wide data-band class="bg-royal px-5 font-body text-white antialiased md:px-10">
+      <div class="mx-auto flex max-w-340 flex-col items-center gap-2.5 py-5 text-center md:gap-5 lg:flex-row lg:justify-between">
+        {photo?.asset && (
+          <img
+            class="size-33 shrink-0 rounded-full object-cover md:size-40"
+            src={urlFor(photo).width(320).height(320).fit("crop").auto("format").url()}
+            width={160}
+            height={160}
+            alt={`Photo of ${stegaClean(name)}`}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+        <p class="m-0 flex flex-col items-center md:flex-row md:gap-2.5 lg:flex-col lg:gap-0 xl:flex-row xl:gap-2.5">
+          {label && <span class="text-base font-semibold leading-relaxed md:text-xl">{label}</span>}
+          <span class="font-display text-3xl font-semibold leading-tight md:text-4xl xl:text-5xl">{name}</span>
+        </p>
+        {buttonLabel && href && (
+          <a
+            href={href}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            class="w-full shrink-0 rounded bg-white px-8 py-4 text-lg font-semibold leading-none text-royal no-underline transition-colors hover:bg-accent hover:text-white md:w-auto"
+          >
+            {buttonLabel}
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}

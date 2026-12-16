@@ -11,13 +11,16 @@ const { section } = Astro.props;
 
 // data-dark turns the text inside light
 const variant = stegaClean(section.variant) ?? "feature";
+const isFramed = variant === "darkFramed";
+const isDark = variant === "dark" || isFramed;
 const width = stegaClean(section.width) ?? "box";
 
 const background =
   { 
     feature: "bg-gray-100", 
     standard: "bg-white", 
-    dark: "bg-navy" 
+    dark: "bg-navy",
+    darkFramed: "bg-navy-glow",
   }[variant] ?? "bg-white";
 
 const alignment = {
@@ -30,6 +33,14 @@ const alignment = {
 const boxClass =
   "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
 
+// Framed: text uses the full container too
+const framedBoxClass =
+  "*:not-data-band:mx-auto *:not-data-band:w-full *:not-data-band:max-w-340";
+
+// A Person Banner touches the section edges, and its bottom when it is last
+const bandClass =
+  "*:data-band:-mx-5 md:*:data-band:-mx-10 *:data-band:last:-mb-16 md:*:data-band:last:-mb-24";
+
 // Full: edge to edge, except text. A Full button touches the page edges and section bottom
 const fullClass = [
   "*:data-text:mx-auto *:data-text:w-full *:data-text:max-w-4xl",
@@ -39,15 +50,18 @@ const fullClass = [
   "*:data-button-full:last:-mb-16 md:*:data-button-full:last:-mb-24",
 ].join(" ");
 
-const contentClass = ["px-5 md:px-10", alignment, width === "box" && boxClass, width === "full" && fullClass]
+const contentClass = ["px-5 md:px-10", alignment, width === "box" && (isFramed ? framedBoxClass : boxClass), width === "full" && fullClass, (isFramed || width === "full") && bandClass]
   .filter(Boolean)
   .join(" ");
 ---
 
 <section
   aria-label={stegaClean(section.name)}
-  data-dark={variant === "dark" ? "" : undefined}
-  class:list={["overflow-hidden py-16 md:py-24", background]}
+  data-dark={isDark ? "" : undefined}
+  data-framed={isFramed ? "" : undefined}
+  class:list={["overflow-hidden", isFramed && "bg-gray-100 p-5 antialiased"]}
 >
-  <RichText value={section.content} class={contentClass} />
+  <div class:list={["py-16 md:py-24", background]}>
+    <RichText value={section.content} class={contentClass} />
+  </div>
 </section>

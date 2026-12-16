@@ -94,6 +94,12 @@ const richTextItemProjection = `
       "href": "tel:" + *[_type == "settings"][0].phone
     }
   },
+  _type == "imageWidget" => {
+    image ${imageProjection}
+  },
+  _type == "personBanner" => {
+    photo ${imageProjection}
+  },
   _type == "videoEmbed" => {
     "fileUrl": file.asset->url,
     poster ${imageProjection}
@@ -153,6 +159,12 @@ const pageProjection = `{
     _type == "caseReview" => {
       "phone": *[_type == "settings"][0].phone,
       "phoneLabel": *[_type == "settings"][0].phoneLabel
+    },
+    _type == "caseResults" => {
+      "items": select(
+        count(results) > 0 => results[]->${caseResultCardProjection},
+        *[_type == "caseResult" && defined(amount)] | order(order asc)[0...3] ${caseResultCardProjection}
+      )
     },
     _type == "recentNews" => {
       "items": select(
@@ -372,6 +384,25 @@ export interface ColumnsWidget {
   columns?: { _key: string; content?: RichTextValue }[];
 }
 
+export interface ImageWidget {
+  _type: "imageWidget";
+  _key: string;
+  image?: SanityImage | null;
+  alt?: string;
+  size?: "small" | "medium" | "full";
+  url?: string;
+}
+
+export interface PersonBannerWidget {
+  _type: "personBanner";
+  _key: string;
+  photo?: SanityImage | null;
+  label?: string;
+  name?: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+}
+
 export interface ButtonWidget {
   _type: "buttonWidget";
   _key: string;
@@ -462,6 +493,8 @@ export interface TestimonialCarouselWidget {
 /** Rich text from blockContent or columnContent: text blocks and widgets */
 export type RichTextValue = (
   | PortableTextBlock
+  | ImageWidget
+  | PersonBannerWidget
   | VideoEmbedWidget
   | ColumnsWidget
   | NoWinNoFeeWidget
@@ -492,6 +525,15 @@ export interface NewsCard {
   publishedAt?: string;
   category?: string;
   image?: SanityImage | null;
+}
+
+export interface CaseResultsSection {
+  _type: "caseResults";
+  _key: string;
+  buttonLabel?: string;
+  buttonUrl?: string;
+  /** The picked results, or the first 3 by Order when none are picked */
+  items?: (CaseResultCard | null)[] | null;
 }
 
 export interface RecentNewsSection {
@@ -533,7 +575,7 @@ export interface OneColumnSection {
   _key: string;
   width?: "full" | "box";
   align?: "left" | "center" | "right";
-  variant?: "feature" | "standard" | "dark";
+  variant?: "feature" | "standard" | "dark" | "darkFramed";
   /** Section name, used as its accessible label */
   name?: string;
   content?: RichTextValue | null;
@@ -544,7 +586,7 @@ export interface Page {
   _type: "page";
   title?: string;
   slug: Slug;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseReviewSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
   seo?: Seo;
 }
 
@@ -552,6 +594,6 @@ export interface HomePage {
   _id: string;
   _type: "homePage";
   title?: string;
-  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseReviewSection)[];
+  sections?: (HeroSection | BannerSection | OneColumnSection | TwoColumnSection | DividerSection | RecentNewsSection | CaseResultsSection | CaseReviewSection)[];
   seo?: Seo;
 }

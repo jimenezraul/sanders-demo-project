@@ -31,12 +31,13 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
-            description: 'Background color. Feature is gray, Standard is white, Dark is navy blue with light text.',
+            description: 'Background color. Feature is gray, Standard is white, Dark is navy blue with light text. Dark Framed adds a gray frame, a blue glow, serif headings and wider text.',
             options: {
                 list: [
                     { title: 'Feature', value: 'feature' },
                     { title: 'Standard', value: 'standard' },
                     { title: 'Dark', value: 'dark' },
+                    { title: 'Dark Framed', value: 'darkFramed' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',

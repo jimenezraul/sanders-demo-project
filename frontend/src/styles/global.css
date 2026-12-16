@@ -37,6 +37,19 @@ sanity-visual-editing > * {
   overflow-x: clip;
 }
 
+/* Navy with a soft blue glow in the top corners */
+@utility bg-navy-glow {
+  background:
+    radial-gradient(24% 70% at 98% -2%, --alpha(var(--color-royal) / 50%), transparent),
+    radial-gradient(22% 68% at 9% 11%, --alpha(var(--color-royal) / 50%), transparent),
+    var(--color-navy);
+}
+
+/* Framed sections in a row share one gray gap instead of doubling it */
+[data-framed] + [data-framed] {
+  padding-top: 0;
+}
+
 html {
   background-color: var(--color-white);
   font-family: var(--font-sans);

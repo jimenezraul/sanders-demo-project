@@ -7,6 +7,8 @@ import columnsWidget from './columns-widget'
 import noWinNoFee from './no-win-no-fee'
 import buttonWidget from './button-widget'
 import dividerWidget from './divider-widget'
+import imageWidget from './image-widget'
+import personBanner from './person-banner'
 import caseResultsCarousel from './case-results-carousel'
 
 export default [
@@ -19,5 +21,7 @@ export default [
     noWinNoFee,
     buttonWidget,
     dividerWidget,
+    imageWidget,
+    personBanner,
     caseResultsCarousel,
 ]

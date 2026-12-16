@@ -18,7 +18,7 @@ const style = node.style ?? "normal";
       <slot />
     </h1>
   ) : style === "h2" ? (
-    <h2 class="font-body text-4xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl">
+    <h2 class="font-body text-4xl font-semibold leading-tight text-navy in-data-dark:text-white md:text-6xl in-data-framed:mb-5 in-data-framed:font-display in-data-framed:text-3xl md:in-data-framed:text-5xl">
       <slot />
     </h2>
   ) : style === "h3" ? (

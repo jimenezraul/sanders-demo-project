@@ -6,6 +6,7 @@ import twoColumn from './two-column'
 import dividerSection from './divider-section'
 import recentNews from './recent-news'
 import caseReview from './case-review'
+import caseResults from './case-results'
 
 export default [
     hero,
@@ -15,4 +16,5 @@ export default [
     dividerSection,
     recentNews,
     caseReview,
+    caseResults,
 ]

@@ -10,6 +10,7 @@ export const pageBuilderType = defineType({
         defineArrayMember({ type: "twoColumn" }),
         defineArrayMember({ type: "dividerSection" }),
         defineArrayMember({ type: "recentNews" }),
+        defineArrayMember({ type: "caseResults" }),
         defineArrayMember({ type: "caseReview" }),
     ],
     options: {

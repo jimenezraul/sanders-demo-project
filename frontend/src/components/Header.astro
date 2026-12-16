@@ -49,12 +49,12 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
 
   {/* Main bar: logo, navigation, search, language link */}
   <div class="border-b border-gray-800 bg-white">
-    <div class="mx-auto flex max-w-360 items-center gap-8 px-5 py-4 md:px-10">
-      <a href="/" class="shrink-0" aria-label={stegaClean(siteTitle) ?? "Home"}>
+    <div class="mx-auto flex max-w-360 items-center gap-3 px-5 py-4 md:gap-8 md:px-10">
+      <a href="/" class="min-w-0 md:shrink-0" aria-label={stegaClean(siteTitle) ?? "Home"}>
         {
           logo?.asset ? (
             <img
-              class="h-7 w-auto md:h-9"
+              class="h-7 w-auto max-w-full object-contain object-left md:h-9 md:max-w-none"
               src={urlFor(logo).height(72).auto("format").url()}
               width={logo.width}
               height={logo.height}
@@ -114,7 +114,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
         </ul>
       </nav>
 
-      <div class="ml-auto flex items-center gap-7 lg:ml-12">
+      <div class="ml-auto flex shrink-0 items-center gap-4 md:gap-7 lg:ml-12">
         {
           showSearch && (
             <button
