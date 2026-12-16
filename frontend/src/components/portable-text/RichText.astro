@@ -17,6 +17,7 @@ import PracticeAreaCards from "../widgets/PracticeAreaCards.astro";
 import TestimonialCarousel from "../widgets/TestimonialCarousel.astro";
 import Block from "./Block.astro";
 import Columns from "./Columns.astro";
+import Highlight from "./Highlight.astro";
 import Link from "./Link.astro";
 import List from "./List.astro";
 import Video from "./Video.astro";
@@ -33,7 +34,7 @@ const { value, class: className } = Astro.props;
 const components = {
   block: Block,
   list: List,
-  mark: { link: Link },
+  mark: { link: Link, highlight: Highlight },
   type: {
     imageWidget: Image,
     badgesWidget: Badges,

@@ -1,4 +1,5 @@
 import { defineType, defineArrayMember, defineField } from 'sanity'
+import { HighlightIcon } from '@sanity/icons'
 
 type LinkValue = { linkType?: 'url' | 'phone' } | undefined
 const isPhone = (parent: unknown) => (parent as LinkValue)?.linkType === 'phone'
@@ -61,6 +62,12 @@ export const baseContentMembers = [
       decorators: [
         { title: 'Strong', value: 'strong' },
         { title: 'Emphasis', value: 'em' },
+        {
+          title: 'Highlight',
+          value: 'highlight',
+          icon: HighlightIcon,
+          component: ({ children }) => <span style={{ color: '#0a8df5' }}>{children}</span>,
+        },
       ],
       annotations: [
         linkAnnotation,
