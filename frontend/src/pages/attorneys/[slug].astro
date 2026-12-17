@@ -4,7 +4,7 @@ import { getLawyer } from "../../utils/sanity";
 
 const { slug } = Astro.params;
 
-const lawyer = await getLawyer(slug!);
+const lawyer = await getLawyer(slug!, Astro.locals.preview);
 
 if (!lawyer) {
   return Astro.rewrite("/404");

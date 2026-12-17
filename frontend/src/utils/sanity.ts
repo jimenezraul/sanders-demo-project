@@ -3,21 +3,17 @@ import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import groq from "groq";
 
-const visualEditingEnabled = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === "true";
 const token = import.meta.env.SANITY_API_READ_TOKEN;
 
-// visualEditingEnabled=true: fetch draft content with stega encoding (local/staging with Presentation tool)
-// visualEditingEnabled=false: fetch published content from CDN (production)
-async function loadQuery<T>(query: string, params: Record<string, any> = {}): Promise<T> {
-  return sanityClient.fetch<T>(
-    query,
-    params,
-    {
-      perspective: visualEditingEnabled ? 'drafts' : 'published',
-      useCdn: !visualEditingEnabled,
-      ...(visualEditingEnabled && token ? { token, stega: true } : {}),
-    }
-  );
+// preview=true: drafts, with the hidden data that makes text clickable in Presentation
+// preview=false: published content from the CDN (what visitors see)
+// Pages pass Astro.locals.preview, set in src/middleware.ts
+async function loadQuery<T>(preview: boolean, query: string, params: Record<string, any> = {}): Promise<T> {
+  return sanityClient.fetch<T>(query, params, {
+    perspective: preview ? "drafts" : "published",
+    useCdn: !preview,
+    ...(preview ? { token, stega: true } : { stega: false }),
+  });
 }
 
 // Shared image projection — dereferences asset to include dimensions and LQIP
@@ -28,8 +24,9 @@ const imageProjection = `{
   "lqip": asset->metadata.lqip,
 }`;
 
-export async function getPosts(): Promise<Post[]> {
+export async function getPosts(preview: boolean): Promise<Post[]> {
   return loadQuery<Post[]>(
+    preview,
     groq`*[_type == "post" && defined(slug.current)] | order(_createdAt desc) {
       ...,
       mainImage ${imageProjection}
@@ -37,8 +34,9 @@ export async function getPosts(): Promise<Post[]> {
   );
 }
 
-export async function getPost(slug: string): Promise<Post> {
+export async function getPost(slug: string, preview: boolean): Promise<Post> {
   return loadQuery<Post>(
+    preview,
     groq`*[_type == "post" && slug.current == $slug][0] {
       ...,
       mainImage ${imageProjection},
@@ -219,8 +217,9 @@ const pageProjection = `{
   }
 }`;
 
-export async function getPage(slug: string): Promise<Page | null> {
+export async function getPage(slug: string, preview: boolean): Promise<Page | null> {
   return loadQuery<Page | null>(
+    preview,
     groq`*[_type == "page" && slug.current == $slug][0] ${pageProjection}`,
     { slug },
   );
@@ -234,8 +233,9 @@ const homeCaseReview = `*[_id == "homePage"][0].sections[_type == "caseReview"][
 
 // A lawyer's page. Testimonials are the picked ones, or the newest when none are picked, and
 // the case review form is the one from the home page, so it's only edited in one place
-export async function getLawyer(slug: string): Promise<Lawyer | null> {
+export async function getLawyer(slug: string, preview: boolean): Promise<Lawyer | null> {
   return loadQuery<Lawyer | null>(
+    preview,
     groq`*[_type == "lawyer" && slug.current == $slug][0] {
       ...,
       "slug": slug.current,
@@ -258,8 +258,9 @@ export async function getLawyer(slug: string): Promise<Lawyer | null> {
 }
 
 // A practice area's page. The case review form is the one from the home page
-export async function getPracticeArea(slug: string): Promise<PracticeArea | null> {
+export async function getPracticeArea(slug: string, preview: boolean): Promise<PracticeArea | null> {
   return loadQuery<PracticeArea | null>(
+    preview,
     groq`*[_type == "practiceArea" && slug.current == $slug][0] {
       _id,
       _type,
@@ -287,8 +288,9 @@ export async function getPracticeArea(slug: string): Promise<PracticeArea | null
 }
 
 // The home page is a singleton document with the fixed ID "homePage"
-export async function getHomePage(): Promise<HomePage | null> {
+export async function getHomePage(preview: boolean): Promise<HomePage | null> {
   return loadQuery<HomePage | null>(
+    preview,
     groq`*[_type == "homePage" && _id == "homePage"][0] ${pageProjection}`,
   );
 }
@@ -301,8 +303,9 @@ const navigationLinkFields = `
 `;
 
 // Site-wide header and footer data from the Settings singleton
-export async function getSettings(): Promise<Settings | null> {
+export async function getSettings(preview: boolean): Promise<Settings | null> {
   return loadQuery<Settings | null>(
+    preview,
     groq`*[_type == "settings"][0] {
       siteTitle,
       logo ${imageProjection},

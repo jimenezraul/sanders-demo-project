@@ -91,7 +91,17 @@ They will be able to access the deployed Studio, where you can collaborate toget
 
 `PUBLIC_SANITY_STUDIO_URL` in `frontend/.env` is intentionally blank for local development (it defaults to `http://localhost:3333`). Before deploying to production, set it to your deployed Studio URL (e.g. `https://your-studio.sanity.studio`). Stega encoding uses this value to generate "Open in Studio" links from the visual editing overlays — leaving it blank in production will cause those links to point to localhost instead of the live Studio.
 
-`PUBLIC_SANITY_VISUAL_EDITING_ENABLED` controls the entire visual editing system. Set it to `"true"` for local development and staging environments where editors use the Presentation tool. **In production, omit it or set it to `"false"` — this switches to the published content perspective, disables stega encoding, and removes `data-sanity` attributes from the rendered HTML.**
+`PUBLIC_SANITY_VISUAL_EDITING_ENABLED="true"` always shows drafts in local development. A deployed site ignores it.
+
+## Draft previews
+
+Visitors get published content. Drafts show only when the site is opened from Presentation:
+
+1. The Studio opens `/api/preview/enable` with a short-lived secret that only a logged-in user can create.
+2. The site checks the secret with Sanity and sets a signed cookie that lasts 12 hours.
+3. `frontend/src/middleware.ts` reads the cookie and sets `Astro.locals.preview`. Pages pass it to the queries in `frontend/src/utils/sanity.ts`.
+
+A deployed site needs `SANITY_API_READ_TOKEN` and `PUBLIC_SANITY_STUDIO_URL`, and the deployed Studio needs `SANITY_STUDIO_PREVIEW_URL` set to the site's URL. Changing the token ends all open previews.
 
 ## Visual Editing notes
 

@@ -5,6 +5,8 @@ import {codeInput} from '@sanity/code-input'
 import {defineDocuments, defineLocations, presentationTool} from 'sanity/presentation'
 import {schemaTypes} from './src/schemaTypes'
 import {structure} from './src/structure'
+import {OpenPreviewButton} from './src/components/OpenPreviewButton'
+import {previewTypes} from './src/utils/preview-path'
 
 // Environment variables for project configuration
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-projectID'
@@ -21,7 +23,11 @@ export default defineConfig({
   plugins: [
     structureTool({structure}),
     presentationTool({
-      previewUrl,
+      previewUrl: {
+        initial: previewUrl,
+        // Shows drafts on the site only when it's opened from here
+        previewMode: {enable: '/api/preview/enable', disable: '/api/preview/disable'},
+      },
       resolve: {
         // Maps a URL in the preview to the corresponding Sanity document,
         // so opening /post/my-slug in Presentation opens that post in the sidebar.
@@ -90,4 +96,9 @@ export default defineConfig({
     codeInput(),
   ],
   schema: {types: schemaTypes},
+  document: {
+    // Sanity's only slot for a custom button in the document header
+    unstable_languageFilter: (prev, {schemaType}) =>
+      previewTypes.includes(schemaType) ? [...prev, OpenPreviewButton] : prev,
+  },
 })

@@ -6,8 +6,8 @@ import { getPage, getPracticeArea } from "../utils/sanity";
 // Pages and practice areas share the same kind of URL. A page wins if both use the same slug
 const { slug } = Astro.params;
 
-const page = await getPage(slug!);
-const practiceArea = page ? null : await getPracticeArea(slug!);
+const page = await getPage(slug!, Astro.locals.preview);
+const practiceArea = page ? null : await getPracticeArea(slug!, Astro.locals.preview);
 
 if (!page && !practiceArea) {
   return Astro.rewrite("/404");

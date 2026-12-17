@@ -14,6 +14,8 @@ const { section } = Astro.props;
 const { eyebrow, heading, subheading, intro, background, media, badges, videoCategories } = section;
 
 // stegaClean strips the invisible visual editing characters before comparing
+console.log("Hero section variant:", section.variant, "cleaned:", stegaClean(section.variant));
+
 const variant = stegaClean(section.variant) ?? "feature";
 const mediaType = stegaClean(media?.type);
 

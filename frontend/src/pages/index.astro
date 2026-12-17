@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import { getHomePage } from "../utils/sanity";
 
 // The home page is the "Home Page" singleton document
-const page = await getHomePage();
+const page = await getHomePage(Astro.locals.preview);
 ---
 
 {
