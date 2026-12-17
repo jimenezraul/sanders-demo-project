@@ -79,11 +79,13 @@ const caseResultCardProjection = `{
   description
 }`;
 
+// The date is the one Sanity saves when the article is created. Older articles keep the
+// publish date they were imported with
 const newsCardProjection = `{
   _id,
   title,
   "slug": slug.current,
-  publishedAt,
+  "publishedAt": coalesce(publishedAt, _createdAt),
   "category": category->title,
   "categorySlug": category->slug.current,
   "image": mainImage ${imageProjection}
@@ -131,11 +133,11 @@ const richTextItemProjection = `
     )
   },
   _type == "newsCards" => {
-    "items": *[_type == "news" && defined(publishedAt) && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
-      | order(publishedAt desc)[0...100] ${newsCardProjection}
+    "items": *[_type == "news" && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
+      | order(coalesce(publishedAt, _createdAt) desc)[0...100] ${newsCardProjection}
   },
   _type == "newsFilter" => {
-    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && defined(publishedAt) && defined(slug.current)].category._ref]
+    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && defined(slug.current)].category._ref]
       | order(title asc) { _id, title, "slug": slug.current }
   },
   _type == "lawyerCards" => {
@@ -186,7 +188,7 @@ const sectionsProjection = `{
   _type == "recentNews" => {
     "items": select(
       count(news) > 0 => news[]->${newsCardProjection},
-      *[_type == "news" && defined(publishedAt)] | order(publishedAt desc)[0...3] ${newsCardProjection}
+      *[_type == "news"] | order(coalesce(publishedAt, _createdAt) desc)[0...3] ${newsCardProjection}
     )
   },
   _type == "hero" => {
@@ -284,6 +286,33 @@ export async function getPracticeArea(slug: string, preview: boolean): Promise<P
       extraSections[] ${sectionsProjection},
       office->{ _id, title, street, city, state, zip, mapUrl },
       "relatedPracticeAreas": relatedPracticeAreas[]->{ _id, title, "slug": slug.current },
+      "caseReview": ${homeCaseReview},
+      seo {
+        ...,
+        ogImage ${imageProjection}
+      }
+    }`,
+    { slug },
+  );
+}
+
+// A news article's page, with the 3 newest other articles. The case review form is the one from
+// the home page
+export async function getNews(slug: string, preview: boolean): Promise<News | null> {
+  return loadQuery<News | null>(
+    preview,
+    groq`*[_type == "news" && slug.current == $slug][0] {
+      _id,
+      _type,
+      _updatedAt,
+      title,
+      "publishedAt": coalesce(publishedAt, _createdAt),
+      category->{ title, "slug": slug.current },
+      mainImage ${imageProjection},
+      body[] ${richTextProjection},
+      "socialLinks": *[_type == "settings"][0].socialLinks,
+      "recentPosts": *[_type == "news" && defined(slug.current) && slug.current != $slug]
+        | order(coalesce(publishedAt, _createdAt) desc)[0...3] ${newsCardProjection},
       "caseReview": ${homeCaseReview},
       seo {
         ...,
@@ -632,6 +661,24 @@ export interface PracticeArea {
   office?: Office | null;
   /** Deleted practice areas come back as null */
   relatedPracticeAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
+  caseReview?: CaseReviewSection | null;
+  seo?: Seo;
+}
+
+/** A news article's own page */
+export interface News {
+  _id: string;
+  _type: "news";
+  _updatedAt: string;
+  title?: string;
+  publishedAt?: string;
+  category?: { title?: string; slug?: string } | null;
+  mainImage?: SanityImage | null;
+  body?: RichTextValue | null;
+  /** From Settings */
+  socialLinks?: SocialLink[] | null;
+  /** The 3 newest other articles */
+  recentPosts?: NewsCard[] | null;
   caseReview?: CaseReviewSection | null;
   seo?: Seo;
 }

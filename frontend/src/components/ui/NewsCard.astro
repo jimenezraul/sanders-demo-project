@@ -7,9 +7,11 @@ import type { NewsCard, SanityImage } from "../../utils/sanity";
 interface Props {
   item: NewsCard;
   as?: "h2" | "h3";
+  /** A smaller card for narrow columns, like the news sidebar */
+  compact?: boolean;
 }
 
-const { item, as: Heading = "h3" } = Astro.props;
+const { item, as: Heading = "h3", compact = false } = Astro.props;
 
 const focus = (image: SanityImage) =>
   image.hotspot
@@ -18,7 +20,7 @@ const focus = (image: SanityImage) =>
 ---
 
 <article class="group relative flex h-full flex-col bg-white p-5">
-  <div class="h-75 overflow-hidden bg-gray-200 md:h-92.5">
+  <div class:list={["overflow-hidden bg-gray-200", compact ? "h-50" : "h-75 md:h-92.5"]}>
     {item.image?.asset && (
       <img
         src={urlFor(item.image).width(900).auto("format").quality(80).url()}
@@ -34,7 +36,12 @@ const focus = (image: SanityImage) =>
       />
     )}
   </div>
-  <Heading class="m-0 mt-5 text-2xl font-bold leading-snug xl:text-3xl xl:leading-tight">
+  <Heading
+    class:list={[
+      "m-0 mt-5",
+      compact ? "text-2xl font-normal leading-tight md:text-3xl md:leading-none" : "text-2xl font-bold leading-snug xl:text-3xl xl:leading-tight",
+    ]}
+  >
     <a
       href={`/news/${stegaClean(item.slug)}`}
       class="text-royal no-underline transition-colors after:absolute after:inset-0 hover:text-accent"
@@ -42,8 +49,13 @@ const focus = (image: SanityImage) =>
       {item.title}
     </a>
   </Heading>
-  <div class="mt-auto border-b-2 border-royal pb-7.5 pt-7.5">
-    <div class="flex flex-wrap justify-between gap-x-5 gap-y-2 text-base text-navy xl:text-lg">
+  <div class:list={["mt-auto border-b-2 border-royal pb-7.5", compact ? "pt-6" : "pt-7.5"]}>
+    <div
+      class:list={[
+        "flex text-base text-navy xl:text-lg",
+        compact ? "flex-col gap-3" : "flex-wrap justify-between gap-x-5 gap-y-2",
+      ]}
+    >
       {item.publishedAt && (
         <span class="flex items-center gap-2.5">
           <span class="size-3.5 rounded-full bg-accent" />

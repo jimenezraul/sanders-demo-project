@@ -1,0 +1,171 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../utils";
+import { buildSrcSet, urlFor } from "../../utils/image";
+import { textStyles } from "../../utils/text-styles";
+import type { News } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
+import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
+import CaseReview from "../sections/CaseReview.astro";
+import CaseReviewForm from "../ui/CaseReviewForm.astro";
+import NewsCard from "../ui/NewsCard.astro";
+import SocialIcon from "../ui/SocialIcon.astro";
+
+// Template for every news article. The content comes from the News document
+interface Props {
+  news: News;
+}
+
+const { news } = Astro.props;
+const { title, mainImage, body, caseReview } = news;
+const publishedAt = stegaClean(news.publishedAt);
+const recentPosts = (news.recentPosts ?? []).filter((post) => post.title);
+// From Settings, the same links as in the footer
+const socialLinks = (news.socialLinks ?? []).flatMap(({ platform, url }) =>
+  platform && url ? [{ platform: stegaClean(platform), url: stegaClean(url) }] : [],
+);
+
+const ogImageSource = news.seo?.ogImage?.asset ? news.seo.ogImage : mainImage;
+const ogImage = ogImageSource?.asset
+  ? urlFor(ogImageSource).width(1200).height(630).fit("crop").auto("format").quality(80).url()
+  : undefined;
+
+// Lets Google show the article with its date and photo in search results
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  headline: stegaClean(title),
+  datePublished: publishedAt,
+  dateModified: news._updatedAt,
+  image: ogImage,
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.url.origin).href,
+};
+---
+
+<Layout
+  title={stegaClean(news.seo?.metaTitle || title) || "News"}
+  description={stegaClean(news.seo?.metaDescription)}
+  image={ogImage}
+  fullWidth
+>
+  <BreadcrumbsSection
+    section={{
+      _type: "breadcrumbsSection",
+      _key: "breadcrumbs",
+      links: [{ _key: "news", title: "News", url: "/news" }],
+      currentTitle: title,
+    }}
+  />
+
+  <div class="bg-gray-100 pb-12.5 pt-6 font-body text-base text-navy md:pb-20 md:pt-10 md:text-lg">
+    <div class="mx-auto grid max-w-360 gap-12.5 px-5 md:px-10 lg:grid-cols-3 lg:items-start lg:gap-20">
+      <article class="flex min-w-0 flex-col gap-7.5 md:gap-10 lg:col-span-2">
+        <header class="flex flex-col gap-5 md:gap-7.5">
+          <h1 class:list={["m-0 text-balance", textStyles.h1]}>{title}</h1>
+          <div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+            {
+              socialLinks.length > 0 && (
+                <div class="flex items-center gap-5">
+                  <p class="m-0">Follow Us</p>
+                  <ul class="m-0 flex list-none gap-4 p-0">
+                    {socialLinks.map(({ platform, url }) => (
+                      <li>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="flex size-9 items-center justify-center rounded-full bg-royal text-white transition-colors hover:bg-accent [&_svg]:size-5"
+                        >
+                          <SocialIcon platform={platform} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+            {
+              publishedAt && (
+                <p class="m-0 flex flex-wrap gap-x-5">
+                  Date Published:
+                  <time class="font-bold" datetime={publishedAt}>{formatDate(publishedAt)}</time>
+                </p>
+              )
+            }
+          </div>
+        </header>
+
+        {
+          mainImage?.asset && (
+            <img
+              class="aspect-3/2 h-auto w-full bg-gray-200 object-cover"
+              style={{
+                objectPosition: mainImage.hotspot
+                  ? `${mainImage.hotspot.x * 100}% ${mainImage.hotspot.y * 100}%`
+                  : "center",
+              }}
+              src={urlFor(mainImage).width(900).auto("format").quality(85).url()}
+              srcset={buildSrcSet(mainImage, [450, 900, 1300, 1800], 85)}
+              sizes="(min-width: 1440px) 880px, (min-width: 1024px) 62vw, 100vw"
+              width={mainImage.width}
+              height={mainImage.height}
+              alt={stegaClean(mainImage.alt) ?? ""}
+              loading="eager"
+              fetchpriority="high"
+            />
+          )
+        }
+
+        <div data-article>
+          <RichText value={body} class="gap-7.5 *:data-text:mt-0 *:data-text:gap-7.5" />
+        </div>
+      </article>
+
+      <aside class="flex min-w-0 flex-col gap-7.5 empty:hidden">
+        {/* Phones and tablets already have the big form below */}
+        {
+          caseReview && (
+            <div class="hidden bg-royal p-5 pt-7.5 text-white lg:block">
+              <h2 class="m-0 text-center font-display text-4xl font-semibold leading-tight xl:text-5xl xl:leading-none">
+                Get a Free Case Review
+              </h2>
+              <CaseReviewForm section={caseReview} compact />
+            </div>
+          )
+        }
+
+        {/* One card at a time. Plays on its own, swipe or use the dots */}
+        {
+          recentPosts.length > 0 && (
+            <div>
+              <h2 class="m-0 font-display text-4xl font-semibold leading-tight xl:text-5xl xl:leading-tight">Recent Posts</h2>
+              <div data-carousel class="mt-7.5">
+                <ul
+                  data-carousel-track
+                  aria-label="Recent posts"
+                  class="relative m-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
+                >
+                  {recentPosts.map((post) => (
+                    <li class="shrink-0 basis-full snap-start">
+                      <NewsCard item={post} compact />
+                    </li>
+                  ))}
+                </ul>
+                <div data-carousel-dots aria-label="Choose recent post" class="mt-4 hidden flex-wrap items-center justify-center" />
+              </div>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+
+  {caseReview && <CaseReview section={caseReview} />}
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+</Layout>
+
+<script>
+  import "../../scripts/carousel";
+</script>

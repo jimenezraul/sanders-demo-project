@@ -1,0 +1,14 @@
+---
+import NewsTemplate from "../../components/templates/NewsTemplate.astro";
+import { getNews } from "../../utils/sanity";
+
+const { slug } = Astro.params;
+
+const news = await getNews(slug!, Astro.locals.preview);
+
+if (!news) {
+  return Astro.rewrite("/404");
+}
+---
+
+<NewsTemplate news={news} />
