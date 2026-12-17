@@ -149,6 +149,11 @@ export function getGroups(ids: SampleIds): Group[] {
           settings: ["Variant: Centered"],
           sections: [hero("centered", { heading: "Our Practice Areas", background: office, intro: [paragraph] })],
         },
+        {
+          title: "Centered with a button in the intro",
+          settings: ["Variant: Centered", "Intro: text and a Button"],
+          sections: [hero("centered", { heading: "Our Practice Areas", background: office, intro: [paragraph, button("Get Help Now", { variant: "light" })] })],
+        },
       ],
     },
     {
@@ -366,16 +371,34 @@ export function getGroups(ids: SampleIds): Group[] {
       id: "testimonials",
       title: "Testimonials",
       kind: "Widgets",
-      description: "The Google Reviews and Testimonial Carousel widgets work well together. Leave the testimonials empty to show them all, newest first.",
+      description: "A carousel of client reviews. Leave the list empty to show them all, newest first.",
       examples: [
         {
-          title: "Both together",
-          settings: ["Google Reviews, then Testimonial Carousel"],
-          sections: [oneColumn([{ _type: "googleReviews", textBefore: "5-Star", textAfter: "Reviews" }, { _type: "testimonialCarousel", testimonials: references(ids.testimonials) }], { align: "center" })],
+          title: "On a light section",
+          settings: ["Widget: Testimonial Carousel", "Section variant: Feature"],
+          sections: [oneColumn([{ _type: "testimonialCarousel", testimonials: references(ids.testimonials) }], { align: "center" })],
         },
         {
-          title: "Google Reviews on a dark section",
-          settings: ["Section variant: Dark"],
+          title: "On a dark section",
+          settings: ["Widget: Testimonial Carousel", "Section variant: Dark"],
+          sections: [oneColumn([{ _type: "testimonialCarousel", testimonials: references(ids.testimonials) }], { variant: "dark", align: "center" })],
+        },
+      ],
+    },
+    {
+      id: "google-reviews",
+      title: "Google Reviews",
+      kind: "Widgets",
+      description: "One line with five stars and the Google logo. It follows the alignment of the section, and works well above a Testimonial Carousel.",
+      examples: [
+        {
+          title: "On a light section",
+          settings: ["Widget: Google Reviews", "Section variant: Feature"],
+          sections: [oneColumn([{ _type: "googleReviews", textBefore: "5-Star", textAfter: "Reviews" }], { align: "center" })],
+        },
+        {
+          title: "On a dark section",
+          settings: ["Widget: Google Reviews", "Section variant: Dark"],
           sections: [oneColumn([{ _type: "googleReviews", textBefore: "5-Star", textAfter: "Reviews" }], { variant: "dark", align: "center" })],
         },
       ],

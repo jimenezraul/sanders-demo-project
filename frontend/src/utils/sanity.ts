@@ -445,7 +445,7 @@ export interface HeroSection {
   eyebrow?: string;
   heading?: string;
   subheading?: string;
-  intro?: PortableTextBlock[];
+  intro?: RichTextValue | null;
   background?: SanityImage;
   media?: {
     type?: "none" | "photo" | "video";

@@ -21,6 +21,9 @@ export const textStyles = {
   list: "space-y-2 pl-6 font-body text-lg leading-relaxed text-navy marker:text-blue-500 in-data-dark:text-white in-data-dark:marker:text-blue-300 in-data-article:space-y-2.5 in-data-article:text-base in-data-article:leading-7.5 in-data-article:marker:text-royal md:in-data-article:text-lg md:in-data-article:leading-7.5 in-data-light:text-navy in-data-light:marker:text-royal",
   link: "font-semibold text-blue-500 underline underline-offset-4 transition-colors hover:text-indigo-900 in-data-dark:text-blue-300 in-data-dark:hover:text-white in-data-framed:font-normal in-data-framed:text-white in-data-framed:hover:text-accent in-data-article:font-normal in-data-article:text-royal in-data-article:hover:text-accent in-data-light:text-royal in-data-light:hover:text-accent",
   highlight: "text-royal in-data-dark:text-accent",
-  /** Added to the intro of a dark hero: white links */
-  heroIntro: "[&_a]:font-normal [&_a]:text-white [&_a:hover]:text-accent",
+  /** Added to the intro of a dark hero: white links in the text, but not in buttons and other widgets */
+  heroIntro:
+    "*:data-text:[&_:is(p,li)_a]:font-normal *:data-text:[&_:is(p,li)_a]:text-white *:data-text:[&_:is(p,li)_a:hover]:text-accent",
+  /** Added to centered text: keeps bullets next to their text */
+  centeredLists: "*:data-text:[&>ul]:mx-auto *:data-text:[&>ul]:w-fit *:data-text:[&>ul]:text-left",
 };
