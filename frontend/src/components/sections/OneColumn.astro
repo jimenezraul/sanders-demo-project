@@ -54,8 +54,9 @@ const paddingTop = startsWithBreadcrumbs
         : "pt-16 md:pt-24";
 // The -mb values in bandClass and fullClass must match this
 const paddingBottom = isTight ? "pb-10 md:pb-20" : "pb-16 md:pb-24";
+// A Full button below the cards sits 20px away, the same as the space between the cards
 const practiceAreasClass =
-  "*:data-text:first:mt-0 *:data-practice-areas:-mt-5 *:data-practice-areas:has-[+[data-button-full]]:-mb-10";
+  "*:data-text:first:mt-0 *:data-practice-areas:-mt-5 *:data-practice-areas:has-[+[data-button-full]]:-mb-5";
 const testimonialsClass =
   "*:data-text:first:mt-0 md:*:data-text:first:gap-10 *:not-first:-mt-7.5 md:*:not-first:-mt-2.5 *:data-testimonials:not-last:mb-2.5";
 
