@@ -45,6 +45,11 @@ export default defineConfig({
             filter: () => `_type == "homePage" && _id == "homePage"`,
           },
           {
+            // The UI kit is built in code, so it has no document. Must stay above /:slug
+            route: '/ui-kit',
+            resolve: () => undefined,
+          },
+          {
             route: '/:slug',
             filter: ({params}) => `_type in ["page", "practiceArea"] && slug.current == "${params.slug}"`,
           },

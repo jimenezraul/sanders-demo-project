@@ -4,7 +4,6 @@ import locationCards from './location-cards'
 import practiceAreaCards from './practice-area-cards'
 import googleReviews from './google-reviews'
 import testimonialCarousel from './testimonial-carousel'
-import columnsWidget from './columns-widget'
 import noWinNoFee from './no-win-no-fee'
 import buttonWidget from './button-widget'
 import dividerWidget from './divider-widget'
@@ -23,7 +22,6 @@ export default [
     practiceAreaCards,
     googleReviews,
     testimonialCarousel,
-    columnsWidget,
     noWinNoFee,
     buttonWidget,
     dividerWidget,

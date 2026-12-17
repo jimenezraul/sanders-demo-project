@@ -12,6 +12,7 @@ const { lines } = Astro.props.node ?? Astro.props.widget ?? {};
 const count = Math.min(Math.max(Number(stegaClean(lines)) || 2, 1), 3);
 ---
 
+{/* Borders, not 1px boxes: browsers draw every border equally thick, at any zoom */}
 <div role="separator" class="flex w-full flex-col gap-1 py-2">
-  {Array.from({ length: count }, () => <span class="block h-px w-full bg-royal in-data-dark:bg-white"></span>)}
+  {Array.from({ length: count }, () => <span class="block w-full border-t border-royal in-data-dark:border-white"></span>)}
 </div>

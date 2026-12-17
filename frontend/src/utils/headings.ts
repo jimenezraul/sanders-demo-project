@@ -1,7 +1,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import type { PortableTextBlock } from "@portabletext/types";
 import { slugify } from ".";
-import type { ColumnsWidget, ContactCardWidget, RichTextValue } from "./sanity";
+import type { ContactCardWidget, RichTextValue } from "./sanity";
 
 // Inside a component the text is nested in links and highlights, so this goes through every level
 type TextNode = { text?: unknown; children?: unknown };
@@ -13,12 +13,9 @@ const plainText = (block: PortableTextBlock) => stegaClean(nestedText(block)).tr
 /** The anchor of a heading, the same in the text and in the table of contents */
 export const headingId = (block: PortableTextBlock) => slugify(plainText(block)) || undefined;
 
-/** Every H2 of a rich text field in order, also inside Columns and Contact Cards, for a table of contents */
+/** Every H2 of a rich text field in order, also inside Contact Cards, for a table of contents */
 export function getHeadings(value?: RichTextValue | null): { id: string; text: string }[] {
   return (value ?? []).flatMap((item) => {
-    if (item._type === "columnsWidget" && "columns" in item) {
-      return ((item as ColumnsWidget).columns ?? []).flatMap((column) => getHeadings(column.content));
-    }
     if (item._type === "contactCard" && "heading" in item) {
       const { heading, content } = item as ContactCardWidget;
       const text = stegaClean(heading ?? "").trim();

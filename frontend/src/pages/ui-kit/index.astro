@@ -1,0 +1,139 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { examplePath, getGroups } from "../../utils/ui-kit";
+
+// Browse every section and widget with the settings to pick in the Studio. The examples are in
+// utils/ui-kit.ts and the interactive parts in scripts/ui-kit.ts. Visitors get a 404
+if (!Astro.locals.preview) return Astro.rewrite("/404");
+
+// Only titles and settings are needed here. The examples load their content in their own frame
+const groups = getGroups({ practiceAreas: [], lawyers: [], testimonials: [] });
+const kinds = [...new Set(groups.map((group) => group.kind))];
+const total = groups.reduce((count, group) => count + group.examples.length, 0);
+
+const views = { grid: "Grid", list: "List" };
+const devices = { desktop: "Desktop", tablet: "Tablet", phone: "Phone" };
+
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const navLink = `flex items-center justify-between gap-3 rounded px-3 py-1.5 text-sm whitespace-nowrap text-navy no-underline hover:bg-gray-100 aria-[current]:bg-royal aria-[current]:font-bold aria-[current]:text-white ${focusRing}`;
+const segment = `cursor-pointer rounded border-0 bg-transparent px-3 py-1.5 font-body text-sm text-navy hover:text-royal aria-pressed:bg-white aria-pressed:font-bold aria-pressed:text-royal aria-pressed:shadow-sm ${focusRing}`;
+const toolButton = `cursor-pointer rounded border border-gray-200 bg-white px-3 py-1.5 font-body text-sm text-navy no-underline hover:border-royal hover:text-royal disabled:cursor-default disabled:opacity-40 ${focusRing}`;
+---
+
+<Layout title="UI Kit" fullWidth bare>
+  <div data-kit data-view="grid" class="font-body text-navy lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    {/* Sidebar: a row that scrolls sideways on small screens */}
+    <div class="border-b border-gray-200 bg-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <div class="px-5 pt-5 lg:pt-8">
+        <h1 class="m-0 text-2xl font-bold">UI Kit</h1>
+        <p class="mt-1 mb-0 text-sm text-gray-600">Sections and widgets for building pages</p>
+      </div>
+      <nav aria-label="UI Kit" class="flex gap-1 overflow-x-auto p-3 lg:flex-col lg:gap-0.5 lg:px-2 lg:py-5">
+        <a href="#all" data-nav="" class={navLink}>
+          All <span class="text-xs opacity-70">{total}</span>
+        </a>
+        {kinds.map((kind) => (
+          <>
+            <p class="mt-5 mb-1 hidden px-3 text-xs font-bold text-gray-600 lg:block">{kind}</p>
+            {groups.filter((group) => group.kind === kind).map((group) => (
+              <a href={`#${group.id}`} data-nav={group.id} class={navLink}>
+                {group.title} <span class="text-xs opacity-70">{group.examples.length}</span>
+              </a>
+            ))}
+          </>
+        ))}
+      </nav>
+    </div>
+
+    <div class="min-h-dvh bg-gray-100">
+      <div class="z-20 flex flex-wrap items-center gap-3 border-b md:sticky md:top-0 border-gray-200 bg-white px-5 py-3 md:px-8">
+        <input
+          type="search"
+          data-search
+          aria-label="Search the UI kit"
+          placeholder="Search, like dark or carousel"
+          class={`min-w-0 flex-1 basis-56 rounded border border-gray-200 bg-white px-3 py-2 font-body text-sm text-navy placeholder:text-gray-600 ${focusRing}`}
+        />
+        <div role="group" aria-label="Screen size" class="flex rounded bg-gray-100 p-1">
+          {Object.entries(devices).map(([value, label]) => (
+            <button type="button" data-set-device={value} aria-pressed={value === "desktop" ? "true" : "false"} class={segment}>{label}</button>
+          ))}
+        </div>
+        <div role="group" aria-label="View" class="flex rounded bg-gray-100 p-1">
+          {Object.entries(views).map(([value, label]) => (
+            <button type="button" data-set-view={value} aria-pressed={value === "grid" ? "true" : "false"} class={segment}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div class="px-5 pb-20 md:px-8">
+        {groups.map((group) => (
+          <section data-group={group.id} class="pt-10">
+            <h2 class="m-0 text-2xl font-bold">{group.title}</h2>
+            <p class="mt-1 mb-0 max-w-2xl text-sm leading-relaxed text-gray-600">{group.description}</p>
+            <ul class="m-0 mt-5 grid list-none grid-cols-[minmax(0,1fr)] gap-6 p-0 in-data-[view=grid]:sm:grid-cols-2 in-data-[view=grid]:2xl:grid-cols-3">
+              {group.examples.map((example) => {
+                const path = examplePath(group, example);
+                return (
+                  <li
+                    data-example={path}
+                    data-title={example.title}
+                    data-search-text={[group.kind, group.title, example.title, ...(example.settings ?? [])].join(" ").toLowerCase()}
+                    class="relative flex flex-col overflow-hidden rounded border border-gray-200 bg-white transition-shadow in-data-[view=grid]:hover:shadow-lg"
+                  >
+                    <div data-frame class="relative h-60 overflow-hidden border-b border-gray-200 bg-gray-100"></div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 in-data-[view=list]:order-first in-data-[view=list]:border-b in-data-[view=list]:border-gray-200">
+                      <h3 class="m-0 text-base font-bold in-data-[view=grid]:w-full">
+                        {/* In the grid the whole card is the link */}
+                        <a href={`#${path}`} class={`rounded text-navy no-underline hover:text-royal in-data-[view=grid]:after:absolute in-data-[view=grid]:after:inset-0 in-data-[view=grid]:after:content-[''] ${focusRing}`}>
+                          {example.title}
+                        </a>
+                      </h3>
+                      <div data-settings class="flex flex-wrap gap-2">
+                        {example.settings?.map((setting) => (
+                          <span class="rounded bg-gray-100 px-2 py-1 text-xs">{setting}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        <p data-empty hidden class="m-0 py-24 text-center">
+          Nothing found. Try a section name, or a setting like <strong>dark</strong> or <strong>full</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {/* One example, large */}
+  <dialog data-dialog aria-labelledby="kit-dialog-title" class="m-auto h-[94dvh] max-h-none w-[96vw] max-w-none overflow-hidden rounded border-0 bg-gray-100 p-0 font-body text-navy backdrop:bg-navy/70 open:flex open:flex-col">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-gray-200 bg-white px-5 py-3">
+      <div class="min-w-0 flex-1 basis-64">
+        <p data-dialog-group class="m-0 text-xs text-gray-600"></p>
+        <h2 id="kit-dialog-title" class="m-0 text-lg font-bold"></h2>
+      </div>
+      <div role="group" aria-label="Screen size" class="flex rounded bg-gray-100 p-1">
+        {Object.entries(devices).map(([value, label]) => (
+          <button type="button" data-set-device={value} aria-pressed={value === "desktop" ? "true" : "false"} class={segment}>{label}</button>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-step="-1" class={toolButton}>Previous</button>
+        <button type="button" data-step="1" class={toolButton}>Next</button>
+        <a data-dialog-open target="_blank" class={`${toolButton} max-md:hidden`}>Open in new tab</a>
+        <button type="button" data-dialog-close class={toolButton}>Close</button>
+      </div>
+      <div data-dialog-settings class="flex w-full flex-wrap gap-2 empty:hidden"></div>
+    </div>
+    <div data-dialog-scroll class="min-h-0 flex-1 overflow-y-auto p-5">
+      <div data-dialog-frame class="relative overflow-hidden"></div>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  import "../../scripts/ui-kit";
+</script>

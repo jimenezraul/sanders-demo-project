@@ -43,7 +43,7 @@ export const linkAnnotation = {
 }
 
 // Text options and widgets shared by blockContent and columnContent.
-// Column widgets are left out so they can't be nested inside a column.
+// blockContent adds the widgets that don't fit inside a Contact Card.
 export const baseContentMembers = [
   defineArrayMember({
     title: 'Block',
@@ -99,6 +99,5 @@ export default defineType({
     defineArrayMember({ type: 'locationCards' }),
     defineArrayMember({ type: 'contactCard' }),
     defineArrayMember({ type: 'photoBanner' }),
-    defineArrayMember({ type: 'columnsWidget' }),
   ],
 })

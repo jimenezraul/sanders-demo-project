@@ -2,6 +2,7 @@ import { sanityClient } from "sanity:client";
 import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import groq from "groq";
+import type { SampleIds } from "./ui-kit";
 
 const token = import.meta.env.SANITY_API_READ_TOKEN;
 
@@ -142,15 +143,9 @@ const richTextItemProjection = `
   }
 `;
 
-// Use as `field[] ${richTextProjection}`. Also resolves the content of Columns and Contact Card widgets
+// Use as `field[] ${richTextProjection}`. Also resolves the content of Contact Card widgets
 const richTextProjection = `{
   ${richTextItemProjection},
-  _type == "columnsWidget" => {
-    columns[] {
-      ...,
-      content[] { ${richTextItemProjection} }
-    }
-  },
   _type == "contactCard" => {
     content[] { ${richTextItemProjection} }
   }
@@ -295,6 +290,23 @@ export async function getHomePage(preview: boolean): Promise<HomePage | null> {
     preview,
     groq`*[_type == "homePage" && _id == "homePage"][0] ${pageProjection}`,
   );
+}
+
+// For /ui-kit: a few real documents for the widgets that show picked ones
+export async function getSampleIds(preview: boolean): Promise<SampleIds> {
+  return loadQuery<SampleIds>(
+    preview,
+    groq`{
+      "practiceAreas": *[_type == "practiceArea"] | order(title asc)[0...4]._id,
+      "lawyers": *[_type == "lawyer"] | order(order asc)[0...8]._id,
+      "testimonials": *[_type == "testimonial"] | order(_createdAt desc)[0...6]._id
+    }`,
+  );
+}
+
+// For /ui-kit: runs sample sections through the same query as a page
+export async function getSampleSections(sections: object[], preview: boolean): Promise<Section[]> {
+  return loadQuery<Section[]>(preview, groq`$sections[] ${sectionsProjection}`, { sections });
 }
 
 // Menu links. A picked page becomes its current URL, and is empty when the page isn't published
@@ -475,12 +487,6 @@ export interface VideoEmbedWidget {
   /** URL of the uploaded file, when source is "hosted" */
   fileUrl?: string | null;
   poster?: SanityImage | null;
-}
-
-export interface ColumnsWidget {
-  _type: "columnsWidget";
-  _key: string;
-  columns?: { _key: string; content?: RichTextValue }[];
 }
 
 export interface ContactCardWidget {
@@ -690,7 +696,6 @@ export type RichTextValue = (
   | BreadcrumbsWidget
   | PersonBannerWidget
   | VideoEmbedWidget
-  | ColumnsWidget
   | NoWinNoFeeWidget
   | ButtonWidget
   | DividerWidget

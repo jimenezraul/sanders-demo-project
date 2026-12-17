@@ -1,0 +1,35 @@
+---
+import Sections from "../../../components/sections/Sections.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { getSampleIds, getSampleSections } from "../../../utils/sanity";
+import { examplePath, getGroups, withKeys } from "../../../utils/ui-kit";
+
+// One example on its own. The UI kit shows this page in a frame, so phone and tablet sizes are real
+const { preview } = Astro.locals;
+if (!preview) return Astro.rewrite("/404");
+
+const path = `${Astro.params.group}/${Astro.params.example}`;
+const group = getGroups(await getSampleIds(preview)).find(({ id }) => id === Astro.params.group);
+const example = group?.examples.find((item) => examplePath(group, item) === path);
+if (!example) return Astro.rewrite("/404");
+
+Astro.locals.pageTitle = "Current Page";
+const sections = await getSampleSections(withKeys(example.sections), preview);
+---
+
+<Layout title={example.title} fullWidth bare overlays={false}>
+  <Sections sections={sections} />
+</Layout>
+
+<style is:global>
+  astro-dev-toolbar {
+    display: none;
+  }
+</style>
+
+<script>
+  // Links open in a new tab, so a click doesn't replace the example
+  document.querySelectorAll<HTMLAnchorElement>('a[href]:not([href^="#"], [href^="tel:"], [href^="mailto:"])').forEach((link) => {
+    link.target = "_blank";
+  });
+</script>

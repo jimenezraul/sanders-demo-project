@@ -12,15 +12,19 @@ interface Props {
   image?: string;
   /** Render the page content edge to edge, without the blog column */
   fullWidth?: boolean;
+  /** Leave out the site header and footer, for the UI kit */
+  bare?: boolean;
+  /** Click-to-edit overlays in preview mode */
+  overlays?: boolean;
 }
 
-const { title, description, image, fullWidth } = Astro.props;
+const { title, description, image, fullWidth, bare = false, overlays = true } = Astro.props;
 const canonicalURL = Astro.url;
 
 // True for editors in Presentation: shows drafts and the click-to-edit overlays
 const { preview } = Astro.locals;
 
-const settings = await getSettings(preview);
+const settings = bare ? null : await getSettings(preview);
 ---
 
 <!doctype html>
@@ -60,12 +64,12 @@ const settings = await getSettings(preview);
 
   </head>
   <body>
-    <VisualEditing enabled={preview} />
-    <Header settings={settings} />
+    <VisualEditing enabled={preview && overlays} />
+    {!bare && <Header settings={settings} />}
     <main class:list={[!fullWidth && "mx-auto sm:max-w-3xl sm:px-5"]}>
       <slot />
     </main>
-    <Footer settings={settings} />
+    {!bare && <Footer settings={settings} />}
     {
       /* Only in a normal tab, not inside the Studio */
       preview && !alwaysPreview && (
