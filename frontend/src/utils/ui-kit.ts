@@ -368,6 +368,22 @@ export function getGroups(ids: SampleIds): Group[] {
       })),
     },
     {
+      id: "news",
+      title: "News",
+      kind: "Widgets",
+      description: "News Cards show all news, newest first. Add a News Filter to the same page to let visitors pick a category.",
+      examples: [
+        {
+          title: "Filter in a dark section, cards below",
+          settings: ["Widgets: News Filter and News Cards", "Section variants: Dark, then Feature"],
+          sections: [
+            oneColumn([text("h2", "Firm News & Updates"), { _type: "newsFilter", label: "View By Category" }], { variant: "dark", align: "center" }),
+            oneColumn([{ _type: "newsCards" }]),
+          ],
+        },
+      ],
+    },
+    {
       id: "testimonials",
       title: "Testimonials",
       kind: "Widgets",

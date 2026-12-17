@@ -79,12 +79,23 @@ const caseResultCardProjection = `{
   description
 }`;
 
+const newsCardProjection = `{
+  _id,
+  title,
+  "slug": slug.current,
+  publishedAt,
+  "category": category->title,
+  "categorySlug": category->slug.current,
+  "image": mainImage ${imageProjection}
+}`;
+
 // Rich text items, resolved for the frontend:
 // - a link set to "Phone number from Settings" gets its href from the Settings phone,
 //   so changing it there updates every link
 // - an uploaded video gets its file URL and poster dimensions
 // - a Button set to "Phone number from Settings" gets a tel: URL the same way
 // - a Case Results Carousel gets its results: the picked ones, or all of them by Order
+// - News Cards get the 100 newest, and a News Filter gets the categories that have news
 const richTextItemProjection = `
   ...,
   markDefs[] {
@@ -119,6 +130,14 @@ const richTextItemProjection = `
         | order(order asc)[0...24] ${caseResultCardProjection}
     )
   },
+  _type == "newsCards" => {
+    "items": *[_type == "news" && defined(publishedAt) && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
+      | order(publishedAt desc)[0...100] ${newsCardProjection}
+  },
+  _type == "newsFilter" => {
+    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && defined(publishedAt) && defined(slug.current)].category._ref]
+      | order(title asc) { _id, title, "slug": slug.current }
+  },
   _type == "lawyerCards" => {
     "items": select(
       count(lawyers) > 0 => lawyers[]->${lawyerCardProjection},
@@ -149,16 +168,6 @@ const richTextProjection = `{
   _type == "contactCard" => {
     content[] { ${richTextItemProjection} }
   }
-}`;
-
-// Shared projection for page-builder documents (page and homePage)
-const newsCardProjection = `{
-  _id,
-  title,
-  "slug": slug.current,
-  publishedAt,
-  "category": category->title,
-  "image": mainImage ${imageProjection}
 }`;
 
 // Page builder sections. Use as `field[] ${sectionsProjection}`
@@ -205,6 +214,7 @@ const sectionsProjection = `{
   }
 }`;
 
+// Shared projection for page-builder documents (page and homePage)
 const pageProjection = `{
   ...,
   sections[] ${sectionsProjection},
@@ -688,6 +698,21 @@ export interface TestimonialCarouselWidget {
   items?: (TestimonialCard | null)[] | null;
 }
 
+export interface NewsCardsWidget {
+  _type: "newsCards";
+  _key: string;
+  /** All news, or the news of the picked category, newest first */
+  items?: NewsCard[] | null;
+}
+
+export interface NewsFilterWidget {
+  _type: "newsFilter";
+  _key: string;
+  label?: string;
+  /** The categories that have news */
+  categories?: { _id: string; title?: string; slug: string }[] | null;
+}
+
 /** Rich text from blockContent or columnContent: text blocks and widgets */
 export type RichTextValue = (
   | PortableTextBlock
@@ -701,6 +726,8 @@ export type RichTextValue = (
   | DividerWidget
   | CaseResultsCarouselWidget
   | LawyerCardsWidget
+  | NewsCardsWidget
+  | NewsFilterWidget
   | LocationCardsWidget
   | ContactCardWidget
   | PhotoBannerWidget
@@ -726,6 +753,7 @@ export interface NewsCard {
   slug: string;
   publishedAt?: string;
   category?: string;
+  categorySlug?: string;
   image?: SanityImage | null;
 }
 

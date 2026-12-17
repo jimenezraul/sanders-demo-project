@@ -1,0 +1,41 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import type { NewsCardsWidget } from "../../utils/sanity";
+import NewsCard from "../ui/NewsCard.astro";
+
+interface Props {
+  node?: NewsCardsWidget;
+  widget?: NewsCardsWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+const items = (widget?.items ?? []).filter((item) => item.title && item.slug);
+
+// A News Filter on the page filters the cards in the browser and puts the category in the URL.
+// Reading it here makes shared links like /news?category=case-results open already filtered
+const requested = Astro.url.searchParams.get("category");
+// A category without news, like one from an old link, shows everything
+const category = items.some((item) => stegaClean(item.categorySlug) === requested) ? requested : null;
+const isHidden = (slug?: string) => Boolean(category) && stegaClean(slug) !== category;
+---
+
+{
+  items.length > 0 && (
+    <div data-wide data-news-cards>
+      <ul class="m-0 grid list-none gap-5 p-0 text-left font-body md:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <li data-category={stegaClean(item.categorySlug)} hidden={isHidden(item.categorySlug)}>
+            <NewsCard item={item} as="h2" />
+          </li>
+        ))}
+      </ul>
+      <p
+        data-news-empty
+        hidden
+        class="m-0 text-center font-body text-lg text-navy in-data-dark:text-white"
+      >
+        No news in this category yet.
+      </p>
+    </div>
+  )
+}
