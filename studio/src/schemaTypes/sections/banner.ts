@@ -1,5 +1,7 @@
 import { defineField, defineType } from 'sanity'
 
+const isPromo = (parent: unknown) => (parent as { variant?: string } | undefined)?.variant === 'promo'
+
 export default defineType({
     name: 'banner',
     title: 'Banner',
@@ -9,10 +11,12 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
+            description: 'Promo has an image, a button and a three-color stripe.',
             options: {
                 list: [
                     { title: 'Light', value: 'light' },
                     { title: 'Dark', value: 'dark' },
+                    { title: 'Promo', value: 'promo' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
@@ -29,7 +33,7 @@ export default defineType({
         defineField({
             name: 'text',
             title: 'Text',
-            type: 'string'
+            type: 'string',
         }),
         defineField({
             name: 'icon',
@@ -37,10 +41,55 @@ export default defineType({
             type: 'image',
             options: { hotspot: true },
         }),
+
+        // Light and Dark only
         defineField({
             name: 'showPhone',
             title: 'Show Phone',
-            type: 'boolean'
+            type: 'boolean',
+            hidden: ({ parent }) => isPromo(parent),
+        }),
+
+        // Promo only
+        defineField({
+            name: 'image',
+            title: 'Image',
+            description: 'Wide image shown on the left, like a ticket.',
+            type: 'image',
+            hidden: ({ parent }) => !isPromo(parent),
+            fields: [
+                defineField({
+                    name: 'alt',
+                    title: 'Alt Text',
+                    type: 'string',
+                }),
+            ],
+        }),
+        defineField({
+            name: 'mobileImage',
+            title: 'Mobile Image',
+            description: 'Optional smaller version for phones. Leave empty to use the same image.',
+            type: 'image',
+            hidden: ({ parent }) => !isPromo(parent),
+        }),
+        defineField({
+            name: 'buttonLabel',
+            title: 'Button Label',
+            type: 'string',
+            hidden: ({ parent }) => !isPromo(parent),
+        }),
+        defineField({
+            name: 'buttonUrl',
+            title: 'Button URL',
+            description: 'A page on this site like /contact-us, or a full URL (opens in a new tab).',
+            type: 'url',
+            hidden: ({ parent }) => !isPromo(parent),
+            validation: (rule) =>
+                rule
+                    .uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] })
+                    .custom((url, { parent }) =>
+                        isPromo(parent) && (parent as { buttonLabel?: string }).buttonLabel && !url ? 'Add a URL' : true,
+                    ),
         }),
     ],
     preview: {

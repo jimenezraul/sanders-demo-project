@@ -1,10 +1,11 @@
 ---
+// The Promo variant of the Banner section
 import { stegaClean } from "@sanity/client/stega";
 import { urlFor } from "../../utils/image";
-import type { PromoBannerSection } from "../../utils/sanity";
+import type { BannerSection } from "../../utils/sanity";
 
 interface Props {
-  section: PromoBannerSection;
+  section: BannerSection;
 }
 
 const { heading, text, image, mobileImage, icon, buttonLabel, buttonUrl } = Astro.props.section;

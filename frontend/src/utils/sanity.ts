@@ -202,13 +202,10 @@ const sectionsProjection = `{
   _type == "oneColumn" => {
     content[] ${richTextProjection}
   },
-  _type == "promoBanner" => {
-    image ${imageProjection},
-    mobileImage ${imageProjection},
-    icon ${imageProjection}
-  },
   _type == "banner" => {
     icon ${imageProjection},
+    image ${imageProjection},
+    mobileImage ${imageProjection},
     "phone": select(showPhone == true => *[_type == "settings"][0].phone)
   }
 }`;
@@ -455,24 +452,17 @@ export interface HeroSection {
 export interface BannerSection {
   _type: "banner";
   _key: string;
-  variant?: "light" | "dark";
+  variant?: "light" | "dark" | "promo";
   heading?: string;
   text?: string;
   icon?: SanityImage;
   showPhone?: boolean;
   /** The phone number from Site Settings when "Show Phone" is on, otherwise null */
   phone?: string | null;
-}
-
-export interface PromoBannerSection {
-  _type: "promoBanner";
-  _key: string;
-  heading?: string;
-  text?: string;
+  /** Promo only, like the button */
   image?: SanityImage;
   /** Used on phones instead of image */
   mobileImage?: SanityImage;
-  icon?: SanityImage;
   buttonLabel?: string;
   buttonUrl?: string;
 }
@@ -797,7 +787,6 @@ export interface OneColumnSection {
 export type Section =
   | HeroSection
   | BannerSection
-  | PromoBannerSection
   | BreadcrumbsSection
   | OneColumnSection
   | TwoColumnSection

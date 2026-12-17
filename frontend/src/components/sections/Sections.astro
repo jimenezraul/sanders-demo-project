@@ -44,9 +44,11 @@ const endsFlush = (section?: Section) =>
       case "hero":
         return <Hero section={section} />;
       case "banner":
-        return <Banner section={section} />;
-      case "promoBanner":
-        return <PromoBanner section={section} />;
+        return stegaClean(section.variant) === "promo" ? (
+          <PromoBanner section={section} />
+        ) : (
+          <Banner section={section} />
+        );
       case "breadcrumbsSection":
         return <BreadcrumbsSection section={section} />;
       case "oneColumn":
