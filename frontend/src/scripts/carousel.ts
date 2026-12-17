@@ -8,7 +8,8 @@
 // slides forward onto the copies, then jumps to the real first page, which looks identical.
 const AUTOPLAY_MS = 5000;
 const MAX_PER_PAGE = 4;
-const DOT_CLASS = "size-4 shrink-0 cursor-pointer rounded-full border-0 p-0 transition-colors";
+// A 16px dot inside a 24px button, so it's easy to tap
+const DOT_CLASS = "size-6 shrink-0 cursor-pointer rounded-full border-0 bg-clip-content p-1 transition-colors";
 const ACTIVE = ["bg-royal", "in-data-dark:bg-white"];
 const INACTIVE = [
   "bg-royal/25",

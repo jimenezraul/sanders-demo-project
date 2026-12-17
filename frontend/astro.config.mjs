@@ -6,7 +6,7 @@ const {
   PUBLIC_SANITY_STUDIO_DATASET,
   PUBLIC_SANITY_STUDIO_URL,
 } = loadEnv(import.meta.env.MODE, process.cwd(), "");
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 
 const projectId = PUBLIC_SANITY_STUDIO_PROJECT_ID;
 const dataset = PUBLIC_SANITY_STUDIO_DATASET;
@@ -41,6 +41,14 @@ export default defineConfig({
     }),
     react(), // Required for Sanity Studio
   ],
+  // Downloaded at build time and served from this site. Used in src/styles/global.css
+  fonts: [
+    { name: "Inter", cssVariable: "--font-inter", weights: [500, 700, 800], fallbacks: ["sans-serif"] },
+    { name: "Montserrat", cssVariable: "--font-montserrat", weights: [400, 500, 700, 800, 900], fallbacks: ["sans-serif"] },
+    { name: "Baskervville", cssVariable: "--font-baskervville", weights: [400, 600, 700], fallbacks: ["serif"] },
+    { name: "PT Serif", cssVariable: "--font-pt-serif", weights: [400, 700], styles: ["normal", "italic"], fallbacks: ["serif"] },
+    { name: "IBM Plex Mono", cssVariable: "--font-ibm-plex-mono", weights: [500, 700], fallbacks: ["monospace"] },
+  ].map((font) => ({ styles: ["normal"], subsets: ["latin", "latin-ext"], ...font, provider: fontProviders.google() })),
   vite: {
     optimizeDeps: {
       include: [

@@ -4,6 +4,8 @@ export interface YouTubeDetails {
   channelUrl?: string;
   /** Cover image, the biggest one YouTube has */
   cover: string;
+  /** Smaller versions of the cover, for small screens */
+  coverSrcSet?: string;
 }
 
 const cache = new Map<string, YouTubeDetails>();
@@ -23,11 +25,16 @@ export async function getYouTubeDetails(id: string): Promise<YouTubeDetails> {
   ]);
 
   const data = info.status === "fulfilled" ? info.value : undefined;
+  const hasBigCover = bigCover.status === "fulfilled" && bigCover.value;
   const details: YouTubeDetails = {
     title: data?.title,
     channel: data?.author_name,
     channelUrl: data?.author_url,
-    cover: image(bigCover.status === "fulfilled" && bigCover.value ? "maxresdefault" : "hqdefault"),
+    cover: image(hasBigCover ? "maxresdefault" : "hqdefault"),
+    // The middle one is really 640 wide. Rounding up lets phones that need 651 use it instead of the biggest
+    coverSrcSet: hasBigCover
+      ? `${image("hqdefault")} 480w, ${image("sddefault")} 660w, ${image("maxresdefault")} 1280w`
+      : undefined,
   };
   if (data) cache.set(id, details);
   return details;

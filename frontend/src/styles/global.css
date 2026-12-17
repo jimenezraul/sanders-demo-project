@@ -2,11 +2,11 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
-  --font-serif: "PT Serif", serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --font-body: "Montserrat", sans-serif;
-  --font-display: "Baskervville", serif;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-pt-serif);
+  --font-mono: var(--font-ibm-plex-mono);
+  --font-body: var(--font-montserrat);
+  --font-display: var(--font-baskervville);
 
   /* Wider than a tablet (1025px), in rem so it sorts correctly after md */
   --breakpoint-desktop: 64.0625rem;

@@ -48,7 +48,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
                 <button
                   type="button"
                   hidden
-                  class="mt-2.5 cursor-pointer border-0 bg-transparent p-0 text-accent hover:text-royal"
+                  class="mt-2.5 cursor-pointer border-0 bg-transparent p-0 text-blue-600 hover:text-royal"
                   aria-expanded="false"
                   aria-controls={`${id}-${index}`}
                   data-review-toggle
@@ -65,7 +65,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
       </ul>
 
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
-      <div class="mt-5 hidden flex-wrap items-center justify-center gap-1.5 in-data-article:mt-7.5 in-data-article:justify-start" data-carousel-dots aria-label="Choose testimonials page"></div>
+      <div class="mt-4 hidden flex-wrap items-center justify-center in-data-article:-ml-1 in-data-article:mt-6.5 in-data-article:justify-start" data-carousel-dots aria-label="Choose testimonials page"></div>
     </div>
   )
 }

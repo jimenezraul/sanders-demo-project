@@ -14,8 +14,6 @@ const { section } = Astro.props;
 const { eyebrow, heading, subheading, intro, background, media, badges, videoCategories } = section;
 
 // stegaClean strips the invisible visual editing characters before comparing
-console.log("Hero section variant:", section.variant, "cleaned:", stegaClean(section.variant));
-
 const variant = stegaClean(section.variant) ?? "feature";
 const mediaType = stegaClean(media?.type);
 
@@ -30,6 +28,18 @@ const showCategories =
 
 const focalPoint = (image: SanityImage) =>
   image.hotspot ? `${image.hotspot.x * 100}% ${image.hotspot.y * 100}%` : "center";
+
+// The feature variant sets the photo's height, so its width on screen depends on its shape
+const photoWidth = (height: number) =>
+  photo?.width && photo.height ? `min(100vw, ${Math.round((height * photo.width) / photo.height)}px)` : "100vw";
+const photoSizes =
+  variant === "feature"
+    ? `(max-width: 767px) ${photoWidth(310)}, (max-width: 1024px) ${photoWidth(400)}, 560px`
+    : "(max-width: 768px) 100vw, 560px";
+
+// Phones only show the middle of a wide background, so they get a tall crop around the focal point
+const phoneBackground = (width: number) =>
+  urlFor(background!).width(width).height(width * 1.25).fit("crop").auto("format").quality(70).url();
 
 type Element =
   | "section" | "backgroundImage" | "background" | "layout" | "content"
@@ -115,16 +125,19 @@ const classes = (element: Element) =>
   {
     background?.asset && (
       <>
-        <img
-          class={classes("backgroundImage")}
-          style={{ objectPosition: focalPoint(background) }}
-          src={urlFor(background).width(1600).auto("format").quality(80).url()}
-          srcset={buildSrcSet(background, [640, 1200, 1600, 2400])}
-          sizes="100vw"
-          alt=""
-          loading="eager"
-          fetchpriority="high"
-        />
+        <picture>
+          <source media="(max-width: 640px)" srcset={phoneBackground(640)} />
+          <img
+            class={classes("backgroundImage")}
+            style={{ objectPosition: focalPoint(background) }}
+            src={urlFor(background).width(1600).auto("format").quality(70).url()}
+            srcset={buildSrcSet(background, [800, 1200, 1400, 1600, 2400], 70)}
+            sizes="100vw"
+            alt=""
+            loading="eager"
+            fetchpriority="high"
+          />
+        </picture>
         <div class={classes("background")} />
       </>
     )
@@ -178,8 +191,8 @@ const classes = (element: Element) =>
         <img
           class={classes("photo")}
           src={urlFor(photo).width(900).auto("format").quality(85).url()}
-          srcset={buildSrcSet(photo, [450, 900, 1200], 85)}
-          sizes="(max-width: 768px) 100vw, 560px"
+          srcset={buildSrcSet(photo, [300, 450, 600, 900, 1200], 85)}
+          sizes={photoSizes}
           width={photo.width}
           height={photo.height}
           alt={stegaClean(photo.alt) ?? ""}

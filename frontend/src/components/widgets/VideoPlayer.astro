@@ -29,12 +29,12 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
 {
   youtubeId ? (
     <div data-youtube={youtubeId} data-title={label} class:list={["relative isolate aspect-video w-full overflow-hidden bg-black font-sans text-white", className]}>
-      <img src={youtube!.cover} alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 size-full object-cover" />
+      <img src={youtube!.cover} srcset={youtube!.coverSrcSet} sizes="auto, (min-width: 64.0625rem) 50vw, 100vw" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 size-full object-cover" />
       <button
         type="button"
-        aria-label={`Play video: ${label}`}
         class="group absolute inset-0 size-full cursor-pointer border-0 bg-transparent p-0 text-left text-white"
       >
+        <span class="sr-only">Play video: {!youtube!.title && label}</span>
         <span class="absolute inset-x-0 top-0 flex items-center gap-3 bg-linear-to-b from-black/70 to-transparent p-4 pb-10">
           {isFirmChannel && <img src={avatar.src} alt="" width="36" height="36" class="size-9 shrink-0 rounded-full" />}
           <span class="min-w-0">
