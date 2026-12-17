@@ -202,6 +202,11 @@ const sectionsProjection = `{
   _type == "oneColumn" => {
     content[] ${richTextProjection}
   },
+  _type == "promoBanner" => {
+    image ${imageProjection},
+    mobileImage ${imageProjection},
+    icon ${imageProjection}
+  },
   _type == "banner" => {
     icon ${imageProjection},
     "phone": select(showPhone == true => *[_type == "settings"][0].phone)
@@ -457,6 +462,19 @@ export interface BannerSection {
   showPhone?: boolean;
   /** The phone number from Site Settings when "Show Phone" is on, otherwise null */
   phone?: string | null;
+}
+
+export interface PromoBannerSection {
+  _type: "promoBanner";
+  _key: string;
+  heading?: string;
+  text?: string;
+  image?: SanityImage;
+  /** Used on phones instead of image */
+  mobileImage?: SanityImage;
+  icon?: SanityImage;
+  buttonLabel?: string;
+  buttonUrl?: string;
 }
 
 export interface VideoEmbedWidget {
@@ -779,6 +797,7 @@ export interface OneColumnSection {
 export type Section =
   | HeroSection
   | BannerSection
+  | PromoBannerSection
   | BreadcrumbsSection
   | OneColumnSection
   | TwoColumnSection

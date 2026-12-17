@@ -8,6 +8,7 @@ import CaseReview from "./CaseReview.astro";
 import DividerSection from "./DividerSection.astro";
 import Hero from "./Hero.astro";
 import OneColumn from "./OneColumn.astro";
+import PromoBanner from "./PromoBanner.astro";
 import RecentNews from "./RecentNews.astro";
 import TwoColumn from "./TwoColumn.astro";
 
@@ -44,6 +45,8 @@ const endsFlush = (section?: Section) =>
         return <Hero section={section} />;
       case "banner":
         return <Banner section={section} />;
+      case "promoBanner":
+        return <PromoBanner section={section} />;
       case "breadcrumbsSection":
         return <BreadcrumbsSection section={section} />;
       case "oneColumn":

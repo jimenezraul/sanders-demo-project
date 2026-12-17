@@ -18,6 +18,7 @@ export const pageBuilderType = defineType({
     of: [
         defineArrayMember({ type: "hero" }),
         defineArrayMember({ type: "banner" }),
+        defineArrayMember({ type: "promoBanner" }),
         defineArrayMember({ type: "breadcrumbsSection" }),
         defineArrayMember({ type: "oneColumn" }),
         defineArrayMember({ type: "twoColumn" }),

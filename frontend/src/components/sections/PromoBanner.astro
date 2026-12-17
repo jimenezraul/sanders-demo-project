@@ -1,0 +1,81 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../utils/image";
+import type { PromoBannerSection } from "../../utils/sanity";
+
+interface Props {
+  section: PromoBannerSection;
+}
+
+const { heading, text, image, mobileImage, icon, buttonLabel, buttonUrl } = Astro.props.section;
+
+const href = stegaClean(buttonUrl);
+const isExternal = /^https?:\/\//.test(href ?? "");
+---
+
+<section class="bg-navy font-body text-white" aria-label={stegaClean(heading)}>
+  <div class="px-5 pt-3.5 pb-4 md:px-10 md:pt-4.5">
+    <div class="mx-auto flex max-w-340 flex-col gap-3 md:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div class="flex items-center gap-3.5 md:gap-10">
+        {
+          image?.asset && (
+            <picture class="w-32 shrink-0 md:w-72 lg:w-80 xl:w-87">
+              {mobileImage?.asset && (
+                <source
+                  media="(max-width: 767px)"
+                  srcset={urlFor(mobileImage).width(256).auto("format").url()}
+                  width={mobileImage.width}
+                  height={mobileImage.height}
+                />
+              )}
+              <img
+                class="block h-auto w-full"
+                src={urlFor(image).width(700).auto("format").url()}
+                width={image.width}
+                height={image.height}
+                alt={stegaClean(image.alt) ?? ""}
+              />
+            </picture>
+          )
+        }
+        <div class="flex items-center gap-4.5">
+          {
+            icon?.asset && (
+              <img
+                class="hidden size-13.5 shrink-0 object-contain lg:block"
+                src={urlFor(icon).width(108).auto("format").url()}
+                width={54}
+                height={54}
+                alt=""
+              />
+            )
+          }
+          <div class="max-w-md">
+            <p class="m-0 text-2xl leading-tight font-bold tracking-wide text-gold uppercase md:text-4xl">{heading}</p>
+            {text && <p class="m-0 text-sm font-semibold md:text-xl md:leading-snug">{text}</p>}
+          </div>
+        </div>
+      </div>
+
+      {
+        buttonLabel && href && (
+          <a
+            href={href}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            class="shrink-0 rounded bg-white px-8 py-4 text-center text-base/4 font-semibold text-royal no-underline transition-colors hover:bg-accent hover:text-white md:text-lg/5"
+          >
+            {buttonLabel}
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  {/* Three-color stripe */}
+  <div class="flex h-1.25 *:flex-1 md:h-2">
+    <span class="bg-teal"></span>
+    <span class="bg-gold"></span>
+    <span class="bg-red"></span>
+  </div>
+</section>
