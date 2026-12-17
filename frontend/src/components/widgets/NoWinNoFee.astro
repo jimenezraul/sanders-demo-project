@@ -17,8 +17,9 @@ const href = stegaClean(buttonUrl);
   <Image
     src={background}
     alt=""
-    widths={[480, 800]}
-    sizes="100vw"
+    widths={[480, 660, 800]}
+    sizes="auto, (min-width: 64.0625rem) 50vw, 100vw"
+    quality={60}
     class="absolute inset-0 -z-20 size-full object-cover"
     loading="lazy"
   />

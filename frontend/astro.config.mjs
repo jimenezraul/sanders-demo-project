@@ -41,6 +41,8 @@ export default defineConfig({
     }),
     react(), // Required for Sanity Studio
   ],
+  // Video covers are resized and converted to WebP on this site. Used in VideoPlayer.astro
+  image: { domains: ["i.ytimg.com"] },
   // Downloaded at build time and served from this site. Used in src/styles/global.css
   fonts: [
     { name: "Inter", cssVariable: "--font-inter", weights: [500, 700, 800], fallbacks: ["sans-serif"] },

@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import avatar from "../../assets/youtube-channel.webp";
 import { getYouTubeDetails } from "../../utils/youtube";
 
@@ -29,7 +30,14 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
 {
   youtubeId ? (
     <div data-youtube={youtubeId} data-title={label} class:list={["relative isolate aspect-video w-full overflow-hidden bg-black font-sans text-white", className]}>
-      <img src={youtube!.cover} srcset={youtube!.coverSrcSet} sizes="auto, (min-width: 64.0625rem) 50vw, 100vw" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 size-full object-cover" />
+      <Image
+        {...youtube!.cover}
+        widths={[480, 660, 960, 1280].filter((width) => width <= youtube!.cover.width)}
+        sizes="auto, (min-width: 64.0625rem) 50vw, 100vw"
+        alt=""
+        loading="lazy"
+        class="absolute inset-0 -z-10 size-full object-cover"
+      />
       <button
         type="button"
         class="group absolute inset-0 size-full cursor-pointer border-0 bg-transparent p-0 text-left text-white"

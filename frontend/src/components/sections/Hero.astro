@@ -1,6 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
-import { buildSrcSet, urlFor } from "../../utils/image";
+import { buildSrcSet, fixedHeight, urlFor } from "../../utils/image";
 import { textStyles } from "../../utils/text-styles";
 import type { HeroSection, SanityImage } from "../../utils/sanity";
 import RichText from "../portable-text/RichText.astro";
@@ -176,7 +176,7 @@ const classes = (element: Element) =>
             const logo = (
               <img
                 class={classes("badge")}
-                src={urlFor(badge).height(96).auto("format").url()}
+                {...fixedHeight(badge, 80)}
                 alt={stegaClean(badge.alt) ?? ""}
               />
             );

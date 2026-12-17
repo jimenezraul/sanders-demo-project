@@ -1,7 +1,7 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
-import { urlFor } from "../../utils/image";
+import { fixedHeight } from "../../utils/image";
 import Caret from "../ui/Caret.astro";
 import type { NavigationLink, Settings } from "../../utils/sanity";
 
@@ -56,7 +56,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
           logo?.asset ? (
             <img
               class="h-7 w-auto max-w-full object-contain object-left md:h-9 md:max-w-none"
-              src={urlFor(logo).height(72).auto("format").url()}
+              {...fixedHeight(logo, 36)}
               width={logo.width}
               height={logo.height}
               alt={stegaClean(siteTitle) ?? "Home"}
