@@ -445,11 +445,12 @@ export async function getSampleSections(sections: object[], preview: boolean): P
 }
 
 // Menu links. A picked page becomes its current URL, in its language (/about, /es/about),
-// and is empty when the page isn't published
+// and is empty when the page isn't published or the item has no link (only a dropdown)
 const navigationLinkFields = `
   _key,
   title,
   "url": select(
+    linkType == "none" => null,
     linkType == "page" => select(
       coalesce(page->language, "en") == "en" => "/",
       "/" + page->language + "/"

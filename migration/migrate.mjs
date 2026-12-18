@@ -587,7 +587,8 @@ function menu(menuSlug) {
       if (page && (page.type === "page" || page.type === "practiceArea")) return { title, linkType: "page", page: ref(page.id) };
       return { title, linkType: "url", url: local ? path : url };
     }
-    return { title, linkType: "url" };
+    // Like "#": an item that only opens its dropdown
+    return { title, linkType: "none" };
   };
 
   const top = items.filter((item) => item.meta._menu_item_menu_item_parent === "0");

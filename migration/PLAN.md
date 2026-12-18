@@ -9,7 +9,16 @@ The old site is WordPress with Elementor, ACF, Yoast and Polylang (English and S
 - **The WordPress export** saved as `migration/thesanderslawfirm.WordPress.<date>.xml`, or passed with `--file`. Git ignores it because it lists the old site's user accounts.
 - **The old site online.** Images are downloaded from thesandersfirm.com while the script runs. Keep the old site up until production has been migrated.
 - **A write token** with Editor rights, in `SANITY_WRITE_TOKEN`. The read token in `frontend/.env` can't write.
-- **A staging dataset** to try it on first. The free plan can't copy datasets, so export production and import that file into staging.
+- **A staging dataset** to try it on first, optional. The free plan can't copy datasets, so export production and import that file into staging:
+
+  ```shell
+  cd studio
+  npx sanity dataset create staging --visibility private
+  npx sanity dataset export production production.tar.gz
+  npx sanity dataset import production.tar.gz staging --replace
+  ```
+
+  Then run the migration with `--dataset staging`. To view it, start the site with `PUBLIC_SANITY_STUDIO_DATASET=staging npm run dev --workspace=frontend` and the Studio with `SANITY_STUDIO_DATASET=staging npm run dev --workspace=studio`.
 - **The schema deployed.** This branch adds video pages, the news "Published" date, nested page URLs, `/es/news` and redirects. The Studio and site must run this code before editors open the migrated content.
 
 ## What moves where

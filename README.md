@@ -1,230 +1,111 @@
-# The Sanders Law Firm: Astro + Sanity
+# The Sanders Law Firm website
 
-The new website of The Sanders Law Firm, moving from WordPress (thesandersfirm.com) to Sanity and Astro.
+The new website of The Sanders Law Firm, moved from WordPress (thesandersfirm.com) to Sanity and Astro.
 
 **Live site:** https://sanders-demo-project.vercel.app/
 
-This project includes an [Astro](https://astro.build/) app with a [Sanity Studio](https://www.sanity.io/) – an open-source React application that connects to your Sanity project’s hosted dataset. The Studio is configured locally and can then be deployed for content collaboration.
+- `studio/`: Sanity Studio, where editors manage the content
+- `frontend/`: the Astro site, deployed on Vercel
+- `migration/`: the script that imports the old WordPress site
 
-## Features
+The site is in English and Spanish. Spanish pages are under `/es` and are linked to their English versions in the Studio's Translations menu.
 
-- Fetch content as data from [the Sanity Content Lake](https://www.sanity.io/docs/datastore)
-- [Visual Editing](https://www.sanity.io/docs/visual-editing) with click-to-edit overlays powered by the [Presentation tool](https://www.sanity.io/docs/visual-editing/configuring-the-presentation-tool)
-- Render block content with [Portable Text](https://www.sanity.io/docs/presenting-block-text)
-- Manage and create content with the intuitive [Sanity Studio](https://www.sanity.io/docs/sanity-studio)
-- Crop and render images with [Sanity Image URLs](https://www.sanity.io/docs/presenting-images)
-- Optimized images with automatic WebP/AVIF format selection, responsive `srcset`, and no layout shift
-- SEO-ready with `<meta>` description, Open Graph, and Twitter Card tags on every page, with per-post overrides via a dedicated SEO field in the Studio
-- Custom 404 page for missing posts and invalid routes
+## Run it locally
 
-## Site
+1. Copy `studio/.env.example` to `studio/.env` and `frontend/.env.example` to `frontend/.env`. Fill in the project ID, the dataset (`production`) and, in the frontend, `SANITY_API_READ_TOKEN`.
+2. Install and start:
 
-https://sanders-demo-project.vercel.app/
+   ```shell
+   npm install
+   npm run dev
+   ```
 
-- English and Spanish, with the Spanish pages under `/es` and linked to their English versions in the Studio's Translations menu
-- Pages and practice areas keep the URLs of the old site, including nested ones like `/new-york-car-accident-lawyer/drunk-driving`
-- Lawyers at `/attorneys/<slug>` (`/es/abogados/<slug>`), news at `/news/<slug>` (`/es/news/<slug>`), videos at `/videos/<slug>`
-- Old URLs are redirected by the Redirect documents in the Studio
+The site runs on http://localhost:4321 and the Studio on http://localhost:3333.
 
-## Migrating from WordPress
+## UI kit
 
-`migration/` holds the script that moves the content of the old WordPress site into Sanity. [migration/PLAN.md](migration/PLAN.md) says what moves where, what is needed first and what to finish in the Studio afterwards.
+The UI kit shows every section and widget that editors can add to a page, with the settings to pick in the Studio to get each look. Use it to choose a layout before building a page.
 
-### 1. Before you start
+To open it, go to the Studio's **Presentation** tool and visit `/ui-kit`. On the live site, `/ui-kit` gives a 404 to visitors, since it only opens in a preview.
 
-- Export the old site: in WordPress, **Tools → Export → All content**. Save the file as `migration/thesanderslawfirm.WordPress.<date>.xml`, or pass its path with `--file`. Git ignores the file because it lists the old site's user accounts.
-- Keep thesandersfirm.com online until the migration is finished, since the images are downloaded from it.
-- Deploy the Studio and the site from this branch first, so they know the new fields and routes (videos, nested page URLs, redirects).
-- Install the packages at the repo root: `npm install`. The script is the `migration` workspace.
+- Switch between desktop, tablet and phone sizes to see each example at that width.
+- Each example uses real content from the dataset, through the same queries as a page.
+- When you add a section, a widget or a variant, add an example for it in `frontend/src/utils/ui-kit.ts`.
 
-### 2. Get a write token
+## Migrate from WordPress
 
-The script needs a token with Editor rights. Create one at [sanity.io/manage](https://www.sanity.io/manage) → your project → **API → Tokens → Add API token** (permissions: Editor), and keep it in your shell only:
+The script copies the old site's pages, practice areas, lawyers, news, case results, testimonials, videos, images, translations, Spanish menus and redirects into Sanity. Running it more than once is safe: nothing is duplicated, and images are uploaded only once. [migration/PLAN.md](migration/PLAN.md) has the details of what moves where.
+
+**1. Get ready**
+
+- In WordPress, go to **Tools → Export → All content**. Save the file in `migration/`, named `thesanderslawfirm.WordPress.<date>.xml`.
+- Deploy this code to Vercel first, so the live site has the new pages and redirects.
+- Keep thesandersfirm.com online until the migration is done, because the images are downloaded from it.
+
+**2. Add a write token**
+
+Create a token at [sanity.io/manage](https://www.sanity.io/manage). Open your project, then **API → Tokens → Add API token**, and choose **Editor**. Save it in `migration/.env`:
 
 ```shell
-export SANITY_WRITE_TOKEN="<your token>"
+SANITY_WRITE_TOKEN="<your token>"
 ```
 
-Or use the token of your CLI login: `export SANITY_WRITE_TOKEN=$(cd studio && npx sanity debug --secrets | sed -nE "s/.*Auth token: *'?([^' ]+)'?.*/\1/p")`.
+Git ignores this file, so the token is never committed.
 
-The project ID comes from `studio/.env`. Never commit the token.
-
-### 3. Make a staging copy of production
-
-The free plan can't copy datasets directly, so export and import:
+**3. Back up production**
 
 ```shell
-cd studio
-npx sanity dataset create staging --visibility private
-npx sanity dataset export production production.tar.gz
-npx sanity dataset import production.tar.gz staging
+cd studio && npx sanity dataset export production backup.tar.gz && cd ..
 ```
 
-To start over later, import again with `--replace`, or delete the dataset with `npx sanity dataset delete staging`.
-
-### 4. Try it without writing
+**4. Migrate**
 
 ```shell
-npm run migrate --workspace=migration -- --dataset staging --dry-run
-```
-
-A dry run reads the dataset and writes nothing (the read token in `frontend/.env` is enough). It saves every change it would make to `migration/output/mutations.ndjson` and the counts and warnings to `migration/output/report.json`.
-
-### 5. Migrate staging
-
-```shell
-npm run migrate --workspace=migration -- --dataset staging
-```
-
-It takes a few minutes, most of it uploading the images. Running it again is safe: images aren't uploaded twice, documents aren't duplicated, and fields that editors fill in (images, order, short titles) aren't overwritten. Add `--skip-images` to reuse only the images uploaded before.
-
-### 6. Check staging
-
-Run the site and the Studio on staging data:
-
-```shell
-PUBLIC_SANITY_STUDIO_DATASET=staging npm run dev --workspace=frontend
-SANITY_STUDIO_DATASET=staging npm run dev --workspace=studio
-```
-
-Open a few pages of each kind: a practice area and its Spanish version, a lawyer, a news article, `/videos`, the Spanish home `/es`. Then open some old URLs, like `/attorneys/meet-daniel-kim` or `/es/case-result/...`, to see the redirects.
-
-### 7. Migrate production
-
-When staging looks right, export production as a backup, then run the same command:
-
-```shell
-cd studio && npx sanity dataset export production backup-before-migration.tar.gz && cd ..
 npm run migrate --workspace=migration -- --dataset production
 ```
 
-If something goes wrong, restore the backup with `npx sanity dataset import backup-before-migration.tar.gz production --replace`.
+To see what would change without writing anything, add `--dry-run`. The changes are saved to `migration/output/`.
 
-### 8. Finish in the Studio and go live
-
-1. Translate the Spanish copies: the Spanish Home Page, `/es/abogados`, `/es/news` and the Spanish Settings start with the English text.
-2. Restyle the pages that came from Elementor layouts (contact, FAQ, locations, privacy, terms, the guides). They arrive as one column of text.
-3. Review the case result types, the English navigation and the lawyers' offices and order. See the list in [migration/PLAN.md](migration/PLAN.md#after-migrating-in-the-studio).
-4. Check https://sanders-demo-project.vercel.app/, then point thesandersfirm.com to the Vercel project. The redirects catch the old URLs from then on.
-
-## Getting Started
-
-### Install the template
-
-#### 1. Initialize template with Sanity CLI
-
-Run the command in your Terminal to initialize this template on your local computer.
-
-See the documentation if you are [having issues with the CLI](https://www.sanity.io/help/cli-errors).
+If something goes wrong, restore the backup:
 
 ```shell
-npm create sanity@latest -- --template sanity-io/sanity-template-astro-clean
+cd studio && npx sanity dataset import backup.tar.gz production --replace
 ```
 
-#### 2. Run Studio and Astro app locally
+**5. Finish in the Studio**
 
-Navigate to the template directory using `cd <your app name>`, and start the development servers by running the following command
+- Translate the Spanish copies. The Spanish Home Page, Settings, `/es/abogados` and `/es/news` start with the English text.
+- Restyle the pages that came from Elementor (contact, FAQ, locations, privacy, terms, the guides). They arrive as plain text.
+- Check the case result types and the lawyers' offices and order.
+- When everything looks right, point thesandersfirm.com to Vercel. Old URLs then redirect to the new ones.
 
-```shell
-npm run dev
-```
+To test the migration on a copy first, run it with `--dataset staging`. See [migration/PLAN.md](migration/PLAN.md) for how to create that copy.
 
-#### 3. Open the app and sign in to the Studio
+## Deploy
 
-Open the Astro app running locally in your browser on [http://localhost:4321](http://localhost:4321).
+- **Studio:** `npm run deploy --workspace=studio`
+- **Site:** push to GitHub. Vercel builds the `frontend` folder.
 
-Open the Studio running locally in your browser on [http://localhost:3333](http://localhost:3333). You should now see a screen prompting you to log in to the Studio. Use the same service (Google, GitHub, or email) that you used when you logged in to the CLI.
+Environment variables needed on the deployed site and Studio:
 
-### Adding content with Sanity
-
-#### 1. Publish your first document
-
-The template comes pre-defined with a schema containing a `Post` document type.
-
-From the Studio, click "+ Create" and select the `Post` document type. Go ahead and create and publish the document.
-
-Your content should now appear in your Astro app ([http://localhost:4321](http://localhost:4321))
-
-#### 2. Extending the Sanity schema
-
-The schema for the `Post` document type is defined in the `studio/src/schemaTypes/documents/post.ts` file. You can [add more document types](https://www.sanity.io/docs/schema-types) to the schema to suit your needs.
-
-### Deploying your application and inviting editors
-
-#### 1. Deploy Sanity Studio
-
-Your Astro frontend (`/frontend`) and Sanity Studio (`/studio`) are still only running on your local computer.
-
-Back in your Studio directory (`/studio`), run the following command to deploy your Sanity Studio.
-
-```shell
-cd studio/
-npx sanity deploy
-```
-
-#### 2. Deploy Astro app to Vercel
-
-You have the freedom to deploy your Astro app to your hosting provider of choice. With Vercel and GitHub being a popular choice, we'll cover the basics of that approach.
-
-1. Create a GitHub repository from this project. [Learn more](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
-2. Create a new Vercel project and connect it to your Github repository.
-3. Set the `Root Directory` to your Astro app.
-4. Configure your Environment Variables.
-
-#### 3. Invite a collaborator
-
-Now that you’ve deployed your Astro application and Sanity Studio, you can optionally invite a collaborator to your Studio. Open up [Manage](https://www.sanity.io/manage), select your project and click "Invite project members"
-
-They will be able to access the deployed Studio, where you can collaborate together on creating content.
-
-## Environment variables
-
-`PUBLIC_SANITY_STUDIO_URL` in `frontend/.env` is intentionally blank for local development (it defaults to `http://localhost:3333`). Before deploying to production, set it to your deployed Studio URL (e.g. `https://your-studio.sanity.studio`). Stega encoding uses this value to generate "Open in Studio" links from the visual editing overlays — leaving it blank in production will cause those links to point to localhost instead of the live Studio.
-
-`PUBLIC_SANITY_VISUAL_EDITING_ENABLED="true"` always shows drafts in local development. A deployed site ignores it.
+| Where | Variable | Value |
+| --- | --- | --- |
+| Vercel | `PUBLIC_SANITY_STUDIO_PROJECT_ID`, `PUBLIC_SANITY_STUDIO_DATASET` | The project and dataset |
+| Vercel | `SANITY_API_READ_TOKEN` | A Viewer token, for draft previews |
+| Vercel | `PUBLIC_SANITY_STUDIO_URL` | The deployed Studio URL, for the "Open in Studio" links |
+| Studio | `SANITY_STUDIO_PREVIEW_URL` | https://sanders-demo-project.vercel.app |
 
 ## Draft previews
 
-Visitors get published content. Drafts show only when the site is opened from Presentation:
+Visitors see published content. Drafts show only when the site is opened from the Studio's Presentation tool:
 
 1. The Studio opens `/api/preview/enable` with a short-lived secret that only a logged-in user can create.
 2. The site checks the secret with Sanity and sets a signed cookie that lasts 12 hours.
-3. `frontend/src/middleware.ts` reads the cookie and sets `Astro.locals.preview`. Pages pass it to the queries in `frontend/src/utils/sanity.ts`.
+3. `frontend/src/middleware.ts` reads the cookie, and the pages then load drafts.
 
-A deployed site needs `SANITY_API_READ_TOKEN` and `PUBLIC_SANITY_STUDIO_URL`, and the deployed Studio needs `SANITY_STUDIO_PREVIEW_URL` set to the site's URL. Changing the token ends all open previews.
-
-## Visual Editing notes
-
-Stega encoding handles **string fields** (e.g. `title`, `excerpt`) automatically — invisible metadata is embedded in the string values returned by the Sanity client, and the visual editing overlay detects them in the DOM.
-
-**Non-string fields** (objects and arrays) are not stega-encodable and require explicit `data-sanity` attributes on their rendered elements. Use `createDataAttribute` from `@sanity/visual-editing-csm` to generate these:
-
-```ts
-import { createDataAttribute } from "@sanity/visual-editing-csm";
-
-const dataAttr = createDataAttribute({
-  projectId: "your-project-id",
-  dataset: "production",
-  baseUrl: "http://localhost:3333", // studio URL
-  id: post._id,
-  type: post._type,
-});
-```
-
-Then attach to the relevant element:
-
-```html
-<!-- image (object reference) -->
-<img data-sanity={dataAttr.scope("mainImage").toString()} ... />
-
-<!-- body (PortableText array) -->
-<div data-sanity={dataAttr.scope("body").toString()}>...</div>
-```
+Changing `SANITY_API_READ_TOKEN` ends all open previews. In local development, `PUBLIC_SANITY_VISUAL_EDITING_ENABLED="true"` always shows drafts.
 
 ## Resources
 
 - [Sanity documentation](https://www.sanity.io/docs/)
-- [Astro documentation](https://docs.astro.build/en/getting-started/)
-- [Join the Sanity Community](https://snty.link/community)
-- [Learn Sanity](https://www.sanity.io/learn)
-- [Visual Editing with Astro and Sanity](https://www.sanity.io/guides/sanity-astro-blog)
+- [Astro documentation](https://docs.astro.build/)
