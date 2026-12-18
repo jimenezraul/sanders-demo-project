@@ -54,6 +54,14 @@ export const sameLanguageFilter: ReferenceFilterResolver = ({document}) => ({
   params: {language: documentLanguage(document)},
 })
 
+// The same, and only published documents: for links that would be empty until the document
+// is published, like the menu. The picker searches drafts and published documents together, so
+// leaving out the drafts and release versions leaves the published ones
+export const publishedInSameLanguageFilter: ReferenceFilterResolver = (context) => {
+  const {filter, params} = sameLanguageFilter(context) as {filter: string; params: Record<string, unknown>}
+  return {filter: `${filter} && !(_id in path("drafts.**")) && !(_id in path("versions.**"))`, params}
+}
+
 // A slug only has to be unique among documents of the same type and language, since a
 // translation can keep the slug of the original: /about and /es/about.
 // The same query as Sanity's own check, with the language added

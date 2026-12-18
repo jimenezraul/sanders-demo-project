@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
-import { sameLanguageFilter } from '../../i18n'
+import { publishedInSameLanguageFilter } from '../../i18n'
 
 type LinkParent = { linkType?: 'page' | 'url' | 'none'; children?: unknown[] } | undefined
 
@@ -50,9 +50,9 @@ const linkFields = ({ withNone = false } = {}) => [
     name: 'page',
     title: 'Page',
     type: 'reference',
-    description: 'The link follows the page if its slug changes. Publish the page before publishing the Settings.',
+    description: 'Only published pages are listed. The link follows the page if its slug changes.',
     to: [...linkItems.map((item) => ({ type: item.type }))],
-    options: { disableNew: true, filter: sameLanguageFilter },
+    options: { disableNew: true, filter: publishedInSameLanguageFilter },
     hidden: ({ parent }) => !isPage(parent),
     validation: (Rule) =>
       Rule.custom((page, { parent }) => (!isPage(parent) || page || hasDropdown(parent) ? true : 'Pick a page')),

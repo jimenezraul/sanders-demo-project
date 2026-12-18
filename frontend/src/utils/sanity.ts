@@ -2,7 +2,7 @@ import { sanityClient } from "sanity:client";
 import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import groq from "groq";
-import type { Lang } from "./i18n";
+import { docPathGroq, type Lang } from "./i18n";
 import type { SampleIds } from "./ui-kit";
 
 const token = import.meta.env.SANITY_API_READ_TOKEN;
@@ -444,17 +444,15 @@ export async function getSampleSections(sections: object[], preview: boolean): P
   return loadQuery<Section[]>(preview, groq`$sections[] ${sectionsProjection}`, { sections, lang: "en" });
 }
 
-// Menu links. A picked page becomes its current URL, in its language (/about, /es/about),
+// Menu links. A picked document becomes its current URL, the same as docPath (/about, /es/about,
+// /news/x, /videos/x),
 // and is empty when the page isn't published or the item has no link (only a dropdown)
 const navigationLinkFields = `
   _key,
   title,
   "url": select(
     linkType == "none" => null,
-    linkType == "page" => select(
-      coalesce(page->language, "en") == "en" => "/",
-      "/" + page->language + "/"
-    ) + page->slug.current,
+    linkType == "page" => ${docPathGroq("page")},
     url
   )
 `;

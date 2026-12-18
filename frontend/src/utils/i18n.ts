@@ -55,6 +55,27 @@ const routeSegments = {
 
 export type ListingType = keyof typeof routeSegments;
 
+/**
+ * GROQ for the URL of a referenced document, the same as docPath: "/videos/x", "/es/news/x", "/about".
+ * `ref` is the reference, like "page". Null when the document isn't published or has no slug
+ */
+export function docPathGroq(ref: string): string {
+  const lang = `coalesce(${ref}->language, "${defaultLang}")`;
+  const prefix = `select(${lang} == "${defaultLang}" => "", "/" + ${lang})`;
+  const slug = `${ref}->slug.current`;
+  const segment = (type: ListingType) =>
+    `select(${langs.map((code) => `${lang} == ${JSON.stringify(code)} => ${JSON.stringify(routeSegments[type][code])}`).join(", ")})`;
+  const listings = (Object.keys(routeSegments) as ListingType[]).map(
+    (type) => `${ref}->_type == ${JSON.stringify(type)} => ${prefix} + "/" + ${segment(type)} + "/" + ${slug}`,
+  );
+  return `select(
+    ${ref}->_type == "video" => "/videos/" + ${slug},
+    ${ref}->_type == "homePage" => select(${lang} == "${defaultLang}" => "/", "/" + ${lang}),
+    ${listings.join(", ")},
+    ${prefix} + "/" + ${slug}
+  )`;
+}
+
 /** The listing page of a type: /attorneys, /es/abogados */
 export function listingPath(type: ListingType, lang: Lang): string {
   return `${langPrefix(lang)}/${routeSegments[type][lang]}`;
