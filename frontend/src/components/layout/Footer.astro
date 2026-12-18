@@ -4,12 +4,15 @@ import { formatPhone } from "../../utils";
 import { urlFor } from "../../utils/image";
 import type { NavigationLink, Office, Settings } from "../../utils/sanity";
 import SocialIcon from "../ui/SocialIcon.astro";
+import { homePath, t } from "../../utils/i18n";
 
 interface Props {
   settings: Settings | null;
 }
 
 const { settings } = Astro.props;
+const { lang } = Astro.locals;
+const text = t(lang);
 const { siteTitle, footerLogo, headerTagline, footerDisclaimerTitle, footerDisclaimer, footerCopyright } = settings ?? {};
 
 const digits = stegaClean(settings?.phone)?.replace(/\D/g, "");
@@ -43,7 +46,7 @@ const linkClass = "text-white no-underline transition-colors hover:text-accent";
         )}
       </div>
 
-      <a href="/" class="order-first justify-self-center text-center text-xl font-bold text-white no-underline md:order-none">
+      <a href={homePath(lang)} class="order-first justify-self-center text-center text-xl font-bold text-white no-underline md:order-none">
         {
           footerLogo?.asset ? (
             <img
@@ -51,7 +54,7 @@ const linkClass = "text-white no-underline transition-colors hover:text-accent";
               src={urlFor(footerLogo).width(720).auto("format").url()}
               width={footerLogo.width}
               height={footerLogo.height}
-              alt={stegaClean(siteTitle) ?? "Home"}
+              alt={stegaClean(siteTitle) ?? text.home}
               loading="lazy"
             />
           ) : (
@@ -112,10 +115,10 @@ const linkClass = "text-white no-underline transition-colors hover:text-accent";
                 {map && (
                   <a
                     {...map}
-                    aria-label={`Get directions to ${stegaClean(office.title)}`}
+                    aria-label={text.getDirectionsTo(stegaClean(office.title) ?? "")}
                     class="text-accent no-underline transition-colors hover:text-accent/65 md:mt-auto"
                   >
-                    Get Directions
+                    {text.getDirections}
                   </a>
                 )}
               </li>

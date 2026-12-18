@@ -10,7 +10,8 @@ export function OpenPreviewButton() {
   const {documentId, documentType, displayed} = useDocumentPane()
   const inPresentation = Boolean(usePresentationParams(false))
   const slug = (displayed?.slug as {current?: string} | undefined)?.current
-  const path = getPreviewPath(documentType, slug)
+  const language = typeof displayed?.language === 'string' ? displayed.language : undefined
+  const path = getPreviewPath(documentType, slug, language)
 
   const link = useIntentLink({
     intent: 'edit',

@@ -1,14 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { homePath, t } from "../utils/i18n";
+
+// In Spanish for missing pages under /es
+const { lang } = Astro.locals;
+const text = t(lang);
 ---
 
-<Layout title="Page not found — Astro + Sanity">
+<Layout title={`${text.notFoundTitle} — Astro + Sanity`}>
   <div class="flex flex-col items-start px-3 pt-13 gap-3">
     <p class="font-mono text-sm font-medium text-gray-600 m-0 tracking-widest">404</p>
-    <h1 class="font-sans text-5xl font-extrabold leading-12 -tracking-[0.025em] m-0 text-black">Page not found</h1>
-    <p class="font-serif text-xl leading-7 text-gray-600 m-0">
-      The page you're looking for doesn't exist or has been moved.
-    </p>
-    <a class="font-sans text-base font-medium text-blue-600 no-underline mt-2 hover:underline" href="/">← Back to home</a>
+    <h1 class="font-sans text-5xl font-extrabold leading-12 -tracking-[0.025em] m-0 text-black">{text.notFoundTitle}</h1>
+    <p class="font-serif text-xl leading-7 text-gray-600 m-0">{text.notFoundText}</p>
+    <a class="font-sans text-base font-medium text-blue-600 no-underline mt-2 hover:underline" href={homePath(lang)}>{text.backHome}</a>
   </div>
 </Layout>

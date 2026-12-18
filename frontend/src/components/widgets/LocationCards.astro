@@ -1,4 +1,5 @@
 ---
+import { t } from "../../utils/i18n";
 import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
 import { urlFor } from "../../utils/image";
@@ -20,6 +21,8 @@ const offices = (items ?? [])
 
 const buttonClass =
   "rounded border border-royal px-3.5 py-2.5 leading-7.5 no-underline transition-colors sm:flex-1";
+
+const ui = t(Astro.locals.lang);
 ---
 
 {
@@ -44,17 +47,17 @@ const buttonClass =
                 href={office.directions}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Get Directions to ${stegaClean(office.title)}`}
+                aria-label={ui.getDirectionsTo(stegaClean(office.title) ?? "")}
                 class={`${buttonClass} font-semibold text-royal hover:bg-royal hover:text-white`}
               >
-                Get Directions
+                {ui.getDirections}
               </a>
             )}
           </div>
           {office.address && (
             <iframe
               src={office.map}
-              title={`Map of ${stegaClean(office.title)}`}
+              title={ui.mapOf(stegaClean(office.title) ?? "")}
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               allowfullscreen

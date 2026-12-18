@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Sanity + Astro starter. npm workspaces: `studio/` (Sanity Studio) and `frontend/` (Astro, server output, Vercel adapter). Node >= 22.12. Setup, deployment and visual editing notes are in [README.md](README.md).
+Website of The Sanders Law Firm (live: https://sanders-demo-project.vercel.app/), moved from WordPress. npm workspaces: `studio/` (Sanity Studio), `frontend/` (Astro, server output, Vercel adapter) and `migration/` (the WordPress import script). Node >= 22.12. Setup, deployment and visual editing notes are in [README.md](README.md).
 
 ## Layout
 
@@ -10,6 +10,9 @@ Sanity + Astro starter. npm workspaces: `studio/` (Sanity Studio) and `frontend/
 - `frontend/src/utils/sanity.ts`: GROQ queries, the `loadQuery` helper and result types, using the `sanity:client` module from `@sanity/astro`
 - `frontend/src/utils/image.ts`: image URL builder
 - `frontend/src/pages/`: routes (`index.astro`, `post/[slug].astro`, `404.astro`)
+- `frontend/src/pages/[...slug].astro` and `es/[...slug].astro`: pages and practice areas. Slugs can include a parent (`about/team`) to keep the old site's URLs
+- `frontend/src/middleware.ts`: language, draft previews and the Redirect documents (`frontend/src/utils/redirects.ts`)
+- `migration/`: `migrate.mjs` imports the WordPress export into a dataset. See `migration/PLAN.md` and the README. Run it on a staging dataset before production
 
 ## Setup and commands
 

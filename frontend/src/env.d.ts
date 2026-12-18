@@ -8,5 +8,9 @@ declare namespace App {
     preview: boolean;
     /** Title of the current page, set by PageBuilder */
     pageTitle?: string;
+    /** Language of the page, from its URL: /es/... is Spanish. Set by the middleware */
+    lang: import("./utils/i18n").Lang;
+    /** The page in other languages, for the language switcher. Set by the page routes */
+    translations?: import("./utils/i18n").Translation[];
   }
 }

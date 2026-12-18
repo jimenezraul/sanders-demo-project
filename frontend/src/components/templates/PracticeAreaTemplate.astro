@@ -3,6 +3,7 @@ import { stegaClean } from "@sanity/client/stega";
 import skyline from "../../assets/manhattan-skyline.webp";
 import Layout from "../../layouts/Layout.astro";
 import { formatDate } from "../../utils";
+import { docPath, t } from "../../utils/i18n";
 import { getHeadings } from "../../utils/headings";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import { officeLocation } from "../../utils/office";
@@ -21,6 +22,8 @@ interface Props {
 }
 
 const { practiceArea } = Astro.props;
+const { lang } = Astro.locals;
+const text = t(lang);
 const { title, intro, mainImage, parent, reviewedBy, body, extraSections, office, caseReview } = practiceArea;
 
 const headings = getHeadings(body);
@@ -36,7 +39,7 @@ const background = mainImage?.asset
       height: mainImage.height,
       position: mainImage.hotspot ? `${mainImage.hotspot.x * 100}% ${mainImage.hotspot.y * 100}%` : "center",
     }
-  : { src: skyline.src, width: skyline.width, height: skyline.height, position: "center" };
+  : { src: skyline.src, width: skyline.width, height: skyline.height, position: "top" };
 
 const ogImageSource = practiceArea.seo?.ogImage ?? mainImage;
 const ogImage = ogImageSource?.asset
@@ -49,7 +52,7 @@ const boxTitleClass =
 ---
 
 <Layout
-  title={stegaClean(practiceArea.seo?.metaTitle || title) || "Practice Area"}
+  title={stegaClean(practiceArea.seo?.metaTitle || title) || text.practiceArea}
   description={stegaClean(practiceArea.seo?.metaDescription)}
   image={ogImage}
   fullWidth
@@ -58,27 +61,33 @@ const boxTitleClass =
     section={{
       _type: "breadcrumbsSection",
       _key: "breadcrumbs",
-      links: parent?.slug ? [{ _key: "parent", title: parent.title, url: `/${stegaClean(parent.slug)}` }] : [],
+      links: parent?.slug ? [{ _key: "parent", title: parent.title, url: docPath("practiceArea", parent.slug, parent.language) }] : [],
       currentTitle: title,
     }}
   />
 
-  {/* Hero: the photo is below the text on phones and tablets, and fades in from the right on desktop */}
-  <div data-dark class="relative isolate overflow-hidden bg-navy font-body text-white">
-    <div class="mx-auto max-w-360 px-5 py-12.5 md:px-10 md:py-20 lg:py-25">
+  {/* Hero: the photo is right below the text on phones and tablets. On desktop it is as tall as the
+      hero, on the right, and fades into the navy behind the text */}
+  <div data-dark class="relative isolate overflow-hidden bg-navy font-body text-white lg:flex lg:min-h-[50vh] lg:items-center">
+    <div class="mx-auto w-full max-w-360 px-5 pt-12.5 md:px-10 md:pt-20 lg:py-25">
       <div class="flex flex-col gap-7.5 text-center md:gap-10 md:text-left lg:w-2/3">
-        <h1 class:list={["m-0 text-balance", textStyles.h1]}>{title}</h1>
+        {/* The photo is as tall as the hero, so a taller title or button also zooms it in */}
+        <h1 class:list={["m-0", textStyles.h1, "leading-none! md:text-[68px]! md:leading-[69px]!"]}>{title}</h1>
         {intro && <div data-article><RichText value={intro} class={`${richTextClass} ${textStyles.heroIntro}`} /></div>}
         {caseReview && (
-          <Button
-            widget={{ _type: "buttonWidget", _key: "help", label: "Get Help Now", url: "#case-review", variant: "light" }}
-          />
+          <div class="[&_a]:py-2.5">
+            <Button
+              widget={{ _type: "buttonWidget", _key: "help", label: text.getHelpNow, url: "#case-review", variant: "light" }}
+            />
+          </div>
         )}
       </div>
     </div>
-    <div class="relative h-70 md:h-100 lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-auto lg:w-3/5">
+    <div class="relative h-70 md:h-100 lg:absolute lg:inset-0 lg:-z-10 lg:h-auto">
+      {/* On very wide screens the photo repeats to the left instead of zooming in */}
+      <div class="hero-repeat absolute inset-0" style={{ "--photo": `url("${background.src}")` }}></div>
       <img
-        class="size-full object-cover"
+        class="size-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:w-auto lg:max-w-none"
         style={{ objectPosition: background.position }}
         src={background.src}
         srcset={background.srcset}
@@ -89,7 +98,7 @@ const boxTitleClass =
         loading="eager"
         fetchpriority="high"
       />
-      <div class="absolute -inset-px bg-linear-to-b from-navy to-navy/60 lg:bg-linear-to-r lg:from-10% lg:via-navy/60 lg:via-60% lg:to-navy/90" />
+      <div class="hero-fade absolute -inset-px"></div>
     </div>
   </div>
 
@@ -100,9 +109,9 @@ const boxTitleClass =
           {
             reviewedBy?.name && (
               <p class="m-0">
-                Content Reviewed by:
+                {text.reviewedBy}
                 <a
-                  href={reviewedBy.slug ? `/attorneys/${stegaClean(reviewedBy.slug)}` : undefined}
+                  href={reviewedBy.slug ? docPath("lawyer", reviewedBy.slug, reviewedBy.language) : undefined}
                   class="block font-bold text-inherit no-underline hover:text-accent"
                 >
                   {reviewedBy.name}
@@ -111,8 +120,8 @@ const boxTitleClass =
             )
           }
           <p class:list={["m-0", reviewedBy?.name && "text-right"]}>
-            Date Last Updated:
-            <time class="block font-bold" datetime={practiceArea._updatedAt}>{formatDate(practiceArea._updatedAt)}</time>
+            {text.lastUpdated}
+            <time class="block font-bold" datetime={practiceArea._updatedAt}>{formatDate(practiceArea._updatedAt, lang)}</time>
           </p>
         </div>
 
@@ -124,7 +133,7 @@ const boxTitleClass =
                   <circle cx="12" cy="12" r="12" class="fill-royal" />
                   <path d="m7 10 5 5 5-5" fill="none" stroke="white" stroke-width="3" />
                 </svg>
-                Table of Contents
+                {text.tableOfContents}
               </summary>
               <ol class="m-0 flex list-decimal flex-col gap-2.5 px-5 pb-7.5 pl-12.5 leading-7.5 marker:text-royal">
                 {headings.map((heading) => (
@@ -148,7 +157,7 @@ const boxTitleClass =
           caseReview && (
             <div class="hidden bg-royal p-5 pt-7.5 text-white lg:block">
               <h2 class="m-0 text-center font-display text-4xl font-semibold leading-tight xl:text-5xl xl:leading-none">
-                Get a Free Case Review
+                {text.freeCaseReview}
               </h2>
               <CaseReviewForm section={caseReview} compact />
             </div>
@@ -158,7 +167,7 @@ const boxTitleClass =
         {
           office && location?.address && (
             <div class="bg-white px-5 py-7.5">
-              <h2 class={boxTitleClass}>Office Location</h2>
+              <h2 class={boxTitleClass}>{text.officeLocation}</h2>
               <p class="mb-2.5 mt-2.5 font-bold leading-7.5 md:text-xl md:leading-7.5">{office.title}</p>
               <address class="not-italic leading-7.5">{location.address}</address>
               <a
@@ -167,11 +176,11 @@ const boxTitleClass =
                 rel="noopener noreferrer"
                 class="mt-1 inline-block leading-7.5 text-accent no-underline hover:text-royal"
               >
-                Get Directions
+                {text.getDirections}
               </a>
               <iframe
                 src={location.map}
-                title={`Map of ${stegaClean(office.title)}`}
+                title={text.mapOf(stegaClean(office.title) ?? "")}
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
                 allowfullscreen
@@ -184,11 +193,11 @@ const boxTitleClass =
         {
           related.length > 0 && (
             <div class="bg-white px-5 py-7.5">
-              <h2 class={boxTitleClass}>Related Pages</h2>
+              <h2 class={boxTitleClass}>{text.relatedPages}</h2>
               <ul class="mb-0 mt-2.5 grid list-none gap-x-5 gap-y-4 p-0 md:grid-cols-2 lg:grid-cols-1">
                 {related.map((area) => (
                   <li class="leading-7.5">
-                    <a href={`/${stegaClean(area!.slug)}`} class="text-inherit no-underline hover:text-accent">{area!.title}</a>
+                    <a href={docPath("practiceArea", area!.slug, area!.language)} class="text-inherit no-underline hover:text-accent">{area!.title}</a>
                   </li>
                 ))}
               </ul>
@@ -203,3 +212,25 @@ const boxTitleClass =
 
   {caseReview && <CaseReview section={caseReview} />}
 </Layout>
+
+<style>
+  /* The fade over the hero photo, with the same stops as the original site */
+  .hero-fade {
+    --navy-60: color-mix(in srgb, var(--color-navy) 60%, transparent);
+    --navy-90: color-mix(in srgb, var(--color-navy) 90%, transparent);
+    background: linear-gradient(180deg, var(--color-navy) 0%, var(--navy-60) 70%);
+  }
+  @media (width >= 64rem) {
+    .hero-repeat {
+      background: var(--photo) top right / auto 100% repeat-x;
+    }
+    .hero-fade {
+      background: linear-gradient(90deg, var(--color-navy) 45%, var(--navy-60) 70%, var(--navy-60) 80%, var(--navy-90) 100%);
+    }
+  }
+  @media (width >= 96rem) {
+    .hero-fade {
+      background: linear-gradient(90deg, var(--color-navy) 60%, var(--navy-60) 75%, var(--navy-60) 85%, var(--navy-90) 100%);
+    }
+  }
+</style>

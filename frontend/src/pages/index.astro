@@ -1,20 +1,22 @@
 ---
 import PageBuilder from "../components/PageBuilder.astro";
 import Layout from "../layouts/Layout.astro";
+import { t, toTranslations } from "../utils/i18n";
 import { getHomePage } from "../utils/sanity";
 
-// The home page is the "Home Page" singleton document
-const page = await getHomePage(Astro.locals.preview);
+// The home page of the language in the URL: "/" for English, "/es" for Spanish.
+// src/pages/es/index.astro is a copy of this file
+const { lang, preview } = Astro.locals;
+const page = await getHomePage(lang, preview);
+Astro.locals.translations = toTranslations(page?._translations);
 ---
 
 {
   page ? (
     <PageBuilder page={page} />
   ) : (
-    <Layout title="Home" fullWidth>
-      <p class="px-5 py-24 text-center">
-        No home page yet. In the Studio, open <strong>Home Page</strong> and publish it.
-      </p>
+    <Layout title={t(lang).home} fullWidth>
+      <p class="px-5 py-24 text-center">{t(lang).noHomePage}</p>
     </Layout>
   )
 }

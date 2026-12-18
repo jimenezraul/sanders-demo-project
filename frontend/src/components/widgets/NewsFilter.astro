@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { t } from "../../utils/i18n";
 import type { NewsFilterWidget } from "../../utils/sanity";
 
 interface Props {
@@ -8,7 +9,8 @@ interface Props {
 }
 
 const widget = Astro.props.node ?? Astro.props.widget;
-const label = stegaClean(widget?.label) || "View By Category";
+const text = t(Astro.locals.lang);
+const label = stegaClean(widget?.label) || text.viewByCategory;
 const categories = widget?.categories ?? [];
 const current = Astro.url.searchParams.get("category");
 ---
@@ -19,7 +21,7 @@ const current = Astro.url.searchParams.get("category");
       <div class="relative">
         <select
           name="category"
-          aria-label="Filter news by category"
+          aria-label={text.filterByCategory}
           autocomplete="off"
           class="block h-15 w-full cursor-pointer appearance-none rounded border border-gray-200 bg-white pl-5 pr-14 text-lg text-navy outline-accent focus-visible:outline-3"
         >
@@ -41,13 +43,15 @@ const current = Astro.url.searchParams.get("category");
       <p data-news-status role="status" class="sr-only" />
       {/* Without JavaScript, the form reloads the page with the category in the URL */}
       <noscript>
-        <button class="mt-4 cursor-pointer rounded border-0 bg-royal px-8 py-3 text-lg font-bold text-white">Filter</button>
+        <button class="mt-4 cursor-pointer rounded border-0 bg-royal px-8 py-3 text-lg font-bold text-white">{text.filter}</button>
       </noscript>
     </form>
   )
 }
 
 <script>
+  import { pageText } from "../../utils/ui";
+
   document.querySelectorAll<HTMLFormElement>("[data-news-filter]").forEach((form) => {
     const select = form.querySelector("select");
     const status = form.querySelector("[data-news-status]");
@@ -67,7 +71,7 @@ const current = Astro.url.searchParams.get("category");
         shown += matches;
       });
 
-      if (status) status.textContent = `${shown} news ${shown === 1 ? "article" : "articles"} shown`;
+      if (status) status.textContent = pageText().newsShown(shown);
 
       // Keeps the choice when the page is reloaded or shared
       const url = new URL(window.location.href);

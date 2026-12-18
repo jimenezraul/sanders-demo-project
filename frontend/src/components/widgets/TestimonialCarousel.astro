@@ -1,6 +1,7 @@
 ---
 import type { TestimonialCard, TestimonialCarouselWidget } from "../../utils/sanity";
 import Stars from "../ui/Stars.astro";
+import { t } from "../../utils/i18n";
 
 interface Props {
   // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { single = false } = Astro.props;
+const text = t(Astro.locals.lang);
 const widget = Astro.props.node ?? Astro.props.widget;
 
 // Picked references to deleted testimonials come back as null
@@ -27,7 +29,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
       <ul
         class="-mx-1.25 my-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
         data-carousel-track
-        aria-label="Testimonials"
+        aria-label={text.testimonials}
       >
         {items.map((item, index) => (
           <li class:list={["shrink-0 basis-full snap-start px-1.25", !single && "md:basis-1/2 lg:basis-1/3 md:in-data-article:basis-full lg:in-data-article:basis-full"]}>
@@ -53,7 +55,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
                   aria-controls={`${id}-${index}`}
                   data-review-toggle
                 >
-                  Show More
+                  {text.showMore}
                 </button>
               </div>
               {item.name && (
@@ -71,6 +73,8 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
 }
 
 <script>
+  import { pageText } from "../../utils/ui";
+
   import "../../scripts/carousel";
 
   // Show More / Show Less on reviews longer than 5 lines
@@ -89,7 +93,7 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
     toggle.addEventListener("click", () => {
       const open = !isOpen();
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? "Show Less" : "Show More";
+      toggle.textContent = open ? pageText().showLess : pageText().showMore;
       text.classList.toggle("line-clamp-5", !open);
       update();
     });

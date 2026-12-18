@@ -26,3 +26,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# WordPress migration: the export (it has the old site's user accounts) and the run output
+migration/*.xml
+migration/output/

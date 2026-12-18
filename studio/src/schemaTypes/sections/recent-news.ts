@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from 'sanity'
 import { BookIcon } from '@sanity/icons'
+import {sameLanguageFilter} from '../../i18n'
 
 export default defineType({
     name: 'recentNews',
@@ -63,7 +64,7 @@ export default defineType({
             title: 'News',
             type: 'array',
             description: 'Optional. Pick news to show in this order. Leave empty to show the 3 newest.',
-            of: [defineArrayMember({ type: 'reference', to: [{ type: 'news' }] })],
+            of: [defineArrayMember({ type: 'reference', to: [{ type: 'news' }], options: { filter: sameLanguageFilter } })],
             validation: (rule) => rule.unique(),
         }),
     ],

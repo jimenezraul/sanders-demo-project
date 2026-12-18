@@ -1,0 +1,25 @@
+---
+import PageBuilder from "../../components/PageBuilder.astro";
+import PracticeAreaTemplate from "../../components/templates/PracticeAreaTemplate.astro";
+import { toTranslations } from "../../utils/i18n";
+import { getPage, getPracticeArea } from "../../utils/sanity";
+
+// Pages and practice areas share the same kind of URL. A page wins if both use the same slug.
+// The slug can include a parent, like /new-york-car-accident-lawyer/hit-and-run, as on the old site.
+// Each language has its own: /about is the English page, /es/about the Spanish one.
+// A copy of src/pages/[...slug].astro
+const { slug } = Astro.params;
+const { lang, preview } = Astro.locals;
+
+const page = await getPage(slug!, lang, preview);
+const practiceArea = page ? null : await getPracticeArea(slug!, lang, preview);
+
+if (!page && !practiceArea) {
+  return Astro.rewrite("/404");
+}
+
+Astro.locals.translations = toTranslations((page ?? practiceArea)?._translations);
+---
+
+{page && <PageBuilder page={page} />}
+{practiceArea && <PracticeAreaTemplate practiceArea={practiceArea} />}

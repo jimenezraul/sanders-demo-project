@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {isUniqueInLanguage, languageField} from '../../i18n'
 
 export default defineType({
     name: 'news',
@@ -10,6 +11,7 @@ export default defineType({
         {name: 'seo', title: 'SEO'},
     ],
     fields: [
+        languageField,
         defineField({
             name: 'title',
             title: 'Title',
@@ -25,7 +27,16 @@ export default defineType({
             options: {
                 source: 'title',
                 maxLength: 96,
+                isUnique: isUniqueInLanguage,
             },
+        }),
+        defineField({
+            name: 'publishedAt',
+            title: 'Published',
+            type: 'datetime',
+            group: 'header',
+            description: 'The date shown on the article and used to sort the news.',
+            initialValue: () => new Date().toISOString(),
         }),
         defineField({
             name: 'category',

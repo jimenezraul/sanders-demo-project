@@ -1,0 +1,16 @@
+---
+import VideoTemplate from "../../components/templates/VideoTemplate.astro";
+import { getVideo } from "../../utils/sanity";
+
+// A video's page: /videos/<slug>, as on the old site. Videos are in English only
+const { slug } = Astro.params;
+const { lang, preview } = Astro.locals;
+
+const video = await getVideo(slug!, lang, preview);
+
+if (!video) {
+  return Astro.rewrite("/404");
+}
+---
+
+<VideoTemplate video={video} />

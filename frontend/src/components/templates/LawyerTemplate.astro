@@ -7,6 +7,7 @@ import Button from "../widgets/Button.astro";
 import TestimonialCarousel from "../widgets/TestimonialCarousel.astro";
 import Layout from "../../layouts/Layout.astro";
 import { formatPhone } from "../../utils";
+import { docPath, listingPath, t } from "../../utils/i18n";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import { textStyles } from "../../utils/text-styles";
 import type { Lawyer } from "../../utils/sanity";
@@ -17,6 +18,8 @@ interface Props {
 }
 
 const { lawyer } = Astro.props;
+const { lang } = Astro.locals;
+const text = t(lang);
 const { name, role, photo, office, phoneExtension, email, caseReview } = lawyer;
 const phone = formatPhone(stegaClean(lawyer.phone) ?? "");
 const fax = formatPhone(stegaClean(lawyer.fax) ?? "");
@@ -31,20 +34,20 @@ const extension = stegaClean(phoneExtension);
 // Icons from the original site
 const contacts = [
   {
-    label: "Phone",
-    text: phone && (extension ? `${phone} ext. ${extension}` : phone),
+    label: text.phone,
+    text: phone && (extension ? `${phone} ${text.extension} ${extension}` : phone),
     href: extension ? `${tel(phone)};ext=${extension}` : tel(phone),
     viewBox: "0 0 25 25",
     icon: "M1.64514 0.108908C2.528 -0.0388828 5.95247 -0.030132 6.86449 0.0943235C8.83634 0.362681 8.50381 2.42397 8.68368 3.81729C8.82078 4.881 9.47028 6.58157 9.34388 7.51596C9.21748 8.45034 6.75462 10.9725 6.75657 11.3157C8.31032 14.3367 10.673 16.6712 13.6794 18.2395C13.869 18.2395 16.2687 16.2133 16.7091 15.9498C17.9226 15.2254 19.7048 16.1374 21.0826 16.3095C22.5663 16.4943 24.6752 16.1316 24.9096 18.2191C25.0311 19.3023 25.0311 22.0957 24.9096 23.1789C24.6636 25.3675 22.1579 25.034 20.5828 24.8794C9.92435 23.8313 1.16385 15.0698 0.1157 4.41235C-0.0291744 2.94319 -0.369482 0.446299 1.64514 0.108908Z",
   },
   {
-    label: "Fax",
+    label: text.fax,
     text: fax,
     viewBox: "0 0 28 25",
     icon: "M2.24715 14.0911L25.2932 14.0562C26.6944 14.1776 27.5728 14.8589 27.7398 16.2962C27.9153 17.8103 27.8901 21.1113 27.7567 22.6567C27.6461 23.9413 26.9515 24.7933 25.6501 24.9964L2.33247 25.0012C1.19447 24.9159 0.310026 24.1288 0.145394 22.9824C-0.0552882 21.5824 -0.028851 17.8524 0.115352 16.4055C0.243933 15.1065 0.939713 14.2821 2.24836 14.0923L2.24715 14.0911ZM7.41082 17.9329C6.45428 18.1251 6.28484 19.2499 7.08517 19.7655L20.4876 19.8351C21.5523 19.6946 21.6401 18.0699 20.2437 17.9028L7.41082 17.9329Z M25.1081 12.8581H2.75665V7.08998H8.94537C9.08116 7.08998 9.72647 6.61531 9.72647 6.42905V0H23.3657C23.5363 0 24.3559 0.498702 24.5121 0.656124C24.6299 0.775091 25.1081 1.54658 25.1081 1.62228V12.8581Z M7.80381 0V5.16728H2.7567C2.73387 4.93174 2.78915 4.71904 2.87206 4.50034C3.05352 4.01606 6.12745 0.867622 6.6634 0.480677C6.99267 0.242742 7.40244 0.0660931 7.80501 0H7.80381Z",
   },
   {
-    label: "Email",
+    label: text.email,
     text: email,
     href: `mailto:${stegaClean(email)}`,
     viewBox: "0 0 25 19",
@@ -53,11 +56,11 @@ const contacts = [
 ].filter((contact) => contact.text);
 
 const credentials = [
-  { title: "Education", items: lawyer.education },
-  { title: "Bar Admission", items: lawyer.barAdmissions },
-  { title: "Languages", items: lawyer.languages },
-  { title: "Speaking/Events", items: lawyer.speakingEvents },
-  { title: "Publications", items: lawyer.publications },
+  { title: text.education, items: lawyer.education },
+  { title: text.barAdmission, items: lawyer.barAdmissions },
+  { title: text.languages, items: lawyer.languages },
+  { title: text.speakingEvents, items: lawyer.speakingEvents },
+  { title: text.publications, items: lawyer.publications },
 ].filter((group) => group.items?.length);
 
 // Deleted practice areas come back as null
@@ -70,7 +73,7 @@ const ogImage = ogImageSource?.asset
 ---
 
 <Layout
-  title={stegaClean(lawyer.seo?.metaTitle || [name, role].filter(Boolean).join(" | ")) || "Attorney"}
+  title={stegaClean(lawyer.seo?.metaTitle || [name, role].filter(Boolean).join(" | ")) || text.attorney}
   description={stegaClean(lawyer.seo?.metaDescription)}
   image={ogImage}
   fullWidth
@@ -82,7 +85,7 @@ const ogImage = ogImageSource?.asset
           node={{
             _type: "breadcrumbsWidget",
             _key: "breadcrumbs",
-            links: [{ _key: "attorneys", title: "Attorneys", url: "/attorneys" }],
+            links: [{ _key: "attorneys", title: text.attorneys, url: listingPath("lawyer", lang) }],
             currentTitle: name,
           }}
         />
@@ -116,7 +119,7 @@ const ogImage = ogImageSource?.asset
           {
             address && (
               <p class="m-0 leading-7.5">
-                <strong>Primary Office:</strong> {address}
+                <strong>{text.primaryOffice}</strong> {address}
               </p>
             )
           }
@@ -148,7 +151,7 @@ const ogImage = ogImageSource?.asset
                 widget={{
                   _type: "buttonWidget",
                   _key: "case-review",
-                  label: "Get a Free Case Review",
+                  label: text.freeCaseReview,
                   url: "#case-review",
                   variant: "dark",
                 }}
@@ -159,11 +162,11 @@ const ogImage = ogImageSource?.asset
           {
             practiceAreas.length > 0 && (
               <div class="grid gap-5 border-y border-royal py-5 leading-7.5 lg:grid-cols-4">
-                <h2 class="m-0 text-base font-bold leading-7.5 md:text-lg md:leading-7.5">Practice Areas:</h2>
+                <h2 class="m-0 text-base font-bold leading-7.5 md:text-lg md:leading-7.5">{text.practiceAreas}</h2>
                 <ul class="m-0 grid list-none gap-x-10 gap-y-2.5 p-0 lg:col-span-3 lg:grid-cols-2">
                   {practiceAreas.map((area) => (
                     <li>
-                      <a href={`/${stegaClean(area!.slug)}`} class="text-royal no-underline hover:text-accent">
+                      <a href={docPath("practiceArea", area!.slug, area!.language)} class="text-royal no-underline hover:text-accent">
                         {area!.title}
                       </a>
                     </li>
@@ -203,7 +206,7 @@ const ogImage = ogImageSource?.asset
             Boolean(lawyer.testimonials?.length) && (
               <div>
                 <h2 class="m-0 py-2.5 text-center font-display text-2xl font-semibold leading-none text-royal lg:text-4xl lg:leading-none">
-                  Hear From Our Clients
+                  {text.hearFromClients}
                 </h2>
                 <div class="mt-5">
                   <TestimonialCarousel

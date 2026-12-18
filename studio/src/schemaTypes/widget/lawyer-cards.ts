@@ -1,5 +1,6 @@
 import {defineType, defineField, defineArrayMember, type PreviewValue} from 'sanity'
 import {UsersIcon} from '@sanity/icons'
+import {sameLanguageFilter} from '../../i18n'
 
 export default defineType({
   name: 'lawyerCards',
@@ -28,7 +29,7 @@ export default defineType({
       type: 'array',
       description:
         'Optional. Pick lawyers to show in this order. Leave empty to show all lawyers by their Order.',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'lawyer'}]})],
+      of: [defineArrayMember({type: 'reference', to: [{type: 'lawyer'}], options: {filter: sameLanguageFilter}})],
     }),
   ],
   preview: {

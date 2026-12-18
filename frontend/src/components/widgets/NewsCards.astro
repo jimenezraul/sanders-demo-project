@@ -1,4 +1,5 @@
 ---
+import { t } from "../../utils/i18n";
 import { stegaClean } from "@sanity/client/stega";
 import type { NewsCardsWidget } from "../../utils/sanity";
 import NewsCard from "../ui/NewsCard.astro";
@@ -34,7 +35,7 @@ const isHidden = (slug?: string) => Boolean(category) && stegaClean(slug) !== ca
         hidden
         class="m-0 text-center font-body text-lg text-navy in-data-dark:text-white"
       >
-        No news in this category yet.
+        {t(Astro.locals.lang).noNewsInCategory}
       </p>
     </div>
   )

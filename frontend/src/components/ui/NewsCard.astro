@@ -1,6 +1,7 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import { formatDate } from "../../utils";
+import { docPath } from "../../utils/i18n";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import type { NewsCard, SanityImage } from "../../utils/sanity";
 
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { item, as: Heading = "h3", compact = false } = Astro.props;
+const { lang } = Astro.locals;
 
 const focus = (image: SanityImage) =>
   image.hotspot
@@ -43,7 +45,7 @@ const focus = (image: SanityImage) =>
     ]}
   >
     <a
-      href={`/news/${stegaClean(item.slug)}`}
+      href={docPath("news", item.slug, item.language)}
       class="text-royal no-underline transition-colors after:absolute after:inset-0 hover:text-accent"
     >
       {item.title}
@@ -59,7 +61,7 @@ const focus = (image: SanityImage) =>
       {item.publishedAt && (
         <span class="flex items-center gap-2.5">
           <span class="size-3.5 rounded-full bg-accent" />
-          <time datetime={stegaClean(item.publishedAt)}>{formatDate(stegaClean(item.publishedAt))}</time>
+          <time datetime={stegaClean(item.publishedAt)}>{formatDate(stegaClean(item.publishedAt), lang)}</time>
         </span>
       )}
       {item.category && (

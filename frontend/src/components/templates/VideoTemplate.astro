@@ -1,0 +1,112 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../utils";
+import { t } from "../../utils/i18n";
+import { urlFor } from "../../utils/image";
+import { textStyles } from "../../utils/text-styles";
+import { youtubeIdFrom } from "../../utils/youtube";
+import type { Video, VideoCard as VideoCardItem } from "../../utils/sanity";
+import RichText from "../portable-text/RichText.astro";
+import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
+import CaseReview from "../sections/CaseReview.astro";
+import VideoCard from "../ui/VideoCard.astro";
+import VideoPlayer from "../widgets/VideoPlayer.astro";
+
+// Template for every video page. The content comes from the Video document
+interface Props {
+  video: Video;
+}
+
+const { video } = Astro.props;
+const { lang } = Astro.locals;
+const text = t(lang);
+const { title, body, caseReview } = video;
+const publishedAt = stegaClean(video.publishedAt);
+const url = stegaClean(video.source) === "upload" ? stegaClean(video.fileUrl) : stegaClean(video.youtubeUrl);
+// Deleted videos come back as null
+const related = (video.relatedVideos ?? []).filter((item): item is VideoCardItem => Boolean(item?.title && item.slug));
+
+const youtubeId = youtubeIdFrom(stegaClean(video.youtubeUrl));
+const ogImage = video.seo?.ogImage?.asset
+  ? urlFor(video.seo.ogImage).width(1200).height(630).fit("crop").auto("format").quality(80).url()
+  : youtubeId
+    ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+    : undefined;
+
+// Lets Google show the video in search results
+const structuredData = youtubeId && {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: stegaClean(title),
+  description: stegaClean(video.seo?.metaDescription) || stegaClean(title),
+  thumbnailUrl: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+  uploadDate: publishedAt,
+  embedUrl: `https://www.youtube.com/embed/${youtubeId}`,
+};
+---
+
+<Layout
+  title={stegaClean(video.seo?.metaTitle || title) || text.video}
+  description={stegaClean(video.seo?.metaDescription)}
+  image={ogImage}
+  fullWidth
+>
+  <BreadcrumbsSection
+    section={{
+      _type: "breadcrumbsSection",
+      _key: "breadcrumbs",
+      links: [{ _key: "videos", title: text.videos, url: "/videos" }],
+      currentTitle: title,
+    }}
+  />
+
+  <div class="bg-gray-100 pb-12.5 pt-6 font-body text-base text-navy md:pb-20 md:pt-10 md:text-lg">
+    <article class="mx-auto flex max-w-240 flex-col gap-7.5 px-5 md:gap-10 md:px-10">
+      <header class="flex flex-col gap-4">
+        <h1 class:list={["m-0 text-balance", textStyles.h1]}>{title}</h1>
+        {
+          (video.category?.title || publishedAt) && (
+            <p class="m-0 flex flex-wrap gap-x-5 gap-y-1 text-royal">
+              {video.category?.title && <span>{video.category.title}</span>}
+              {publishedAt && <time datetime={publishedAt}>{formatDate(publishedAt, lang)}</time>}
+            </p>
+          )
+        }
+      </header>
+
+      {url && <VideoPlayer url={url} title={stegaClean(title)} poster={video.poster?.asset ? urlFor(video.poster).width(1280).url() : undefined} />}
+
+      {
+        body && (
+          <div data-article>
+            <RichText value={body} class="gap-7.5 *:data-text:mt-0 *:data-text:gap-7.5" />
+          </div>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section>
+            <h2 class="m-0 font-display text-3xl font-semibold leading-tight md:text-4xl">{text.relatedVideos}</h2>
+            <ul class="m-0 mt-6 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <li>
+                  <VideoCard item={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </article>
+  </div>
+
+  {caseReview && <CaseReview section={caseReview} />}
+
+  {
+    structuredData && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
+    )
+  }
+</Layout>

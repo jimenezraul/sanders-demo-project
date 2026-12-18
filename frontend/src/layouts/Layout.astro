@@ -4,6 +4,7 @@ import { VisualEditing } from "@sanity/astro/visual-editing";
 import "../styles/global.css";
 import Footer from "../components/layout/Footer.astro";
 import Header from "../components/layout/Header.astro";
+import { defaultLang, homePath, langs, languages } from "../utils/i18n";
 import { alwaysPreview } from "../utils/preview";
 import { getSettings } from "../utils/sanity";
 
@@ -23,25 +24,44 @@ const { title, description, image, fullWidth, bare = false, overlays = true } = 
 const canonicalURL = Astro.url;
 
 // True for editors in Presentation: shows drafts and the click-to-edit overlays
-const { preview } = Astro.locals;
+const { preview, lang } = Astro.locals;
 
-const settings = bare ? null : await getSettings(preview);
+const settings = bare ? null : await getSettings(lang, preview);
+
+// The page in each language, for search engines and the language switcher in the header.
+// A language without a translation of this page links to its home page
+const translations = Astro.locals.translations ?? [];
+const alternates = translations.map(({ lang, href }) => ({ lang, href: new URL(href, Astro.url.origin).href }));
+const otherLanguages = langs
+  .filter((other) => other !== lang)
+  .map((other) => ({
+    lang: other,
+    name: languages[other].name,
+    href: translations.find((translation) => translation.lang === other)?.href ?? homePath(other),
+  }));
+const xDefault = alternates.find((alternate) => alternate.lang === defaultLang);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalURL} />
+    {
+      alternates.length > 1 &&
+        alternates.map((alternate) => <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />)
+    }
+    {alternates.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
 
     <!-- Primary meta -->
     {description && <meta name="description" content={description} />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={languages[lang].locale.replace("-", "_")} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
@@ -65,7 +85,7 @@ const settings = bare ? null : await getSettings(preview);
   </head>
   <body>
     <VisualEditing enabled={preview && overlays} />
-    {!bare && <Header settings={settings} />}
+    {!bare && <Header settings={settings} otherLanguages={otherLanguages} />}
     <main class:list={[!fullWidth && "mx-auto sm:max-w-3xl sm:px-5"]}>
       <slot />
     </main>

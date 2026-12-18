@@ -1,6 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {linkAnnotation} from '../objects/blockContent'
 import {sectionsMenu} from '../objects/pageBuilder'
+import {isUniqueInLanguage, languageField, sameLanguageFilter} from '../../i18n'
 
 export default defineType({
   name: 'practiceArea',
@@ -14,6 +15,7 @@ export default defineType({
     {name: 'seo', title: 'SEO'},
   ],
   fields: [
+    languageField,
     defineField({
       name: 'title',
       title: 'Title',
@@ -32,10 +34,12 @@ export default defineType({
       title: 'Slug',
       type: 'slug',
       group: 'hero',
+      description: 'The URL of the page. Can include a parent, like new-york-car-accident-lawyer/hit-and-run.',
       validation: (Rule) => Rule.required(),
       options: {
         source: 'title',
         maxLength: 96,
+        isUnique: isUniqueInLanguage,
       },
     }),
     defineField({
@@ -44,6 +48,7 @@ export default defineType({
       type: 'reference',
       group: 'hero',
       to: [{type: 'practiceArea'}],
+      options: {filter: sameLanguageFilter},
       description: 'If this practice area is a sub-area of another, select the parent here.',
     }),
     defineField({
@@ -84,6 +89,7 @@ export default defineType({
       group: 'content',
       description: 'Optional. Uses the Default Reviewer from Settings when empty.',
       to: [{type: 'lawyer'}],
+      options: {filter: sameLanguageFilter},
     }),
     defineField({
       name: 'body',
@@ -118,7 +124,7 @@ export default defineType({
       title: 'Related Practice Areas',
       type: 'array',
       group: 'sidebar',
-      of: [{type: 'reference', to: [{type: 'practiceArea'}]}],
+      of: [{type: 'reference', to: [{type: 'practiceArea'}], options: {filter: sameLanguageFilter}}],
     }),
     defineField({
       name: 'cardImage',

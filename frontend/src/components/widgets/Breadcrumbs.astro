@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { homePath, t } from "../../utils/i18n";
 import type { BreadcrumbsWidget } from "../../utils/sanity";
 
 interface Props {
@@ -8,9 +9,10 @@ interface Props {
 }
 
 const { links, currentTitle } = Astro.props.node;
+const { lang } = Astro.locals;
 
 const parents = [
-  { title: "Home", url: "/" },
+  { title: t(lang).home, url: homePath(lang) },
   ...(links ?? []).filter((link) => link.title && link.url),
 ];
 // PageBuilder sets pageTitle
@@ -32,7 +34,7 @@ const structuredData = {
 ---
 
 <nav
-  aria-label="Breadcrumbs"
+  aria-label={t(lang).breadcrumbs}
   data-wide
   class="font-body text-sm text-navy not-last:-mb-7.5 in-data-dark:text-white md:not-last:-mb-5"
 >

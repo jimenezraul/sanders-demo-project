@@ -6,6 +6,7 @@
 // Clicking a dot scrolls to that page; the dot for the visible page is highlighted.
 // Looping: copies of the first cards sit after the last one. Moving on from the last page
 // slides forward onto the copies, then jumps to the real first page, which looks identical.
+import { pageText } from "../utils/ui";
 const AUTOPLAY_MS = 5000;
 const MAX_PER_PAGE = 4;
 // A 16px dot inside a 24px button, so it's easy to tap
@@ -83,7 +84,7 @@ function setUp(carousel: HTMLElement) {
           const dot = document.createElement("button");
           dot.type = "button";
           dot.className = DOT_CLASS;
-          dot.setAttribute("aria-label", `Page ${index + 1} of ${pages}`);
+          dot.setAttribute("aria-label", pageText().slideOf(index + 1, pages));
           dot.addEventListener("click", () => goTo(index));
           return dot;
         }),
