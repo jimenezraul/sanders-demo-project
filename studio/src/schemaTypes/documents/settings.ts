@@ -110,13 +110,6 @@ export default defineType({
             group: 'navigation',
         }),
         defineField({
-            name: 'headerExtraLink',
-            title: 'Header Extra Link',
-            type: 'navigationItem',
-            group: 'navigation',
-            description: 'This is an optional link that will be displayed in the header. It can be used for links such as "Español" or "Client Portal".',
-        }),
-        defineField({
             name: 'footerPhoneLabel',
             title: 'Footer Phone Label',
             description: 'Optional. Leave empty to use the Phone Label from Navigation.',
