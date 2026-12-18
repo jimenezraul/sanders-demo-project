@@ -1,6 +1,10 @@
-# Clean Astro + Sanity app
+# The Sanders Law Firm: Astro + Sanity
 
-This template includes an [Astro](https://astro.build/) app with a [Sanity Studio](https://www.sanity.io/) – an open-source React application that connects to your Sanity project’s hosted dataset. The Studio is configured locally and can then be deployed for content collaboration.
+The new website of The Sanders Law Firm, moving from WordPress (thesandersfirm.com) to Sanity and Astro.
+
+**Live site:** https://sanders-demo-project.vercel.app/
+
+This project includes an [Astro](https://astro.build/) app with a [Sanity Studio](https://www.sanity.io/) – an open-source React application that connects to your Sanity project’s hosted dataset. The Studio is configured locally and can then be deployed for content collaboration.
 
 ## Features
 
@@ -13,9 +17,95 @@ This template includes an [Astro](https://astro.build/) app with a [Sanity Studi
 - SEO-ready with `<meta>` description, Open Graph, and Twitter Card tags on every page, with per-post overrides via a dedicated SEO field in the Studio
 - Custom 404 page for missing posts and invalid routes
 
-## Demo
+## Site
 
-https://template-astro-clean.sanity.build
+https://sanders-demo-project.vercel.app/
+
+- English and Spanish, with the Spanish pages under `/es` and linked to their English versions in the Studio's Translations menu
+- Pages and practice areas keep the URLs of the old site, including nested ones like `/new-york-car-accident-lawyer/drunk-driving`
+- Lawyers at `/attorneys/<slug>` (`/es/abogados/<slug>`), news at `/news/<slug>` (`/es/news/<slug>`), videos at `/videos/<slug>`
+- Old URLs are redirected by the Redirect documents in the Studio
+
+## Migrating from WordPress
+
+`migration/` holds the script that moves the content of the old WordPress site into Sanity. [migration/PLAN.md](migration/PLAN.md) says what moves where, what is needed first and what to finish in the Studio afterwards.
+
+### 1. Before you start
+
+- Export the old site: in WordPress, **Tools → Export → All content**. Save the file as `migration/thesanderslawfirm.WordPress.<date>.xml`, or pass its path with `--file`. Git ignores the file because it lists the old site's user accounts.
+- Keep thesandersfirm.com online until the migration is finished, since the images are downloaded from it.
+- Deploy the Studio and the site from this branch first, so they know the new fields and routes (videos, nested page URLs, redirects).
+- Install the packages at the repo root: `npm install`. The script is the `migration` workspace.
+
+### 2. Get a write token
+
+The script needs a token with Editor rights. Create one at [sanity.io/manage](https://www.sanity.io/manage) → your project → **API → Tokens → Add API token** (permissions: Editor), and keep it in your shell only:
+
+```shell
+export SANITY_WRITE_TOKEN="<your token>"
+```
+
+Or use the token of your CLI login: `export SANITY_WRITE_TOKEN=$(cd studio && npx sanity debug --secrets | sed -nE "s/.*Auth token: *'?([^' ]+)'?.*/\1/p")`.
+
+The project ID comes from `studio/.env`. Never commit the token.
+
+### 3. Make a staging copy of production
+
+The free plan can't copy datasets directly, so export and import:
+
+```shell
+cd studio
+npx sanity dataset create staging --visibility private
+npx sanity dataset export production production.tar.gz
+npx sanity dataset import production.tar.gz staging
+```
+
+To start over later, import again with `--replace`, or delete the dataset with `npx sanity dataset delete staging`.
+
+### 4. Try it without writing
+
+```shell
+npm run migrate --workspace=migration -- --dataset staging --dry-run
+```
+
+A dry run reads the dataset and writes nothing (the read token in `frontend/.env` is enough). It saves every change it would make to `migration/output/mutations.ndjson` and the counts and warnings to `migration/output/report.json`.
+
+### 5. Migrate staging
+
+```shell
+npm run migrate --workspace=migration -- --dataset staging
+```
+
+It takes a few minutes, most of it uploading the images. Running it again is safe: images aren't uploaded twice, documents aren't duplicated, and fields that editors fill in (images, order, short titles) aren't overwritten. Add `--skip-images` to reuse only the images uploaded before.
+
+### 6. Check staging
+
+Run the site and the Studio on staging data:
+
+```shell
+PUBLIC_SANITY_STUDIO_DATASET=staging npm run dev --workspace=frontend
+SANITY_STUDIO_DATASET=staging npm run dev --workspace=studio
+```
+
+Open a few pages of each kind: a practice area and its Spanish version, a lawyer, a news article, `/videos`, the Spanish home `/es`. Then open some old URLs, like `/attorneys/meet-daniel-kim` or `/es/case-result/...`, to see the redirects.
+
+### 7. Migrate production
+
+When staging looks right, export production as a backup, then run the same command:
+
+```shell
+cd studio && npx sanity dataset export production backup-before-migration.tar.gz && cd ..
+npm run migrate --workspace=migration -- --dataset production
+```
+
+If something goes wrong, restore the backup with `npx sanity dataset import backup-before-migration.tar.gz production --replace`.
+
+### 8. Finish in the Studio and go live
+
+1. Translate the Spanish copies: the Spanish Home Page, `/es/abogados`, `/es/news` and the Spanish Settings start with the English text.
+2. Restyle the pages that came from Elementor layouts (contact, FAQ, locations, privacy, terms, the guides). They arrive as one column of text.
+3. Review the case result types, the English navigation and the lawyers' offices and order. See the list in [migration/PLAN.md](migration/PLAN.md#after-migrating-in-the-studio).
+4. Check https://sanders-demo-project.vercel.app/, then point thesandersfirm.com to the Vercel project. The redirects catch the old URLs from then on.
 
 ## Getting Started
 

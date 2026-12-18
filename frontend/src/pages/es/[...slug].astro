@@ -5,8 +5,9 @@ import { toTranslations } from "../../utils/i18n";
 import { getPage, getPracticeArea } from "../../utils/sanity";
 
 // Pages and practice areas share the same kind of URL. A page wins if both use the same slug.
+// The slug can include a parent, like /new-york-car-accident-lawyer/hit-and-run, as on the old site.
 // Each language has its own: /about is the English page, /es/about the Spanish one.
-// A copy of src/pages/[slug].astro
+// A copy of src/pages/[...slug].astro
 const { slug } = Astro.params;
 const { lang, preview } = Astro.locals;
 

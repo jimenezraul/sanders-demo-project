@@ -1,7 +1,7 @@
 import {defaultLanguage, routeSegments} from '../i18n'
 
 // Document types that have their own page on the site
-export const previewTypes = ['homePage', 'page', 'practiceArea', 'lawyer', 'news']
+export const previewTypes = ['homePage', 'page', 'practiceArea', 'lawyer', 'news', 'video']
 
 // "/es" for Spanish, nothing for English
 export function languagePrefix(language?: string): string {
@@ -19,6 +19,8 @@ export function getPreviewPath(type: string, slug?: string, language?: string): 
   const prefix = languagePrefix(language)
   if (type === 'homePage') return prefix || '/'
   if (!slug || !previewTypes.includes(type)) return undefined
+  // Videos are in English only
+  if (type === 'video') return `/videos/${slug}`
   const listing = getListingPath(type, language)
   if (listing) return `${listing}/${slug}`
   return slug === '/' ? prefix || '/' : `${prefix}/${slug}`

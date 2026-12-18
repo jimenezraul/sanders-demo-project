@@ -31,6 +31,14 @@ export default defineType({
             },
         }),
         defineField({
+            name: 'publishedAt',
+            title: 'Published',
+            type: 'datetime',
+            group: 'header',
+            description: 'The date shown on the article and used to sort the news.',
+            initialValue: () => new Date().toISOString(),
+        }),
+        defineField({
             name: 'category',
             title: 'News Category',
             type: 'reference',

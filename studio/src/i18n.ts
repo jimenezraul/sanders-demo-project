@@ -34,10 +34,11 @@ export const languageField = defineField({
 })
 
 // The URL segment of each document type with a prefix, per language. "attorneys" in English
-// becomes "abogados" in Spanish: /attorneys/jane-doe and /es/abogados/jane-doe
+// becomes "abogados" in Spanish: /attorneys/jane-doe and /es/abogados/jane-doe.
+// The same URLs as the old WordPress site
 export const routeSegments: Record<string, Record<string, string>> = {
   lawyer: {en: 'attorneys', es: 'abogados'},
-  news: {en: 'news', es: 'noticias'},
+  news: {en: 'news', es: 'news'},
 }
 
 // GROQ for "the document's language", with English for documents saved before translations

@@ -3,7 +3,7 @@ import NewsTemplate from "../../../components/templates/NewsTemplate.astro";
 import { toTranslations } from "../../../utils/i18n";
 import { getNews } from "../../../utils/sanity";
 
-// A news article: /news/<slug>, and /es/noticias/<slug> in Spanish.
+// A news article: /news/<slug>, and /es/news/<slug> in Spanish.
 // A copy of src/pages/news/[slug].astro
 const { slug } = Astro.params;
 const { lang, preview } = Astro.locals;

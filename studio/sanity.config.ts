@@ -20,6 +20,9 @@ const previewUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:43
 // Singletons: one document per language, opened from the Structure, never created from the + menu
 const singletonTypes = ['homePage', 'settings']
 
+// A URL parameter that can span segments, like "parent/child", comes as a list
+const joinParam = (value: string | string[]) => (Array.isArray(value) ? value.join('/') : value)
+
 // Maps the URLs of one language to its documents. English URLs have no prefix
 const routesForLanguage = (language: string) => {
   const prefix = languagePrefix(language)
@@ -37,10 +40,11 @@ const routesForLanguage = (language: string) => {
   ]
   return {
     routes,
+    // Pages can sit under a parent, like /new-york-car-accident-lawyer/hit-and-run
     page: {
-      route: `${prefix}/:slug`,
-      filter: ({params}: {params: Record<string, string>}) =>
-        `_type in ["page", "practiceArea"] && slug.current == "${params.slug}" && ${inLanguage}`,
+      route: `${prefix}/:slug+`,
+      filter: ({params}: {params: Record<string, string | string[]>}) =>
+        `_type in ["page", "practiceArea"] && slug.current == "${joinParam(params.slug)}" && ${inLanguage}`,
     },
   }
 }
@@ -91,6 +95,15 @@ export default defineConfig({
           ...translated.flatMap((language) => [...language.routes, language.page]),
           ...english.routes,
           {
+            route: '/videos/:slug',
+            filter: ({params}) => `_type == "video" && slug.current == "${params.slug}"`,
+          },
+          {
+            // The video list is built in code
+            route: '/videos',
+            resolve: () => undefined,
+          },
+          {
             // The UI kit is built in code, so it has no document. Must stay above /:slug
             route: '/ui-kit',
             resolve: () => undefined,
@@ -111,6 +124,17 @@ export default defineConfig({
           practiceArea: pageLocations('practiceArea'),
           lawyer: pageLocations('lawyer'),
           news: pageLocations('news'),
+          video: defineLocations({
+            select: {title: 'title', slug: 'slug.current'},
+            resolve: (doc) => ({
+              locations: doc?.slug
+                ? [
+                    {title: doc.title || 'Untitled', href: `/videos/${doc.slug}`},
+                    {title: 'Videos', href: '/videos'},
+                  ]
+                : [],
+            }),
+          }),
           post: defineLocations({
             select: {title: 'title', slug: 'slug.current'},
             resolve: (doc) => ({

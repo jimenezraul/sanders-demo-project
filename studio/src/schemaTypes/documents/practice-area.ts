@@ -34,6 +34,7 @@ export default defineType({
       title: 'Slug',
       type: 'slug',
       group: 'hero',
+      description: 'The URL of the page. Can include a parent, like new-york-car-accident-lawyer/hit-and-run.',
       validation: (Rule) => Rule.required(),
       options: {
         source: 'title',

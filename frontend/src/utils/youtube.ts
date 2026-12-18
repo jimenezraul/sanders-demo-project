@@ -35,3 +35,8 @@ export async function getYouTubeDetails(id: string): Promise<YouTubeDetails> {
   if (data) cache.set(id, details);
   return details;
 }
+
+/** The ID of a YouTube link: youtu.be/<id>, youtube.com/watch?v=<id>, /embed/<id>, /shorts/<id> */
+export function youtubeIdFrom(url: string | null | undefined): string | undefined {
+  return url?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
+}

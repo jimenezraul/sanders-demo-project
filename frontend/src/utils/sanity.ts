@@ -374,6 +374,57 @@ export async function getHomePage(lang: Lang, preview: boolean): Promise<HomePag
   );
 }
 
+// Video cards: the title and the link, the cover comes from YouTube
+const videoCardProjection = `{ _id, title, "slug": slug.current, youtubeUrl }`;
+
+// A video's page at /videos/<slug>. Videos are in English only. The case review form is the one
+// from the home page
+export async function getVideo(slug: string, lang: Lang, preview: boolean): Promise<Video | null> {
+  return loadQuery<Video | null>(
+    preview,
+    groq`*[_type == "video" && slug.current == $slug][0] {
+      _id,
+      _type,
+      _updatedAt,
+      title,
+      "slug": slug.current,
+      source,
+      youtubeUrl,
+      "fileUrl": file.asset->url,
+      poster ${imageProjection},
+      "publishedAt": coalesce(publishedAt, _createdAt),
+      category->{ title, "slug": slug.current },
+      body[] ${richTextProjection},
+      "relatedVideos": relatedVideos[]->${videoCardProjection},
+      "caseReview": ${homeCaseReview},
+      seo {
+        ...,
+        ogImage ${imageProjection}
+      }
+    }`,
+    { slug, lang },
+  );
+}
+
+// The /videos page: the categories that have videos, each with its videos in order, then the
+// videos without a category
+export async function getVideoLibrary(preview: boolean): Promise<VideoLibrary> {
+  return loadQuery<VideoLibrary>(
+    preview,
+    groq`{
+      "categories": *[_type == "videoCategory"] | order(title asc) {
+        _id,
+        title,
+        description,
+        "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)]
+          | order(order asc, coalesce(publishedAt, _createdAt) desc) ${videoCardProjection}
+      }[count(videos) > 0],
+      "uncategorized": *[_type == "video" && !defined(category) && defined(slug.current)]
+        | order(order asc, coalesce(publishedAt, _createdAt) desc) ${videoCardProjection}
+    }`,
+  );
+}
+
 // For /ui-kit: a few real documents for the widgets that show picked ones
 // The UI kit is in English
 export async function getSampleIds(preview: boolean): Promise<SampleIds> {
@@ -826,6 +877,39 @@ export interface NewsFilterWidget {
   label?: string;
   /** The categories that have news */
   categories?: { _id: string; title?: string; slug: string }[] | null;
+}
+
+export interface VideoCard {
+  _id: string;
+  title?: string;
+  slug?: string;
+  youtubeUrl?: string;
+}
+
+/** A video's own page */
+export interface Video {
+  _id: string;
+  _type: "video";
+  _updatedAt: string;
+  title?: string;
+  slug: string;
+  source?: "youtube" | "upload";
+  youtubeUrl?: string;
+  /** URL of the uploaded file, when source is "upload" */
+  fileUrl?: string | null;
+  poster?: SanityImage | null;
+  publishedAt?: string;
+  category?: { title?: string; slug?: string } | null;
+  body?: RichTextValue | null;
+  /** Deleted videos come back as null */
+  relatedVideos?: (VideoCard | null)[] | null;
+  caseReview?: CaseReviewSection | null;
+  seo?: Seo;
+}
+
+export interface VideoLibrary {
+  categories: { _id: string; title?: string; description?: string; videos: VideoCard[] }[];
+  uncategorized: VideoCard[];
 }
 
 /** Rich text from blockContent or columnContent: text blocks and widgets */

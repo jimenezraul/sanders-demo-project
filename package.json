@@ -18,7 +18,8 @@
   "homepage": "https://github.com/sanity-io/sanity-template-astro-clean#readme",
   "workspaces": [
     "studio",
-    "frontend"
+    "frontend",
+    "migration"
   ],
   "engines": {
     "node": ">=22.12.0"

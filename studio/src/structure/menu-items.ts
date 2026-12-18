@@ -147,9 +147,22 @@ export const caseResultMenuItem = (S: StructureBuilder): ListItemBuilder =>
 
 export const videoMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()
-        .title('Video')
+        .title('Videos')
         .icon(VideoIcon)
-        .child(S.documentTypeList('video'))
+        .child(
+            S.list()
+                .title('Videos')
+                .items([
+                    S.listItem()
+                        .title('All Videos')
+                        .icon(VideoIcon)
+                        .child(S.documentTypeList('video').defaultOrdering([{ field: 'publishedAt', direction: 'desc' }])),
+                    S.listItem()
+                        .title('Categories')
+                        .icon(TagIcon)
+                        .child(S.documentTypeList('videoCategory')),
+                ])
+        )
 
         export const redirectMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()

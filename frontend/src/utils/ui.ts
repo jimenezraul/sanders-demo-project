@@ -64,6 +64,8 @@ const en = {
   showLess: "Show Less",
   slideOf: (index: number, total: number) => `Page ${index} of ${total}`,
   video: "Video",
+  videos: "Videos",
+  relatedVideos: "Related Videos",
   watchOn: "Watch on",
   // Case review form
   firstName: "First Name",
@@ -152,6 +154,8 @@ const es: UiText = {
   showLess: "Ver menos",
   slideOf: (index, total) => `Página ${index} de ${total}`,
   video: "Video",
+  videos: "Videos",
+  relatedVideos: "Videos relacionados",
   watchOn: "Ver en",
   firstName: "Nombre",
   lastName: "Apellido",

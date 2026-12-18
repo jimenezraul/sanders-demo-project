@@ -22,6 +22,7 @@ export default defineType({
             title: 'Slug',
             type: 'slug',
             group: 'content',
+            description: 'The URL of the page. Can include a parent, like about/our-team for /about/our-team.',
             validation: (Rule) => Rule.required(),
             options: {
                 source: 'title',

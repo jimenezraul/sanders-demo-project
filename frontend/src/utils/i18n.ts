@@ -46,10 +46,11 @@ export function homePath(lang: Lang): string {
 }
 
 // The URL segment of each document type with one, per language:
-// /attorneys/jane-doe in English is /es/abogados/jane-doe in Spanish
+// /attorneys/jane-doe in English is /es/abogados/jane-doe in Spanish.
+// The same URLs as the old WordPress site
 const routeSegments = {
   lawyer: { en: "attorneys", es: "abogados" },
-  news: { en: "news", es: "noticias" },
+  news: { en: "news", es: "news" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type ListingType = keyof typeof routeSegments;
@@ -61,11 +62,13 @@ export function listingPath(type: ListingType, lang: Lang): string {
 
 /**
  * The URL of a document on the site, in its own language:
- * docPath("news", "my-article", "es") is /es/noticias/my-article
+ * docPath("lawyer", "jane-doe", "es") is /es/abogados/jane-doe
  */
 export function docPath(type: string, slug: string | null | undefined, language?: unknown): string {
   const lang = toLang(language);
   const cleanSlug = stegaClean(slug);
+  // Videos are in English only
+  if (type === "video" && cleanSlug) return `/videos/${cleanSlug}`;
   if (type === "homePage" || !cleanSlug || cleanSlug === "/") return homePath(lang);
   if (type in routeSegments) return `${listingPath(type as ListingType, lang)}/${cleanSlug}`;
   return `${langPrefix(lang)}/${cleanSlug}`;
