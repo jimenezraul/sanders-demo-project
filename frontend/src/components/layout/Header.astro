@@ -34,7 +34,7 @@ const extraLink = headerExtraLink?.title && headerExtraLink.url ? headerExtraLin
 const showSearch = stegaClean(headerSearch) === true;
 const searchHeading = stegaClean(settings?.searchHeading) || text.searchHeading;
 const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || text.searchPlaceholder;
-const languageLinkClass = "text-base font-bold uppercase text-gray-800 no-underline transition-colors hover:text-blue-500";
+const languageLinkClass = "hidden text-base text-gray-800 no-underline transition-colors hover:text-blue-500 md:inline";
 ---
 
 <header class="relative z-50 font-body">
@@ -135,17 +135,6 @@ const languageLinkClass = "text-base font-bold uppercase text-gray-800 no-underl
                 <path d="M15.5 15.5 21 21" stroke-linecap="round" />
               </svg>
             </button>
-          )
-        }
-        {
-          extraLink && (
-            <a
-              href={href(extraLink)}
-              {...linkTarget(extraLink)}
-              class="hidden text-base text-gray-800 no-underline transition-colors hover:text-blue-500 md:inline"
-            >
-              {extraLink.title}
-            </a>
           )
         }
         {/* The same page in the other language, named in that language */}
