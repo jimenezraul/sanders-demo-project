@@ -10,6 +10,8 @@ interface Props {
 const { section } = Astro.props;
 const { heading, text, icon } = section;
 
+const lang = Astro.locals.lang;
+
 // stegaClean strips the invisible visual editing characters before comparing
 const variant = stegaClean(section.variant) ?? "light";
 const isDark = variant === "dark";
@@ -28,11 +30,11 @@ const phoneHref = phone ? `tel:${phone.replace(/\D/g, "")}` : null;
   <div
     class="mx-auto flex w-full flex-col justify-center items-center gap-6 text-center lg:flex-row md:gap-10"
   >
-    <h2
-      class="m-0 font-body text-3xl font-bold leading-tight md:text-[48px] md:leading-[61px] lg:text-[36px] xl:text-[56px] text-white uppercase"
+    <p
+      class="m-0 font-body text-3xl font-bold leading-tight md:text-[42px] md:leading-[61px] lg:text-[36px] xl:text-[42px] text-white uppercase"
     >
       {heading}
-    </h2>
+    </p>
 
     {
       icon?.asset && (
@@ -63,9 +65,9 @@ const phoneHref = phone ? `tel:${phone.replace(/\D/g, "")}` : null;
       phoneHref && (
         <a
           href={phoneHref}
-          class="inline-flex shrink-0 text-white items-center gap-3 rounded-full font-body text-2xl md:text-[48px] md:leading-[61px] lg:text-[30px] xl:text-[46px] font-normal no-underline transition-all hover:text-shadow-lg hover:text-shadow-blue-950/50"
+          class="inline-flex shrink-0 text-white items-center gap-3 rounded-full font-body text-2xl md:text-[42px] md:leading-[61px] lg:text-[36px] xl:text-[42px] font-normal no-underline transition-all hover:text-shadow-lg hover:text-shadow-blue-950/50"
         >
-          Call (833) SANDERS
+          {lang === "en" ? "Call" : "Llamar al"} (833) SANDERS
         </a>
       )
     }

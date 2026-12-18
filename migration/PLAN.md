@@ -57,13 +57,14 @@ The script matches what is already in the dataset by type, language and slug. It
 
 - **Pages built in the Studio** keep their sections: the Home Page and the About, Attorneys, News, Locations, Practice Areas and Testimonials pages. The same goes for generic pages from an earlier run, so a page an editor restyled isn't overwritten.
 - **Practice areas, lawyers, news and the other types** that already exist get the WordPress text. Images, the order and the short titles are written only where they are empty.
-- **The Spanish Home Page, the Spanish Attorneys and News listing pages (`/es/abogados`, `/es/news`) and the Spanish Settings** start as a copy of the English ones, linked as translations. They are created once and never replaced.
+- **The Spanish Home Page, the Spanish Attorneys and News listing pages (`/es/abogados`, `/es/news`) and the Spanish Settings** start as a copy of the English ones, linked as translations. The copy is then translated with the Spanish pages of the old site (`lib/translate.mjs`): the widgets of each English and Spanish Elementor page are lined up, which gives the Spanish version of each text, paragraph and link. References point to the Spanish documents. Texts no Spanish page had stay in English and are listed under `untranslated` in `migration/output/report.json`.
+- **A Spanish copy made before** is translated again only while nobody has edited it in the Studio (it is still the English copy, or the last translation). Otherwise it's left alone with a warning. `--retranslate` replaces it anyway, drafts included.
 
 Running it again is safe. It doesn't upload images twice or duplicate documents, and it updates the WordPress fields.
 
 ## After migrating: in the Studio
 
-1. **Translate the copies:** the Spanish Home Page, `/es/abogados`, `/es/news` and the Spanish Settings (tagline, footer text, phone labels) still have the English text.
+1. **Finish translating the copies:** the texts of the Spanish Home Page, `/es/abogados`, `/es/news` and the Spanish Settings that the old site had no Spanish for are still in English. They are listed under `untranslated` in `migration/output/report.json` (on the Home Page: the Puerto Rico Bowl banner, Recent News and the SMS consent text of the form).
 2. **Restyle the generic pages:** contact, FAQ, locations, privacy, terms, thank you and the four long guides came from Elementor layouts. They arrive as one column of text. Add a hero, the contact card, the location cards and so on, the way the About page is built.
 3. **Check the English navigation:** the script fills only the Spanish menus. The English header and footer are still the ones built in the Studio. Link the new pages there if needed.
 4. **Review the case results:** the type (settlement, verdict, award) is a guess from the wording, and "Short description" is empty. The 3 case results built in the Studio are not matched to WordPress ones. Delete or merge them.

@@ -8,6 +8,8 @@
 // Safe to run again: documents get fixed IDs (wp-<type>-<wordpress id>) or the ID of the document
 // that already has the same URL, images are uploaded once, and only the fields that come from
 // WordPress are written. Pages built in the Studio (like the Home Page and About) are left alone.
+// Their Spanish copies are translated with the Spanish pages of the old site, as long as nobody
+// has edited them in the Studio (--retranslate replaces them anyway).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -16,6 +18,7 @@ import { parseArgs } from "node:util";
 import { createClient } from "@sanity/client";
 import { createImageStore } from "./lib/assets.mjs";
 import { extractLabeledLists, htmlToBlocks, htmlToText, imageUrls, key } from "./lib/html.mjs";
+import { createDictionary, layered, translateDocument } from "./lib/translate.mjs";
 import { pathOf, readExport, unserializeList } from "./lib/wxr.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -29,6 +32,7 @@ const { values: args } = parseArgs({
     file: { type: "string", default: join(here, "thesanderslawfirm.WordPress.2026-12-18.xml") },
     "dry-run": { type: "boolean", default: false },
     "skip-images": { type: "boolean", default: false },
+    retranslate: { type: "boolean", default: false },
     "project-id": { type: "string" },
   },
 });
@@ -694,6 +698,162 @@ redirect("/es/testimonios", "/es");
 counts.redirects = redirects.size;
 
 // ---------------------------------------------------------------------------------------------
+// Translate the Spanish copies (Home Page, /es/abogados, /es/news, Settings) with the Spanish
+// pages of the old site. See lib/translate.mjs
+
+const elementorData = (post) => {
+  try {
+    const data = post?.meta._elementor_data ? JSON.parse(post.meta._elementor_data) : undefined;
+    return Array.isArray(data) && data.length ? data : undefined;
+  } catch {
+    return undefined;
+  }
+};
+/** English and Spanish WordPress posts of the same Polylang group, both built with Elementor */
+const elementorPairs = new Map();
+{
+  const groups = new Map();
+  for (const post of published) {
+    if (!post.translationGroup || !elementorData(post)) continue;
+    const group = groups.get(post.translationGroup) ?? {};
+    group[post.language === "es" ? "es" : "en"] ??= post;
+    groups.set(post.translationGroup, group);
+  }
+  for (const { en, es } of groups.values()) {
+    if (!en || !es) continue;
+    // The SEO title and description too
+    const [enSeo, esSeo] = [seoOf(en), seoOf(es)];
+    elementorPairs.set(en.id, {
+      english: elementorData(en),
+      spanish: elementorData(es),
+      texts: [
+        [enSeo.metaTitle, esSeo.metaTitle],
+        [enSeo.metaDescription, esSeo.metaDescription],
+      ],
+    });
+  }
+}
+const pairsOf = (posts) => posts.map((post) => post && elementorPairs.get(post.id)).filter(Boolean);
+const templateByTitle = (title) => published.find((post) => post.type === "elementor_library" && post.language !== "es" && post.title === title);
+// The whole site, for the texts the page's own WordPress pages don't have
+const siteDictionary = await createDictionary([...elementorPairs.values()], { siteUrl: wp.siteUrl });
+
+// The Spanish version of each document: the Polylang groups and the Translations of the Studio
+const spanishIdOf = new Map();
+{
+  const studioTranslations = await client.fetch(
+    `*[_type == "translation.metadata" && !(_id in path("drafts.**"))]{ "refs": translations[]{ language, "id": value._ref } }`,
+  );
+  for (const group of [...studioTranslations.map((doc) => doc.refs ?? []), ...translationDocs.map((doc) => doc.translations.map((t) => ({ language: t.language, id: t.value._ref })))]) {
+    const en = group.find((t) => t.language === "en")?.id;
+    const es = group.find((t) => t.language === "es")?.id;
+    if (en && es && !spanishIdOf.has(en)) spanishIdOf.set(en, es);
+  }
+}
+const urlOfId = new Map([...docByPath.values()].map((doc) => [doc.id, doc.url]));
+const siteHost = new URL(wp.siteUrl).hostname.replace(/^www\./, "");
+
+const englishHomePost = [...docs.values()].find((doc) => doc.type === "homePage" && doc.lang === "en")?.post;
+// The templates the home page shows, like the case review form (Bottom CTA)
+const homeTemplates = [...JSON.stringify(elementorData(englishHomePost) ?? []).matchAll(/"template_id":"?(\d+)/g)].map((match) =>
+  postById.get(match[1]),
+);
+const copyTargets = [
+  {
+    id: spanishHome?._id ?? "wp-homePage-es",
+    englishId: englishHome?._id,
+    sources: [englishHomePost, ...homeTemplates],
+  },
+  {
+    id: existingByKey.get("page|es|abogados")?._id ?? "wp-page-es-abogados",
+    englishId: existingByKey.get("page|en|attorneys")?._id,
+    sources: [templateByTitle("Attorneys Archive")],
+  },
+  {
+    id: existingByKey.get("page|es|news")?._id ?? "wp-page-es-news",
+    englishId: existingByKey.get("page|en|news")?._id,
+    sources: [templateByTitle("News Archive")],
+  },
+  {
+    id: existingDocs.find((doc) => doc._type === "settings" && doc.language === "es")?._id ?? "wp-settings-es",
+    englishId: "settings",
+    sources: ["Header", "Footer", "Search Popup", "Bottom CTA"].map(templateByTitle),
+    // The Spanish menus come from WordPress, not from the English Settings
+    keep: ["navigation", "footerNavigation"],
+  },
+];
+
+/** The fields of a document that are translated: all but its ID, language, title and slug */
+const OWN_FIELDS = new Set(["_id", "_rev", "_type", "_createdAt", "_updatedAt", "_system", "language", "title", "slug"]);
+const translatable = (doc, keep = []) =>
+  Object.fromEntries(Object.entries(doc ?? {}).filter(([field]) => !OWN_FIELDS.has(field) && !keep.includes(field)));
+/** JSON with sorted keys, to compare documents */
+const stable = (value) =>
+  JSON.stringify(value, (_, item) =>
+    item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item,
+  );
+
+const translationPatches = [];
+const untranslated = {};
+for (const target of copyTargets) {
+  // A page written from WordPress above isn't a copy
+  if (!target.englishId || writes.some((w) => w.id === target.id)) continue;
+  const english = await client.fetch(`*[_id == $id][0]`, { id: target.englishId });
+  if (!english) continue;
+  const dictionary = layered(await createDictionary(pairsOf(target.sources), { siteUrl: wp.siteUrl }), siteDictionary);
+  const spanishUrl = (value) => {
+    if (/^(tel:|mailto:|#)/i.test(value.trim())) return undefined;
+    let url;
+    try {
+      url = new URL(value, wp.siteUrl);
+    } catch {
+      return undefined;
+    }
+    if (!value.startsWith("/") && url.hostname.replace(/^www\./, "") !== siteHost) return undefined;
+    const path = pathOf(value);
+    if (!path || path === "/es" || path.startsWith("/es/")) return undefined;
+    const spanish = dictionary.path(path) ?? urlOfId.get(spanishIdOf.get(docByPath.get(path)?.id)) ?? (path === "/" ? "/es" : undefined);
+    return spanish ? (redirects.get(spanish) ?? spanish) : undefined;
+  };
+  const spanishRef = (id) => {
+    const spanish = spanishIdOf.get(id);
+    return spanish && (publishedIds.has(spanish) || writes.some((w) => w.id === spanish)) ? spanish : undefined;
+  };
+  const source = translatable(english, target.keep);
+  const { value: translated, missing } = translateDocument(source, { dictionary, url: spanishUrl, ref: spanishRef });
+  if (missing.length) untranslated[target.id] = missing;
+
+  // A copy made in this run
+  const copy = [...copies, ...(spanishSettings ? [spanishSettings] : [])].find((c) => c.id === target.id);
+  if (copy) {
+    Object.assign(copy.fields, translated);
+    count(`${copy.type} (es) translated`);
+    continue;
+  }
+  // A copy made before: replaced only while it's the English copy or the last translation
+  const current = await client.fetch(`*[_id == $id][0]`, { id: target.id });
+  if (!current) continue;
+  const now = stable(translatable(current, target.keep));
+  if (now === stable(translated)) {
+    count(`${current._type} (es) ${stable(translated) === stable(source) ? "with nothing to translate" : "already translated"}`);
+    continue;
+  }
+  if (draftIds.has(`drafts.${target.id}`) && !args.retranslate) {
+    log.warn(`Not translated, it has a draft in the Studio: ${target.id} (use --retranslate to replace it)`);
+    continue;
+  }
+  if (now !== stable(source) && !args.retranslate) {
+    log.warn(`Not translated, it was edited in the Studio: ${target.id} (use --retranslate to replace it)`);
+    continue;
+  }
+  translationPatches.push({ id: target.id, set: translated });
+  if (draftIds.has(`drafts.${target.id}`)) translationPatches.push({ id: `drafts.${target.id}`, set: translated });
+  count(`${current._type} (es) translated`);
+}
+const untranslatedCount = Object.values(untranslated).reduce((total, texts) => total + texts.length, 0);
+if (untranslatedCount) counts["texts left in English in the Spanish copies"] = untranslatedCount;
+
+// ---------------------------------------------------------------------------------------------
 // Write
 
 const mutations = [];
@@ -719,7 +879,9 @@ for (const w of writes) {
 for (const copy of [...copies, ...(spanishSettings ? [spanishSettings] : [])]) {
   mutations.push({ createIfNotExists: { _id: copy.id, _type: copy.type, ...copy.fields } });
 }
-// 4. Translations and redirects
+// 4. The Spanish copies made before, translated
+for (const { id, set } of translationPatches) mutations.push({ patch: { id, set } });
+// 5. Translations and redirects
 for (const doc of translationDocs) mutations.push({ createOrReplace: doc });
 for (const [source, destination] of redirects) {
   mutations.push({
@@ -765,6 +927,8 @@ const report = {
   date: new Date().toISOString(),
   counts,
   imagesNotUploaded: Object.fromEntries(images.failed),
+  // Texts of the Spanish copies no Spanish page of the old site had: to translate in the Studio
+  untranslated,
   warnings: log.warnings,
 };
 writeFileSync(join(outputDir, "report.json"), JSON.stringify(report, null, 2));

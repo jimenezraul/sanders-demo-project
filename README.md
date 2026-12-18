@@ -74,7 +74,7 @@ cd studio && npx sanity dataset import backup.tar.gz production --replace
 
 **5. Finish in the Studio**
 
-- Translate the Spanish copies. The Spanish Home Page, Settings, `/es/abogados` and `/es/news` start with the English text.
+- Finish the Spanish copies. The Spanish Home Page, Settings, `/es/abogados` and `/es/news` are translated with the Spanish pages of the old site. The texts it had no Spanish for are listed under `untranslated` in `migration/output/report.json`. Add `--retranslate` to replace a copy that was edited in the Studio.
 - Restyle the pages that came from Elementor (contact, FAQ, locations, privacy, terms, the guides). They arrive as plain text.
 - Check the case result types and the lawyers' offices and order.
 - When everything looks right, point thesandersfirm.com to Vercel. Old URLs then redirect to the new ones.
