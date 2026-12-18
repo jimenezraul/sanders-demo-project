@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import {PhoneInput, phoneRule} from '../../components/PhoneInput'
+import {languageField, sameLanguageFilter} from '../../i18n'
 
 // for the groups i need Branding, navigation, footer, practice area
 
@@ -14,6 +15,7 @@ export default defineType({
         { name: 'practiceArea', title: 'Practice Area' },
     ],
     fields: [
+        languageField,
         defineField({
             name: 'siteTitle',
             title: 'Site Title',
@@ -170,6 +172,7 @@ export default defineType({
             type: 'reference',
             group: 'practiceArea',
             to: [{ type: 'lawyer' }],
+            options: { filter: sameLanguageFilter },
         }),
     ],
 })

@@ -1,0 +1,22 @@
+---
+import PageBuilder from "../../components/PageBuilder.astro";
+import Layout from "../../layouts/Layout.astro";
+import { t, toTranslations } from "../../utils/i18n";
+import { getHomePage } from "../../utils/sanity";
+
+// The home page of the language in the URL: "/" for English, "/es" for Spanish.
+// A copy of src/pages/index.astro
+const { lang, preview } = Astro.locals;
+const page = await getHomePage(lang, preview);
+Astro.locals.translations = toTranslations(page?._translations);
+---
+
+{
+  page ? (
+    <PageBuilder page={page} />
+  ) : (
+    <Layout title={t(lang).home} fullWidth>
+      <p class="px-5 py-24 text-center">{t(lang).noHomePage}</p>
+    </Layout>
+  )
+}

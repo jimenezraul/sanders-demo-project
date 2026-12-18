@@ -2,6 +2,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
 import { WHAT_HAPPENED } from "../../utils/case-review";
+import { t } from "../../utils/i18n";
 import type { CaseReviewSection } from "../../utils/sanity";
 
 interface Props {
@@ -11,16 +12,17 @@ interface Props {
 }
 
 const { section, compact = false } = Astro.props;
+const text = t(Astro.locals.lang);
 const phone = stegaClean(section.phone);
 
 // Unique per form, so labels still match when a page has it twice
 const id = (name: string) => `case-review-${compact ? "sidebar" : section._key}-${name}`;
 
 const textFields = [
-  { name: "firstName", label: "First Name", type: "text", autocomplete: "given-name", max: 100 },
-  { name: "lastName", label: "Last Name", type: "text", autocomplete: "family-name", max: 100 },
-  { name: "phone", label: "Phone Number", type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
-  { name: "email", label: "Email", type: "email", autocomplete: "email", max: 200 },
+  { name: "firstName", label: text.firstName, type: "text", autocomplete: "given-name", max: 100 },
+  { name: "lastName", label: text.lastName, type: "text", autocomplete: "family-name", max: 100 },
+  { name: "phone", label: text.phoneNumber, type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
+  { name: "email", label: text.email, type: "email", autocomplete: "email", max: 200 },
 ] as const;
 
 const wide = compact ? undefined : "sm:col-span-2";
@@ -56,17 +58,18 @@ const fieldClass =
 
     <div class={wide}>
       <label class={labelClass} for={id("whatHappened")}>
-        Tell us what happened <span aria-hidden="true">*</span>
+        {text.whatHappenedLabel} <span aria-hidden="true">*</span>
       </label>
       <select class:list={[fieldClass, compact ? "h-11" : "h-15"]} id={id("whatHappened")} name="whatHappened" required>
-        <option value="">What Happened</option>
-        {WHAT_HAPPENED.map((option) => <option value={option}>{option}</option>)}
+        <option value="">{text.whatHappenedPlaceholder}</option>
+        {/* The value stays in English, so the endpoint and the emails are the same for every language */}
+        {WHAT_HAPPENED.map((option) => <option value={option}>{text.whatHappened[option] ?? option}</option>)}
       </select>
     </div>
 
     <div class={wide}>
       <label class={labelClass} for={id("details")}>
-        Tell us more about your injury <span aria-hidden="true">*</span>
+        {text.injuryDetails} <span aria-hidden="true">*</span>
       </label>
       <textarea
         class:list={[fieldClass, "h-25 py-2.5"]}
@@ -102,7 +105,7 @@ const fieldClass =
     </label>
 
     {/* TODO: reCAPTCHA is not set up yet. Connect it before launch, or remove this line */}
-    <p class:list={["m-0 px-3 text-sm leading-snug", wide]}>This site is protected by reCAPTCHA.</p>
+    <p class:list={["m-0 px-3 text-sm leading-snug", wide]}>{text.recaptcha}</p>
 
     {/* Spam trap: people never see this field, bots fill it in */}
     <div class="absolute -left-full size-px overflow-hidden" aria-hidden="true">
@@ -117,31 +120,33 @@ const fieldClass =
               ]}
         type="submit"
       >
-        {compact ? "Submit" : section.buttonLabel || "Get Help Now"}
+        {compact ? text.submit : section.buttonLabel || text.getHelpNow}
       </button>
     </div>
   </form>
 
   {/* Filled in by the script after sending. Focusable, so screen readers announce it */}
   <div class="mt-5 bg-white p-5 text-base text-navy" data-message="success" tabindex="-1" hidden>
-    <strong>Thank you.</strong> We received your message and will contact you soon.
+    <strong>{text.thankYou}</strong> {text.received}
   </div>
   <div class="mt-5 bg-white p-5 text-base text-navy" data-message="error" tabindex="-1" hidden>
-    <strong>Your message was not sent.</strong>{" "}
+    <strong>{text.notSent}</strong>{" "}
     {phone ? (
       <>
-        Please call us at{" "}
+        {text.callUsAt}{" "}
         <a class="font-bold text-royal underline" href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
           {section.phoneLabel || formatPhone(phone)}
         </a>.
       </>
     ) : (
-      "Please try again later or call us."
+      text.tryAgain
     )}
   </div>
 </div>
 
 <script>
+  import { pageText } from "../../utils/ui";
+
   // Sends the form without leaving the page. The browser checks the fields first
   document.querySelectorAll<HTMLFormElement>("[data-case-review]").forEach((form) => {
     const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
@@ -176,7 +181,7 @@ const fieldClass =
         }
         const field = form.elements.namedItem(result.fields?.[0] ?? "");
         if (field instanceof HTMLElement && "setCustomValidity" in field) {
-          (field as HTMLInputElement).setCustomValidity("Please check this field.");
+          (field as HTMLInputElement).setCustomValidity(pageText().checkField);
           form.reportValidity();
         } else {
           show(error);

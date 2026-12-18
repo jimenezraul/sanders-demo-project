@@ -1,17 +1,23 @@
 ---
 import PageBuilder from "../components/PageBuilder.astro";
 import PracticeAreaTemplate from "../components/templates/PracticeAreaTemplate.astro";
+import { toTranslations } from "../utils/i18n";
 import { getPage, getPracticeArea } from "../utils/sanity";
 
-// Pages and practice areas share the same kind of URL. A page wins if both use the same slug
+// Pages and practice areas share the same kind of URL. A page wins if both use the same slug.
+// Each language has its own: /about is the English page, /es/about the Spanish one.
+// src/pages/es/[slug].astro is a copy of this file
 const { slug } = Astro.params;
+const { lang, preview } = Astro.locals;
 
-const page = await getPage(slug!, Astro.locals.preview);
-const practiceArea = page ? null : await getPracticeArea(slug!, Astro.locals.preview);
+const page = await getPage(slug!, lang, preview);
+const practiceArea = page ? null : await getPracticeArea(slug!, lang, preview);
 
 if (!page && !practiceArea) {
   return Astro.rewrite("/404");
 }
+
+Astro.locals.translations = toTranslations((page ?? practiceArea)?._translations);
 ---
 
 {page && <PageBuilder page={page} />}

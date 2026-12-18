@@ -1,5 +1,6 @@
-export function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-US", {
+/** A date like "December 18, 2026", or "18 de diciembre de 2026" in Spanish */
+export function formatDate(date: string, lang: "en" | "es" = "en") {
+  return new Date(date).toLocaleDateString(lang === "es" ? "es-US" : "en-US", {
     // The firm's time zone, so the day is the same wherever the server runs
     timeZone: "America/New_York",
     month: "long",

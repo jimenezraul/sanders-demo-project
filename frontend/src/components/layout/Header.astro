@@ -3,13 +3,18 @@ import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
 import { fixedHeight } from "../../utils/image";
 import Caret from "../ui/Caret.astro";
+import { homePath, t, type Lang } from "../../utils/i18n";
 import type { NavigationLink, Settings } from "../../utils/sanity";
 
 interface Props {
   settings: Settings | null;
+  /** Links to this page in the other languages, or to their home page. Made by Layout */
+  otherLanguages?: { lang: Lang; name: string; href: string }[];
 }
 
-const { settings } = Astro.props;
+const { settings, otherLanguages = [] } = Astro.props;
+const { lang } = Astro.locals;
+const text = t(lang);
 const { siteTitle, logo, navigation, headerExtraLink, headerTagline, headerSearch } = settings ?? {};
 
 // GROQ returns null, not undefined, for empty fields, so a destructuring default wouldn't apply
@@ -27,8 +32,9 @@ const digits = stegaClean(settings?.phone)?.replace(/\D/g, "");
 const phoneLabel = settings?.phoneLabel || formatPhone(stegaClean(settings?.phone) ?? "");
 const extraLink = headerExtraLink?.title && headerExtraLink.url ? headerExtraLink : undefined;
 const showSearch = stegaClean(headerSearch) === true;
-const searchHeading = stegaClean(settings?.searchHeading) || "Looking for something?";
-const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search articles and pages...";
+const searchHeading = stegaClean(settings?.searchHeading) || text.searchHeading;
+const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || text.searchPlaceholder;
+const languageLinkClass = "text-base font-bold uppercase text-gray-800 no-underline transition-colors hover:text-blue-500";
 ---
 
 <header class="relative z-50 font-body">
@@ -51,7 +57,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
   {/* Main bar: logo, navigation, search, language link */}
   <div class="bg-white">
     <div class="mx-auto flex max-w-360 items-center gap-3 px-5 py-4 md:gap-8 md:px-10">
-      <a href="/" class="min-w-0 md:shrink-0" aria-label={stegaClean(siteTitle) ?? "Home"}>
+      <a href={homePath(lang)} class="min-w-0 md:shrink-0" aria-label={stegaClean(siteTitle) ?? text.home}>
         {
           logo?.asset ? (
             <img
@@ -59,7 +65,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
               {...fixedHeight(logo, 36)}
               width={logo.width}
               height={logo.height}
-              alt={stegaClean(siteTitle) ?? "Home"}
+              alt={stegaClean(siteTitle) ?? text.home}
             />
           ) : (
             <span class="text-xl font-bold uppercase text-gray-800">{siteTitle}</span>
@@ -67,7 +73,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
         }
       </a>
 
-      <nav aria-label="Main" class="ml-auto hidden lg:block">
+      <nav aria-label={text.mainNavigation} class="ml-auto hidden lg:block">
         <ul class="m-0 flex list-none items-center gap-8 p-0">
           {
             items.map((item) => (
@@ -122,7 +128,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
               type="button"
               class="search-toggle flex size-7 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
               aria-haspopup="dialog"
-              aria-label="Search"
+              aria-label={text.search}
             >
               <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="6.5" />
@@ -142,6 +148,15 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
             </a>
           )
         }
+        {/* The same page in the other language, named in that language */}
+        {
+          otherLanguages.map((other) => (
+            <a href={other.href} hreflang={other.lang} lang={other.lang} class={languageLinkClass}>
+              <span class="md:hidden">{other.lang}</span>
+              <span class="hidden md:inline">{other.name}</span>
+            </a>
+          ))
+        }
         {
           items.length > 0 && (
             <button
@@ -149,7 +164,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
               class="menu-toggle flex size-10 cursor-pointer items-center justify-center rounded border-0 bg-transparent p-0 text-gray-800 lg:hidden"
               aria-controls="mobile-menu"
               aria-expanded="false"
-              aria-label="Open menu"
+              aria-label={text.openMenu}
             >
               <svg class="menu-open size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M4 6h16M4 12h16M4 18h16" />
@@ -166,7 +181,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
     {/* Mobile menu: dropdowns become expandable sections */}
     {
       items.length > 0 && (
-        <nav id="mobile-menu" aria-label="Main" class="hidden border-t border-gray-200 bg-white lg:hidden">
+        <nav id="mobile-menu" aria-label={text.mainNavigation} class="hidden border-t border-gray-200 bg-white lg:hidden">
           <ul class="m-0 flex list-none flex-col p-0 px-5 py-2 md:px-10">
             {items.map((item) =>
               item.children.length > 0 ? (
@@ -182,7 +197,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
                       {href(item) && (
                         <li>
                           <a href={href(item)} {...linkTarget(item)} class="block py-2 text-base text-gray-800 no-underline hover:text-blue-500">
-                            All {item.title}
+                            {text.allOf(item.title ?? "")}
                           </a>
                         </li>
                       )}
@@ -239,7 +254,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
       <button
         type="button"
         class="search-close absolute right-5 top-5 flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-white/10 md:right-10 md:top-10"
-        aria-label="Close search"
+        aria-label={text.closeSearch}
       >
         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -260,7 +275,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
           <button
             type="submit"
             class="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
-            aria-label="Search"
+            aria-label={text.search}
           >
             <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -274,6 +289,8 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
 }
 
 <script>
+  import { pageText } from "../../utils/ui";
+
   document.addEventListener("click", (event) => {
     const target = event.target as Element | null;
     const search = document.getElementById("header-search") as HTMLDialogElement | null;
@@ -299,7 +316,7 @@ const searchPlaceholder = stegaClean(settings?.searchPlaceholder) || "Search art
     const open = toggle.getAttribute("aria-expanded") !== "true";
 
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.setAttribute("aria-label", open ? pageText().closeMenu : pageText().openMenu);
     toggle.querySelector(".menu-open")?.classList.toggle("hidden", open);
     toggle.querySelector(".menu-close")?.classList.toggle("hidden", !open);
     menu?.classList.toggle("hidden", !open);

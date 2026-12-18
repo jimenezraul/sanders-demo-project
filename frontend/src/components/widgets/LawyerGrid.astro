@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { docPath } from "../../utils/i18n";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import type { LawyerCard, LawyerCardsWidget } from "../../utils/sanity";
 
@@ -24,7 +25,7 @@ const focus = (photo: NonNullable<LawyerCard["photo"]>) =>
       {items.map((lawyer) => {
         const slug = stegaClean(lawyer.slug);
         const Wrapper = slug ? "a" : "div";
-        const link = slug ? { href: `/attorneys/${slug}` } : {};
+        const link = slug ? { href: docPath("lawyer", slug, lawyer.language) } : {};
         return (
           <li>
             <Wrapper {...link} class="group block no-underline">

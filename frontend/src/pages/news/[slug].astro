@@ -1,14 +1,20 @@
 ---
 import NewsTemplate from "../../components/templates/NewsTemplate.astro";
+import { toTranslations } from "../../utils/i18n";
 import { getNews } from "../../utils/sanity";
 
+// A news article: /news/<slug>, and /es/noticias/<slug> in Spanish.
+// src/pages/es/noticias/[slug].astro is a copy of this file
 const { slug } = Astro.params;
+const { lang, preview } = Astro.locals;
 
-const news = await getNews(slug!, Astro.locals.preview);
+const news = await getNews(slug!, lang, preview);
 
 if (!news) {
   return Astro.rewrite("/404");
 }
+
+Astro.locals.translations = toTranslations(news._translations);
 ---
 
 <NewsTemplate news={news} />

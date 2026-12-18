@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { HomeIcon } from '@sanity/icons'
+import {languageField} from '../../i18n'
 
 export default defineType({
     name: 'homePage',
@@ -11,6 +12,7 @@ export default defineType({
         { name: 'seo', title: 'SEO' },
     ],
     fields: [
+        languageField,
         defineField({
             name: 'title',
             title: 'Title',

@@ -1,5 +1,6 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
+import { docPath } from "../../utils/i18n";
 import { buildSrcSet, urlFor } from "../../utils/image";
 import type { PracticeAreaCard, PracticeAreaCardsWidget } from "../../utils/sanity";
 
@@ -38,7 +39,7 @@ const focus = (image: PracticeAreaCard["image"]) =>
       {items.map((item) => (
         <li>
           <a
-            href={`/${stegaClean(item.slug)}`}
+            href={docPath("practiceArea", item.slug, item.language)}
             class="group flex items-center justify-between gap-2.5 rounded border border-royal p-5 text-left font-display text-xl font-semibold leading-tight text-navy no-underline antialiased transition-colors duration-300 hover:bg-royal hover:text-white focus-visible:bg-royal focus-visible:text-white in-data-dark:border-white in-data-dark:text-white md:text-2xl xl:text-3xl"
           >
             {item.title}
@@ -76,7 +77,7 @@ const focus = (image: PracticeAreaCard["image"]) =>
           <li>
             {/* Photos are black and white, and turn to color on hover or keyboard focus */}
             <a
-              href={`/${stegaClean(item.slug)}`}
+              href={docPath("practiceArea", item.slug, item.language)}
               class="group flex h-full flex-col bg-accent from-royal to-accent text-center text-white no-underline hover:bg-linear-135 focus-visible:bg-linear-135"
             >
               <div class="relative h-42.5 overflow-hidden bg-gray-600 md:h-112.5">

@@ -1,10 +1,12 @@
 import { defineField, defineType } from 'sanity'
+import {languageField} from '../../i18n'
 
 export default defineType({
     name: 'caseResult',
     title: 'Case Result',
     type: 'document',
     fields: [
+        languageField,
         defineField({
             name: 'title',
             title: 'Title',

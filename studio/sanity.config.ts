@@ -2,11 +2,13 @@ import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {codeInput} from '@sanity/code-input'
+import {documentInternationalization} from '@sanity/document-internationalization'
 import {defineDocuments, defineLocations, presentationTool} from 'sanity/presentation'
 import {schemaTypes} from './src/schemaTypes'
 import {structure} from './src/structure'
 import {OpenPreviewButton} from './src/components/OpenPreviewButton'
-import {previewTypes} from './src/utils/preview-path'
+import {getListingPath, getPreviewPath, languagePrefix, previewTypes} from './src/utils/preview-path'
+import {defaultLanguage, languages, languageOf, routeSegments, translatedTypes} from './src/i18n'
 
 // Environment variables for project configuration
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || 'your-projectID'
@@ -14,6 +16,55 @@ const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
 
 // Presentation Preview URL
 const previewUrl = process.env.SANITY_STUDIO_PREVIEW_URL || 'http://localhost:4321'
+
+// Singletons: one document per language, opened from the Structure, never created from the + menu
+const singletonTypes = ['homePage', 'settings']
+
+// Maps the URLs of one language to its documents. English URLs have no prefix
+const routesForLanguage = (language: string) => {
+  const prefix = languagePrefix(language)
+  const inLanguage = `${languageOf} == "${language}"`
+  const routes = [
+    ...Object.entries(routeSegments).map(([type, segments]) => ({
+      route: `${prefix}/${segments[language]}/:slug`,
+      filter: ({params}: {params: Record<string, string>}) =>
+        `_type == "${type}" && slug.current == "${params.slug}" && ${inLanguage}`,
+    })),
+    {
+      route: prefix || '/',
+      filter: () => `_type == "homePage" && ${inLanguage}`,
+    },
+  ]
+  return {
+    routes,
+    page: {
+      route: `${prefix}/:slug`,
+      filter: ({params}: {params: Record<string, string>}) =>
+        `_type in ["page", "practiceArea"] && slug.current == "${params.slug}" && ${inLanguage}`,
+    },
+  }
+}
+
+const otherLanguages = languages.filter((language) => language.id !== defaultLanguage)
+const english = routesForLanguage(defaultLanguage)
+const translated = otherLanguages.map((language) => routesForLanguage(language.id))
+
+// A document's own page, then its listing (like /attorneys) when it has one
+const pageLocations = (type: string) =>
+  defineLocations({
+    select: {title: 'title', name: 'name', slug: 'slug.current', language: 'language'},
+    resolve: (doc) => {
+      const href = getPreviewPath(type, doc?.slug, doc?.language)
+      if (!href) return {locations: []}
+      const listing = getListingPath(type, doc?.language)
+      return {
+        locations: [
+          {title: doc?.title || doc?.name || 'Untitled', href},
+          ...(listing ? [{title: listing, href: listing}] : []),
+        ],
+      }
+    },
+  })
 
 export default defineConfig({
   name: 'sanity-template-astro-clean',
@@ -30,77 +81,36 @@ export default defineConfig({
       },
       resolve: {
         // Maps a URL in the preview to the corresponding Sanity document,
-        // so opening /post/my-slug in Presentation opens that post in the sidebar.
+        // so opening /news/my-slug in Presentation opens that article in the sidebar.
+        // The more specific routes come first: /es/... before /:slug
         mainDocuments: defineDocuments([
           {
             route: '/post/:slug',
             filter: ({params}) => `_type == "post" && slug.current == "${params.slug}"`,
           },
-          {
-            route: '/attorneys/:slug',
-            filter: ({params}) => `_type == "lawyer" && slug.current == "${params.slug}"`,
-          },
-          {
-            route: '/news/:slug',
-            filter: ({params}) => `_type == "news" && slug.current == "${params.slug}"`,
-          },
-          {
-            route: '/',
-            filter: () => `_type == "homePage" && _id == "homePage"`,
-          },
+          ...translated.flatMap((language) => [...language.routes, language.page]),
+          ...english.routes,
           {
             // The UI kit is built in code, so it has no document. Must stay above /:slug
             route: '/ui-kit',
             resolve: () => undefined,
           },
-          {
-            route: '/:slug',
-            filter: ({params}) => `_type in ["page", "practiceArea"] && slug.current == "${params.slug}"`,
-          },
+          english.page,
         ]),
-        // Maps page and post documents to their preview URLs,
+        // Maps documents to their preview URLs,
         // so editors can jump straight to the preview from the Studio.
         locations: {
           homePage: defineLocations({
-            message: 'This document is used to render the home page',
-            locations: [{title: 'Home', href: '/'}],
-          }),
-          page: defineLocations({
-            select: {title: 'title', slug: 'slug.current'},
+            select: {language: 'language'},
             resolve: (doc) => ({
-              locations: doc?.slug
-                ? [{title: doc?.title || 'Untitled', href: doc.slug === '/' ? '/' : `/${doc.slug}`}]
-                : [],
+              message: 'This document is used to render the home page',
+              locations: [{title: 'Home', href: getPreviewPath('homePage', undefined, doc?.language)!}],
             }),
           }),
-          practiceArea: defineLocations({
-            select: {title: 'title', slug: 'slug.current'},
-            resolve: (doc) => ({
-              locations: doc?.slug ? [{title: doc?.title || 'Untitled', href: `/${doc.slug}`}] : [],
-            }),
-          }),
-          lawyer: defineLocations({
-            select: {name: 'name', slug: 'slug.current'},
-            resolve: (doc) => ({
-              locations: doc?.slug
-                ? [
-                    {title: doc?.name || 'Untitled', href: `/attorneys/${doc.slug}`},
-                    {title: 'Attorneys', href: '/attorneys'},
-                  ]
-                : [],
-            }),
-          }),
-          news: defineLocations({
-            select: {title: 'title', slug: 'slug.current'},
-            resolve: (doc) => ({
-              locations: doc?.slug
-                ? [
-                    {title: doc?.title || 'Untitled', href: `/news/${doc.slug}`},
-                    {title: 'News', href: '/news'},
-                  ]
-                : [],
-            }),
-          }),
+          page: pageLocations('page'),
+          practiceArea: pageLocations('practiceArea'),
+          lawyer: pageLocations('lawyer'),
+          news: pageLocations('news'),
           post: defineLocations({
             select: {title: 'title', slug: 'slug.current'},
             resolve: (doc) => ({
@@ -112,6 +122,11 @@ export default defineConfig({
         },
       },
     }),
+    // Adds the Translations button: makes a linked copy of a document in another language
+    documentInternationalization({
+      supportedLanguages: languages,
+      schemaTypes: translatedTypes,
+    }),
     visionTool(),
     codeInput(),
   ],
@@ -120,5 +135,15 @@ export default defineConfig({
     // Sanity's only slot for a custom button in the document header
     unstable_languageFilter: (prev, {schemaType}) =>
       previewTypes.includes(schemaType) ? [...prev, OpenPreviewButton] : prev,
+    // The + menu only offers documents with a language ("English Page", "Español Page"),
+    // and no singletons: those are opened from the Structure
+    newDocumentOptions: (prev, {creationContext}) =>
+      creationContext.type === 'global'
+        ? prev.filter(
+            ({templateId}) =>
+              !translatedTypes.includes(templateId) &&
+              !singletonTypes.some((type) => templateId.startsWith(`${type}-`)),
+          )
+        : prev,
   },
 })

@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import avatar from "../../assets/youtube-channel.webp";
+import { t } from "../../utils/i18n";
 import { getYouTubeDetails } from "../../utils/youtube";
 
 interface Props {
@@ -13,7 +14,8 @@ interface Props {
   class?: string;
 }
 
-const { url, title = "Video", poster, class: className } = Astro.props;
+const text = t(Astro.locals.lang);
+const { url, title = text.video, poster, class: className } = Astro.props;
 
 const youtubeId = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
 const vimeoId = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
@@ -64,7 +66,7 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
         rel="noopener noreferrer"
         class="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-4 py-2 text-sm font-medium text-white no-underline hover:bg-black/80"
       >
-        Watch on
+        {text.watchOn}
         <svg viewBox="0 0 68 48" class="h-3.5 w-5" aria-hidden="true">
           <rect width="68" height="48" rx="12" fill="#fff" />
           <path d="M45 24 27 14v20Z" />

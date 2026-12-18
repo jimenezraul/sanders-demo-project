@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType, type PreviewValue} from 'sanity'
 import {PanelRightIcon} from '@sanity/icons'
+import {sameLanguageFilter} from '../../i18n'
 
 export default defineType({
   name: 'practiceAreaCards',
@@ -41,7 +42,7 @@ export default defineType({
       type: 'array',
       description:
         'Pick the practice areas to show, in this order. They use the Short Title, and cards also use the Card Image.',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'practiceArea'}]})],
+      of: [defineArrayMember({type: 'reference', to: [{type: 'practiceArea'}], options: {filter: sameLanguageFilter}})],
       validation: (rule) => rule.required().min(1).unique(),
     }),
   ],

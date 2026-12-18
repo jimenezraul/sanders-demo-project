@@ -1,14 +1,20 @@
 ---
 import LawyerTemplate from "../../components/templates/LawyerTemplate.astro";
+import { toTranslations } from "../../utils/i18n";
 import { getLawyer } from "../../utils/sanity";
 
+// A lawyer's page: /attorneys/<slug>, and /es/abogados/<slug> in Spanish.
+// src/pages/es/abogados/[slug].astro is a copy of this file
 const { slug } = Astro.params;
+const { lang, preview } = Astro.locals;
 
-const lawyer = await getLawyer(slug!, Astro.locals.preview);
+const lawyer = await getLawyer(slug!, lang, preview);
 
 if (!lawyer) {
   return Astro.rewrite("/404");
 }
+
+Astro.locals.translations = toTranslations(lawyer._translations);
 ---
 
 <LawyerTemplate lawyer={lawyer} />

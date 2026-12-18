@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {PhoneInput, phoneRule} from '../../components/PhoneInput'
+import {isUniqueInLanguage, languageField, sameLanguageFilter} from '../../i18n'
 
 export default defineType({
   name: 'lawyer',
@@ -19,6 +20,7 @@ export default defineType({
     },
   ],
   fields: [
+    languageField,
     defineField({
       name: 'name',
       title: 'Name',
@@ -40,6 +42,7 @@ export default defineType({
       options: {
         source: 'name',
         maxLength: 96,
+        isUnique: isUniqueInLanguage,
       },
     }),
     defineField({
@@ -76,7 +79,7 @@ export default defineType({
       title: 'Practice Areas',
       type: 'array',
       group: 'credentials',
-      of: [{type: 'reference', to: [{type: 'practiceArea'}]}],
+      of: [{type: 'reference', to: [{type: 'practiceArea'}], options: {filter: sameLanguageFilter}}],
     }),
     defineField({
       name: 'education',

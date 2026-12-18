@@ -25,7 +25,9 @@ const columnBackground = (section?: Section) =>
     : undefined;
 
 const breadcrumbsVariant = (section?: Section) =>
-  section?._type === "breadcrumbsSection" ? (stegaClean(section.variant) ?? "feature") : undefined;
+  section?._type === "breadcrumbsSection"
+    ? (stegaClean(section.variant) ?? "feature")
+    : undefined;
 
 // A full button or Person Banner at the edge of a section needs space below it
 const endsFlush = (section?: Section) =>
@@ -33,7 +35,10 @@ const endsFlush = (section?: Section) =>
   Boolean(
     section.content?.some(
       (item) =>
-        item._type === "personBanner" || (item._type === "buttonWidget" && "align" in item && stegaClean(item.align) === "full"),
+        item._type === "personBanner" ||
+        (item._type === "buttonWidget" &&
+          "align" in item &&
+          stegaClean(item.align) === "full"),
     ),
   );
 ---
@@ -52,9 +57,21 @@ const endsFlush = (section?: Section) =>
       case "breadcrumbsSection":
         return <BreadcrumbsSection section={section} />;
       case "oneColumn":
-        return <OneColumn section={section} breadcrumbsAbove={breadcrumbsVariant(all[index - 1])} />;
+        return (
+          <OneColumn
+            section={section}
+            breadcrumbsAbove={breadcrumbsVariant(all[index - 1])}
+          />
+        );
       case "twoColumn":
-        return <TwoColumn section={section} continues={columnBackground(section) === columnBackground(all[index - 1])} />;
+        return (
+          <TwoColumn
+            section={section}
+            continues={
+              columnBackground(section) === columnBackground(all[index - 1])
+            }
+          />
+        );
       case "dividerSection":
         return <DividerSection section={section} />;
       case "recentNews":
@@ -62,8 +79,8 @@ const endsFlush = (section?: Section) =>
           <RecentNews
             section={section}
             continues={
-              (stegaClean(section.variant) ?? "feature") === columnBackground(all[index - 1]) &&
-              !endsFlush(all[index - 1])
+              (stegaClean(section.variant) ?? "feature") ===
+                columnBackground(all[index - 1]) && !endsFlush(all[index - 1])
             }
           />
         );

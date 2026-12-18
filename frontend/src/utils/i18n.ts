@@ -1,0 +1,93 @@
+import { stegaClean } from "@sanity/client/stega";
+import { ui, type Lang, type UiText } from "./ui";
+
+export type { Lang };
+
+// The site's languages. English is the default and has no prefix in the URL; the others are
+// served under /<lang>, like /es/about. Keep in step with studio/src/i18n.ts
+export const languages: Record<Lang, { name: string; locale: string }> = {
+  en: { name: "English", locale: "en-US" },
+  es: { name: "Español", locale: "es-US" },
+};
+
+export const defaultLang: Lang = "en";
+
+export const langs = Object.keys(languages) as Lang[];
+
+export function isLang(value: unknown): value is Lang {
+  return typeof value === "string" && value in languages;
+}
+
+/** A language from Sanity, which can be empty for documents saved before translations */
+export function toLang(value: unknown): Lang {
+  const lang = stegaClean(value);
+  return isLang(lang) ? lang : defaultLang;
+}
+
+/** The language of a URL: /es/about is Spanish, everything else English */
+export function langFromPath(pathname: string): Lang {
+  const first = pathname.split("/")[1];
+  return isLang(first) && first !== defaultLang ? first : defaultLang;
+}
+
+/** The fixed text of the site in a language */
+export function t(lang: Lang): UiText {
+  return ui[lang];
+}
+
+/** "/es" for Spanish, "" for English */
+export function langPrefix(lang: Lang): string {
+  return lang === defaultLang ? "" : `/${lang}`;
+}
+
+/** The home page of a language: "/" or "/es" */
+export function homePath(lang: Lang): string {
+  return langPrefix(lang) || "/";
+}
+
+// The URL segment of each document type with one, per language:
+// /attorneys/jane-doe in English is /es/abogados/jane-doe in Spanish
+const routeSegments = {
+  lawyer: { en: "attorneys", es: "abogados" },
+  news: { en: "news", es: "noticias" },
+} satisfies Record<string, Record<Lang, string>>;
+
+export type ListingType = keyof typeof routeSegments;
+
+/** The listing page of a type: /attorneys, /es/abogados */
+export function listingPath(type: ListingType, lang: Lang): string {
+  return `${langPrefix(lang)}/${routeSegments[type][lang]}`;
+}
+
+/**
+ * The URL of a document on the site, in its own language:
+ * docPath("news", "my-article", "es") is /es/noticias/my-article
+ */
+export function docPath(type: string, slug: string | null | undefined, language?: unknown): string {
+  const lang = toLang(language);
+  const cleanSlug = stegaClean(slug);
+  if (type === "homePage" || !cleanSlug || cleanSlug === "/") return homePath(lang);
+  if (type in routeSegments) return `${listingPath(type as ListingType, lang)}/${cleanSlug}`;
+  return `${langPrefix(lang)}/${cleanSlug}`;
+}
+
+/** A version of the current page in another language, for the language switcher and hreflang */
+export interface Translation {
+  lang: Lang;
+  href: string;
+}
+
+/**
+ * The translations of a document, from its `_translations` (see translationsProjection).
+ * Leaves out the ones without a URL yet, like a draft without a slug
+ */
+export function toTranslations(
+  docs: ({ _type?: string; language?: string | null; slug?: string | null } | null)[] | null | undefined,
+): Translation[] {
+  return (docs ?? []).flatMap((doc) => {
+    if (!doc?._type) return [];
+    const type = stegaClean(doc._type);
+    if (type !== "homePage" && !doc.slug) return [];
+    return [{ lang: toLang(doc.language), href: docPath(type, doc.slug, doc.language) }];
+  });
+}

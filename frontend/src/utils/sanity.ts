@@ -2,6 +2,7 @@ import { sanityClient } from "sanity:client";
 import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import groq from "groq";
+import type { Lang } from "./i18n";
 import type { SampleIds } from "./ui-kit";
 
 const token = import.meta.env.SANITY_API_READ_TOKEN;
@@ -16,6 +17,21 @@ async function loadQuery<T>(preview: boolean, query: string, params: Record<stri
     ...(preview ? { token, stega: true } : { stega: false }),
   });
 }
+
+// Translated documents (pages, practice areas, news, lawyers, settings) have one document per
+// language, linked by the Translations button in the Studio. Queries get the language of the page
+// as $lang. Documents saved before translations have no language, and count as English
+const inLang = `coalesce(language, "en") == $lang`;
+
+// The Settings in the page's language, or the English ones while they aren't translated
+const settingsDoc = `coalesce(
+  *[_type == "settings" && language == $lang][0],
+  *[_type == "settings" && coalesce(language, "en") == "en"][0]
+)`;
+
+// The same document in the other languages, for the language switcher. Includes the document itself
+const translationsProjection = `"_translations": *[_type == "translation.metadata" && references(^._id)][0]
+  .translations[].value->{ _type, language, "slug": slug.current }`;
 
 // Shared image projection — dereferences asset to include dimensions and LQIP
 const imageProjection = `{
@@ -52,6 +68,7 @@ export async function getPost(slug: string, preview: boolean): Promise<Post> {
 
 const lawyerCardProjection = `{
   _id,
+  language,
   name,
   role,
   "slug": slug.current,
@@ -60,6 +77,7 @@ const lawyerCardProjection = `{
 
 const practiceAreaCardProjection = `{
   _id,
+  language,
   "title": coalesce(shortTitle, title),
   "slug": slug.current,
   "image": select(
@@ -68,21 +86,33 @@ const practiceAreaCardProjection = `{
   )
 }`;
 
-const testimonialCardProjection = `{ _id, name, title, reviewText }`;
+// Testimonials and case results are listed from the English ones, and each shows its
+// translation in the page's language when there is one, or the English one until then.
+// So a Spanish page with picked English testimonials shows their Spanish versions
+const inPageLanguage = `coalesce(
+  *[_type == "translation.metadata" && references(^._id)][0].translations[language == $lang][0].value->,
+  @
+)`;
+const isEnglish = `coalesce(language, "en") == "en"`;
+
+const testimonialCardProjection = `{ ...${inPageLanguage}{ _id, name, title, reviewText } }`;
 
 const caseResultCardProjection = `{
-  _id,
-  title,
-  amount,
-  resultType,
-  shortDescription,
-  description
+  ...${inPageLanguage}{
+    _id,
+    title,
+    amount,
+    resultType,
+    shortDescription,
+    description
+  }
 }`;
 
 // The date is the one Sanity saves when the article is created. Older articles keep the
 // publish date they were imported with
 const newsCardProjection = `{
   _id,
+  language,
   title,
   "slug": slug.current,
   "publishedAt": coalesce(publishedAt, _createdAt),
@@ -103,7 +133,7 @@ const richTextItemProjection = `
   markDefs[] {
     ...,
     _type == "link" && linkType == "phone" => {
-      "href": "tel:" + *[_type == "settings"][0].phone
+      "href": "tel:" + ${settingsDoc}.phone
     }
   },
   _type == "imageWidget" => {
@@ -123,27 +153,27 @@ const richTextItemProjection = `
     poster ${imageProjection}
   },
   _type == "buttonWidget" && linkType == "phone" => {
-    "url": "tel:" + *[_type == "settings"][0].phone
+    "url": "tel:" + ${settingsDoc}.phone
   },
   _type == "caseResultsCarousel" => {
     "items": select(
       count(results) > 0 => results[]->${caseResultCardProjection},
-      *[_type == "caseResult" && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
+      *[_type == "caseResult" && ${isEnglish} && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
         | order(order asc)[0...24] ${caseResultCardProjection}
     )
   },
   _type == "newsCards" => {
-    "items": *[_type == "news" && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
+    "items": *[_type == "news" && ${inLang} && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
       | order(coalesce(publishedAt, _createdAt) desc)[0...100] ${newsCardProjection}
   },
   _type == "newsFilter" => {
-    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && defined(slug.current)].category._ref]
+    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && ${inLang} && defined(slug.current)].category._ref]
       | order(title asc) { _id, title, "slug": slug.current }
   },
   _type == "lawyerCards" => {
     "items": select(
       count(lawyers) > 0 => lawyers[]->${lawyerCardProjection},
-      *[_type == "lawyer"] | order(order asc) ${lawyerCardProjection}
+      *[_type == "lawyer" && ${inLang}] | order(order asc) ${lawyerCardProjection}
     )
   },
   _type == "locationCards" => {
@@ -159,7 +189,7 @@ const richTextItemProjection = `
   _type == "testimonialCarousel" => {
     "items": select(
       count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
-      *[_type == "testimonial"] | order(_createdAt desc)[0...100] ${testimonialCardProjection}
+      *[_type == "testimonial" && ${isEnglish}] | order(_createdAt desc)[0...100] ${testimonialCardProjection}
     )
   }
 `;
@@ -176,19 +206,19 @@ const richTextProjection = `{
 const sectionsProjection = `{
   ...,
   _type == "caseReview" => {
-    "phone": *[_type == "settings"][0].phone,
-    "phoneLabel": *[_type == "settings"][0].phoneLabel
+    "phone": ${settingsDoc}.phone,
+    "phoneLabel": ${settingsDoc}.phoneLabel
   },
   _type == "caseResults" => {
     "items": select(
       count(results) > 0 => results[]->${caseResultCardProjection},
-      *[_type == "caseResult" && defined(amount)] | order(order asc)[0...3] ${caseResultCardProjection}
+      *[_type == "caseResult" && ${isEnglish} && defined(amount)] | order(order asc)[0...3] ${caseResultCardProjection}
     )
   },
   _type == "recentNews" => {
     "items": select(
       count(news) > 0 => news[]->${newsCardProjection},
-      *[_type == "news"] | order(coalesce(publishedAt, _createdAt) desc)[0...3] ${newsCardProjection}
+      *[_type == "news" && ${inLang} && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc)[0...3] ${newsCardProjection}
     )
   },
   _type == "hero" => {
@@ -198,7 +228,7 @@ const sectionsProjection = `{
       ...,
       photo ${imageProjection}
     },
-    "badges": select(badges == true => *[_type == "settings"][0].badges[] ${imageProjection}),
+    "badges": select(badges == true => ${settingsDoc}.badges[] ${imageProjection}),
     "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
   },
   _type == "twoColumn" => {
@@ -212,13 +242,14 @@ const sectionsProjection = `{
     icon ${imageProjection},
     image ${imageProjection},
     mobileImage ${imageProjection},
-    "phone": select(showPhone == true => *[_type == "settings"][0].phone)
+    "phone": select(showPhone == true => ${settingsDoc}.phone)
   }
 }`;
 
 // Shared projection for page-builder documents (page and homePage)
 const pageProjection = `{
   ...,
+  ${translationsProjection},
   sections[] ${sectionsProjection},
   seo {
     ...,
@@ -226,35 +257,40 @@ const pageProjection = `{
   }
 }`;
 
-export async function getPage(slug: string, preview: boolean): Promise<Page | null> {
+export async function getPage(slug: string, lang: Lang, preview: boolean): Promise<Page | null> {
   return loadQuery<Page | null>(
     preview,
-    groq`*[_type == "page" && slug.current == $slug][0] ${pageProjection}`,
-    { slug },
+    groq`*[_type == "page" && slug.current == $slug && ${inLang}][0] ${pageProjection}`,
+    { slug, lang },
   );
 }
 
-const homeCaseReview = `*[_id == "homePage"][0].sections[_type == "caseReview"][0] {
+// The form of the home page in the page's language, or of the English one
+const homeCaseReview = `coalesce(
+  *[_type == "homePage" && language == $lang][0].sections[_type == "caseReview"][0],
+  *[_type == "homePage" && coalesce(language, "en") == "en"][0].sections[_type == "caseReview"][0]
+) {
   ...,
-  "phone": *[_type == "settings"][0].phone,
-  "phoneLabel": *[_type == "settings"][0].phoneLabel
+  "phone": ${settingsDoc}.phone,
+  "phoneLabel": ${settingsDoc}.phoneLabel
 }`;
 
 // A lawyer's page. Testimonials are the picked ones, or the newest when none are picked, and
 // the case review form is the one from the home page, so it's only edited in one place
-export async function getLawyer(slug: string, preview: boolean): Promise<Lawyer | null> {
+export async function getLawyer(slug: string, lang: Lang, preview: boolean): Promise<Lawyer | null> {
   return loadQuery<Lawyer | null>(
     preview,
-    groq`*[_type == "lawyer" && slug.current == $slug][0] {
+    groq`*[_type == "lawyer" && slug.current == $slug && ${inLang}][0] {
       ...,
+      ${translationsProjection},
       "slug": slug.current,
       photo ${imageProjection},
       bio[] ${richTextProjection},
       office->{ _id, title, street, city, state, zip },
-      "practiceAreas": practiceAreas[]->{ _id, "title": coalesce(shortTitle, title), "slug": slug.current },
+      "practiceAreas": practiceAreas[]->{ _id, language, "title": coalesce(shortTitle, title), "slug": slug.current },
       "testimonials": select(
         count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
-        *[_type == "testimonial"] | order(_createdAt desc)[0...6] ${testimonialCardProjection}
+        *[_type == "testimonial" && ${isEnglish}] | order(_createdAt desc)[0...6] ${testimonialCardProjection}
       ),
       "caseReview": ${homeCaseReview},
       seo {
@@ -262,56 +298,58 @@ export async function getLawyer(slug: string, preview: boolean): Promise<Lawyer 
         ogImage ${imageProjection}
       }
     }`,
-    { slug },
+    { slug, lang },
   );
 }
 
 // A practice area's page. The case review form is the one from the home page
-export async function getPracticeArea(slug: string, preview: boolean): Promise<PracticeArea | null> {
+export async function getPracticeArea(slug: string, lang: Lang, preview: boolean): Promise<PracticeArea | null> {
   return loadQuery<PracticeArea | null>(
     preview,
-    groq`*[_type == "practiceArea" && slug.current == $slug][0] {
+    groq`*[_type == "practiceArea" && slug.current == $slug && ${inLang}][0] {
       _id,
       _type,
+      ${translationsProjection},
       title,
       intro[] ${richTextProjection},
       mainImage ${imageProjection},
-      parent->{ "title": coalesce(shortTitle, title), "slug": slug.current },
+      parent->{ language, "title": coalesce(shortTitle, title), "slug": slug.current },
       "reviewedBy": coalesce(
-        reviewedBy->{ name, "slug": slug.current },
-        *[_type == "settings"][0].defaultReviewer->{ name, "slug": slug.current }
+        reviewedBy->{ language, name, "slug": slug.current },
+        ${settingsDoc}.defaultReviewer->{ language, name, "slug": slug.current }
       ),
       _updatedAt,
       body[] ${richTextProjection},
       extraSections[] ${sectionsProjection},
       office->{ _id, title, street, city, state, zip, mapUrl },
-      "relatedPracticeAreas": relatedPracticeAreas[]->{ _id, title, "slug": slug.current },
+      "relatedPracticeAreas": relatedPracticeAreas[]->{ _id, language, title, "slug": slug.current },
       "caseReview": ${homeCaseReview},
       seo {
         ...,
         ogImage ${imageProjection}
       }
     }`,
-    { slug },
+    { slug, lang },
   );
 }
 
 // A news article's page, with the 3 newest other articles. The case review form is the one from
 // the home page
-export async function getNews(slug: string, preview: boolean): Promise<News | null> {
+export async function getNews(slug: string, lang: Lang, preview: boolean): Promise<News | null> {
   return loadQuery<News | null>(
     preview,
-    groq`*[_type == "news" && slug.current == $slug][0] {
+    groq`*[_type == "news" && slug.current == $slug && ${inLang}][0] {
       _id,
       _type,
+      ${translationsProjection},
       _updatedAt,
       title,
       "publishedAt": coalesce(publishedAt, _createdAt),
       category->{ title, "slug": slug.current },
       mainImage ${imageProjection},
       body[] ${richTextProjection},
-      "socialLinks": *[_type == "settings"][0].socialLinks,
-      "recentPosts": *[_type == "news" && defined(slug.current) && slug.current != $slug]
+      "socialLinks": ${settingsDoc}.socialLinks,
+      "recentPosts": *[_type == "news" && ${inLang} && defined(slug.current) && slug.current != $slug]
         | order(coalesce(publishedAt, _createdAt) desc)[0...3] ${newsCardProjection},
       "caseReview": ${homeCaseReview},
       seo {
@@ -319,47 +357,61 @@ export async function getNews(slug: string, preview: boolean): Promise<News | nu
         ogImage ${imageProjection}
       }
     }`,
-    { slug },
+    { slug, lang },
   );
 }
 
-// The home page is a singleton document with the fixed ID "homePage"
-export async function getHomePage(preview: boolean): Promise<HomePage | null> {
+// The home page of a language. The English one has the fixed ID "homePage", the others are
+// its translations
+export async function getHomePage(lang: Lang, preview: boolean): Promise<HomePage | null> {
   return loadQuery<HomePage | null>(
     preview,
-    groq`*[_type == "homePage" && _id == "homePage"][0] ${pageProjection}`,
+    groq`coalesce(
+      *[_id == "homePage" && ${inLang}][0],
+      *[_type == "homePage" && ${inLang}][0]
+    ) ${pageProjection}`,
+    { lang },
   );
 }
 
 // For /ui-kit: a few real documents for the widgets that show picked ones
+// The UI kit is in English
 export async function getSampleIds(preview: boolean): Promise<SampleIds> {
   return loadQuery<SampleIds>(
     preview,
     groq`{
-      "practiceAreas": *[_type == "practiceArea"] | order(title asc)[0...4]._id,
-      "lawyers": *[_type == "lawyer"] | order(order asc)[0...8]._id,
-      "testimonials": *[_type == "testimonial"] | order(_createdAt desc)[0...6]._id
+      "practiceAreas": *[_type == "practiceArea" && ${inLang}] | order(title asc)[0...4]._id,
+      "lawyers": *[_type == "lawyer" && ${inLang}] | order(order asc)[0...8]._id,
+      "testimonials": *[_type == "testimonial" && ${isEnglish}] | order(_createdAt desc)[0...6]._id
     }`,
+    { lang: "en" },
   );
 }
 
 // For /ui-kit: runs sample sections through the same query as a page
 export async function getSampleSections(sections: object[], preview: boolean): Promise<Section[]> {
-  return loadQuery<Section[]>(preview, groq`$sections[] ${sectionsProjection}`, { sections });
+  return loadQuery<Section[]>(preview, groq`$sections[] ${sectionsProjection}`, { sections, lang: "en" });
 }
 
-// Menu links. A picked page becomes its current URL, and is empty when the page isn't published
+// Menu links. A picked page becomes its current URL, in its language (/about, /es/about),
+// and is empty when the page isn't published
 const navigationLinkFields = `
   _key,
   title,
-  "url": select(linkType == "page" => "/" + page->slug.current, url)
+  "url": select(
+    linkType == "page" => select(
+      coalesce(page->language, "en") == "en" => "/",
+      "/" + page->language + "/"
+    ) + page->slug.current,
+    url
+  )
 `;
 
-// Site-wide header and footer data from the Settings singleton
-export async function getSettings(preview: boolean): Promise<Settings | null> {
+// Site-wide header and footer data from the Settings of the page's language
+export async function getSettings(lang: Lang, preview: boolean): Promise<Settings | null> {
   return loadQuery<Settings | null>(
     preview,
-    groq`*[_type == "settings"][0] {
+    groq`${settingsDoc} {
       siteTitle,
       logo ${imageProjection},
       phone,
@@ -380,6 +432,7 @@ export async function getSettings(preview: boolean): Promise<Settings | null> {
       footerCopyright,
       footerLegalLinks[] { ${navigationLinkFields} }
     }`,
+    { lang },
   );
 }
 
@@ -392,6 +445,18 @@ export interface NavigationLink {
 export interface NavigationItem extends NavigationLink {
   /** Links shown in a dropdown under this item */
   children?: NavigationLink[] | null;
+}
+
+/** A document in one language, from `_translations`. See toTranslations in i18n.ts */
+export interface TranslationRef {
+  _type?: string;
+  language?: string | null;
+  slug?: string | null;
+}
+
+/** A linked document in its own language. Empty for documents saved before translations */
+interface InLanguage {
+  language?: string | null;
 }
 
 export interface Settings {
@@ -616,7 +681,7 @@ export interface CaseResultsCarouselWidget {
   items?: (CaseResultCard | null)[] | null;
 }
 
-export interface LawyerCard {
+export interface LawyerCard extends InLanguage {
   _id: string;
   name?: string;
   role?: string;
@@ -638,10 +703,11 @@ export interface Lawyer extends LawyerCard {
   phoneExtension?: string;
   fax?: string;
   email?: string;
-  practiceAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
+  practiceAreas?: ({ _id: string; title?: string; slug?: string } & InLanguage | null)[] | null;
   testimonials?: (TestimonialCard | null)[] | null;
   caseReview?: CaseReviewSection | null;
   seo?: Seo;
+  _translations?: (TranslationRef | null)[] | null;
 }
 
 /** A practice area's own page */
@@ -651,18 +717,19 @@ export interface PracticeArea {
   title?: string;
   intro?: RichTextValue | null;
   mainImage?: SanityImage | null;
-  parent?: { title?: string; slug?: string } | null;
+  parent?: ({ title?: string; slug?: string } & InLanguage) | null;
   /** The picked lawyer, or the Default Reviewer from Settings */
-  reviewedBy?: { name?: string; slug?: string } | null;
+  reviewedBy?: ({ name?: string; slug?: string } & InLanguage) | null;
   _updatedAt: string;
   body?: RichTextValue | null;
   /** Limited in the Studio to One Column, Two Column, Case Results and Recent News */
   extraSections?: Section[] | null;
   office?: Office | null;
   /** Deleted practice areas come back as null */
-  relatedPracticeAreas?: ({ _id: string; title?: string; slug?: string } | null)[] | null;
+  relatedPracticeAreas?: ({ _id: string; title?: string; slug?: string } & InLanguage | null)[] | null;
   caseReview?: CaseReviewSection | null;
   seo?: Seo;
+  _translations?: (TranslationRef | null)[] | null;
 }
 
 /** A news article's own page */
@@ -681,6 +748,7 @@ export interface News {
   recentPosts?: NewsCard[] | null;
   caseReview?: CaseReviewSection | null;
   seo?: Seo;
+  _translations?: (TranslationRef | null)[] | null;
 }
 
 export interface LawyerCardsWidget {
@@ -704,7 +772,7 @@ export interface LocationCardsWidget {
   buttonUrl?: string;
 }
 
-export interface PracticeAreaCard {
+export interface PracticeAreaCard extends InLanguage {
   _id: string;
   /** The Short Title, or the Title when there is none */
   title: string;
@@ -794,7 +862,7 @@ export interface TwoColumnSection {
   rightColumn?: RichTextValue | null;
 }
 
-export interface NewsCard {
+export interface NewsCard extends InLanguage {
   _id: string;
   title: string;
   slug: string;
@@ -882,6 +950,7 @@ export interface Page {
   slug: Slug;
   sections?: Section[];
   seo?: Seo;
+  _translations?: (TranslationRef | null)[] | null;
 }
 
 export interface HomePage {
@@ -890,4 +959,5 @@ export interface HomePage {
   title?: string;
   sections?: Section[];
   seo?: Seo;
+  _translations?: (TranslationRef | null)[] | null;
 }
