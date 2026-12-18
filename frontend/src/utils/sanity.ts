@@ -979,11 +979,8 @@ export interface RecentNewsSection {
 export interface CaseReviewSection {
   _type: "caseReview";
   _key: string;
-  eyebrow?: string;
-  heading?: string;
-  text?: string;
-  consentText?: string;
-  buttonLabel?: string;
+  /** Only for the Studio. The text of the form is in the code */
+  name?: string;
   /** From Settings, shown when the form can't be sent */
   phone?: string | null;
   phoneLabel?: string | null;

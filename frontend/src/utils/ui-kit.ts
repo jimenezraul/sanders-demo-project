@@ -274,9 +274,7 @@ export function getGroups(ids: SampleIds): Group[] {
       examples: [{
         title: "Default",
         sections: [{
-          _type: "caseReview", eyebrow: "Get a Free Case Review", heading: "Don’t Pay Unless You Win", text: noWinNoFee.text,
-          consentText: "I agree to receive communications by text message about my inquiry. You may opt out by replying STOP or ask for more information by replying HELP. Message frequency varies. Message and data rates may apply.",
-          buttonLabel: "Get Help Now",
+          _type: "caseReview",
         }],
       }],
     },

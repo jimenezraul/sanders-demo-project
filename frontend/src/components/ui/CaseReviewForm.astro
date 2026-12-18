@@ -17,18 +17,59 @@ const phone = stegaClean(section.phone);
 
 // Unique per form, so labels still match when a page has it twice
 const id = (name: string) => `case-review-${compact ? "sidebar" : section._key}-${name}`;
+const lang = Astro.locals.lang;
+const isEn = lang === "en";
 
-const textFields = [
-  { name: "firstName", label: text.firstName, type: "text", autocomplete: "given-name", max: 100 },
-  { name: "lastName", label: text.lastName, type: "text", autocomplete: "family-name", max: 100 },
-  { name: "phone", label: text.phoneNumber, type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
-  { name: "email", label: text.email, type: "email", autocomplete: "email", max: 200 },
-] as const;
+const textFieldsTrans = {
+  en: [
+    { name: "firstName", label: "First Name", type: "text", autocomplete: "given-name", max: 100 },
+    { name: "lastName", label: "Last Name", type: "text", autocomplete: "family-name", max: 100 },
+    { name: "phone", label: "Phone Number", type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
+    { name: "email", label: "Email", type: "email", autocomplete: "email", max: 200 },
+  ],
+  es: [
+    { name: "firstName", label: "Nombre", type: "text", autocomplete: "given-name", max: 100 },
+    { name: "lastName", label: "Apellido", type: "text", autocomplete: "family-name", max: 100 },
+    { name: "phone", label: "Número de teléfono", type: "tel", autocomplete: "tel", max: 40, placeholder: "(999) 999-9999" },
+    { name: "email", label: "Correo electrónico", type: "email", autocomplete: "email", max: 200 },
+  ],
+} as const;
+// The fields in the page's language
+const textFields = textFieldsTrans[lang] ?? textFieldsTrans.en;
 
 const wide = compact ? undefined : "sm:col-span-2";
 const labelClass = compact ? "block text-sm leading-6" : "mb-1.5 block text-sm";
 const fieldClass =
   "block w-full rounded-none border-0 bg-white px-2.5 text-base text-navy outline-accent placeholder:text-royal/70 focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400";
+
+  const textTranslations = {
+    en: {
+      consentText: "I consent to having this website store my submitted information so they can respond to my inquiry.",
+      whatHappenedLabel: "What happened?",
+      whatHappenedPlaceholder: "Select an option",
+      whatHappened: {
+        carAccident: "Car Accident",
+        slipAndFall: "Slip and Fall",
+        medicalMalpractice: "Medical Malpractice",
+        workplaceInjury: "Workplace Injury",
+        productLiability: "Product Liability",
+        other: "Other", 
+      },
+    },
+    es: {
+      consentText: "Consiento en que este sitio web almacene la información que he enviado para que puedan responder a mi consulta.",
+      whatHappenedLabel: "¿Qué pasó?",
+      whatHappenedPlaceholder: "Seleccionar una opción",
+      whatHappened: {
+        carAccident: "Accidente de Automóvil",
+        slipAndFall: "Resbalón y Caída",
+        medicalMalpractice: "Mala Práctica Médica",
+        workplaceInjury: "Lesión en el Lugar de Trabajo",
+        productLiability: "Responsabilidad por Producto",
+        other: "Otro", 
+      },
+    },
+  };
 ---
 
 <div>
@@ -101,7 +142,7 @@ const fieldClass =
           <path d="m3 8.5 3.5 3.5L13 4.5" />
         </svg>
       </span>
-      {section.consentText} <span aria-hidden="true">*</span>
+      {textTranslations[lang]?.consentText} <span aria-hidden="true">*</span>
     </label>
 
     {/* TODO: reCAPTCHA is not set up yet. Connect it before launch, or remove this line */}
@@ -120,7 +161,7 @@ const fieldClass =
               ]}
         type="submit"
       >
-        {compact ? text.submit : section.buttonLabel || text.getHelpNow}
+        {compact ? text.submit : text.getHelpNow}
       </button>
     </div>
   </form>

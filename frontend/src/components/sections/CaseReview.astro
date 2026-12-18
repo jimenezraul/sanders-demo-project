@@ -1,5 +1,4 @@
 ---
-import { stegaClean } from "@sanity/client/stega";
 import statue from "../../assets/statue-of-liberty.webp";
 import type { CaseReviewSection } from "../../utils/sanity";
 import CaseReviewForm from "../ui/CaseReviewForm.astro";
@@ -9,19 +8,49 @@ interface Props {
 }
 
 const { section } = Astro.props;
+const lang = Astro.locals.lang;
+
+const isEn = lang === "en";
+
+// object with the english and spanish translations for the eyebrow text
+const textTranslations = {
+  en: {
+    eyebrow: "Get a Free Case Review",
+    headline: "Don’t Pay Unless You Win",
+    subheadline:
+      "We work on a contingency-fee basis: pay no fees unless you receive a settlement or verdict.",
+  },
+  es: {
+    eyebrow: "Obtenga una evaluación gratuita de su caso",
+    headline: "No paga a menos que gane",
+    subheadline:
+      "Trabajamos bajo honorarios de contingencia: no paga honorarios a menos que reciba un acuerdo o veredicto.",
+  },
+};
 ---
 
 {/* Buttons can link to #case-review */}
-<section id="case-review" data-framed class="overflow-hidden bg-gray-100 p-5 font-body" aria-label={stegaClean(section.heading)}>
+<section
+  id="case-review"
+  data-framed
+  class="overflow-hidden bg-gray-100 p-5 font-body"
+  aria-label={textTranslations[lang]?.headline}
+>
   <div class="bg-royal text-white">
     <div class="mx-auto grid max-w-360 px-5 md:px-10 lg:grid-cols-2 lg:gap-10">
       <div class="py-7.5 md:py-12.5">
         <div class="text-center lg:text-left">
-          {section.eyebrow && <p class="m-0 text-base leading-7.5 md:text-xl">{section.eyebrow}</p>}
-          <h2 class="m-0 text-balance font-display text-4xl font-semibold leading-none md:text-6xl md:leading-none">
-            {section.heading}
+          <p class="m-0 text-base leading-7.5 md:text-xl">
+            {textTranslations[lang]?.eyebrow}
+          </p>
+          <h2
+            class="m-0 text-balance font-display text-4xl font-semibold leading-none md:text-6xl md:leading-none"
+          >
+            {textTranslations[lang]?.headline}
           </h2>
-          {section.text && <p class="mb-0 mt-5 text-base leading-7.5 md:text-lg lg:mt-7.5">{section.text}</p>}
+          <p class="mb-0 mt-5 text-base leading-7.5 md:text-lg lg:mt-7.5">
+            {textTranslations[lang]?.subheadline}
+          </p>
         </div>
 
         <CaseReviewForm section={section} />
