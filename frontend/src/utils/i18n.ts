@@ -81,6 +81,18 @@ export function listingPath(type: ListingType, lang: Lang): string {
   return `${langPrefix(lang)}/${routeSegments[type][lang]}`;
 }
 
+/** The Videos page, a page made in the Studio with the slug "videos". Videos are in English only */
+export const VIDEOS_PATH = "/videos";
+
+/**
+ * The page of a video category, as on the old site: /video-category/birth-injury-faq-videos/.
+ * It is the Videos page with its Video Library showing only that category
+ * (src/pages/video-category/[slug].astro)
+ */
+export function videoCategoryPath(slug: string): string {
+  return `/video-category/${slug}/`;
+}
+
 /**
  * The URL of a document on the site, in its own language:
  * docPath("lawyer", "jane-doe", "es") is /es/abogados/jane-doe

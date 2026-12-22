@@ -1,0 +1,109 @@
+---
+// The Filter Dropdown widget: a dropdown of categories.
+// News: filters the News Cards ([data-news-cards]) on the same page, in the browser, and puts the
+// category in the URL (/news?category=...), so a reload or a shared link keeps it.
+// Videos: opens the category's page, /video-category/<slug>/ as on the old site, or the Videos page
+// for the first option
+import { stegaClean } from "@sanity/client/stega";
+import { t, videoCategoryPath, VIDEOS_PATH } from "../../utils/i18n";
+import type { NewsFilterWidget } from "../../utils/sanity";
+
+interface Props {
+  node?: NewsFilterWidget;
+  widget?: NewsFilterWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+const text = t(Astro.locals.lang);
+const target = stegaClean(widget?.target) === "videos" ? "videos" : "news";
+const label = stegaClean(widget?.label) || text.viewByCategory;
+const categories = widget?.categories ?? [];
+const current = target === "videos" ? Astro.locals.videoCategory : Astro.url.searchParams.get("category");
+---
+
+{
+  categories.length > 0 && (
+    <form
+      data-category-filter={target}
+      {...(target === "videos"
+        ? { action: VIDEOS_PATH, "data-videos-path": VIDEOS_PATH, "data-video-category-path": videoCategoryPath("__slug__") }
+        : {})}
+      class="font-body"
+    >
+      <div class="relative">
+        <select
+          name="category"
+          aria-label={target === "videos" ? text.filterVideosByCategory : text.filterByCategory}
+          autocomplete="off"
+          class="block h-15 w-full cursor-pointer appearance-none rounded border border-gray-200 bg-white pl-5 pr-14 text-lg text-navy outline-accent focus-visible:outline-3"
+        >
+          <option value="">{label}</option>
+          {categories.map((category) => (
+            <option value={stegaClean(category.slug)} selected={stegaClean(category.slug) === current}>
+              {stegaClean(category.title)}
+            </option>
+          ))}
+        </select>
+        <svg
+          viewBox="0 0 20 12"
+          class="pointer-events-none absolute right-5 top-1/2 w-4 -translate-y-1/2 fill-accent"
+          aria-hidden="true"
+        >
+          <path d="M0 0h20L10 12Z" />
+        </svg>
+      </div>
+      <p data-filter-status role="status" class="sr-only" />
+      {/* Without JavaScript, the form reloads the page with the category in the URL. For videos it
+          opens /videos?category=..., which the middleware sends to the category's page */}
+      <noscript>
+        <button class="mt-4 cursor-pointer rounded border-0 bg-royal px-8 py-3 text-lg font-bold text-white">{text.filter}</button>
+      </noscript>
+    </form>
+  )
+}
+
+<script>
+  import { pageText } from "../../utils/ui";
+
+  // Shows the news cards of the category, or all of them. Returns how many are shown
+  function filterNews(category: string): number {
+    let shown = 0;
+    document.querySelectorAll("[data-news-cards]").forEach((cards) => {
+      let matches = 0;
+      cards.querySelectorAll<HTMLElement>(":scope > ul > li").forEach((card) => {
+        card.hidden = category !== "" && card.dataset.category !== category;
+        if (!card.hidden) matches++;
+      });
+      const empty = cards.querySelector<HTMLElement>("[data-news-empty]");
+      if (empty) empty.hidden = matches > 0;
+      shown += matches;
+    });
+    return shown;
+  }
+
+  document.querySelectorAll<HTMLFormElement>("[data-category-filter]").forEach((form) => {
+    const select = form.querySelector("select");
+    const status = form.querySelector("[data-filter-status]");
+    const isVideos = form.dataset.categoryFilter === "videos";
+
+    select?.addEventListener("change", () => {
+      const category = select.value;
+
+      // Videos: each category has its own page
+      if (isVideos) {
+        const { videosPath = "/videos", videoCategoryPath = "/video-category/__slug__/" } = form.dataset;
+        window.location.assign(category ? videoCategoryPath.replace("__slug__", encodeURIComponent(category)) : videosPath);
+        return;
+      }
+
+      const shown = filterNews(category);
+      if (status) status.textContent = pageText().newsShown(shown);
+
+      // Keeps the choice when the page is reloaded or shared
+      const url = new URL(window.location.href);
+      if (category) url.searchParams.set("category", category);
+      else url.searchParams.delete("category");
+      window.history.replaceState(window.history.state, "", url);
+    });
+  });
+</script>

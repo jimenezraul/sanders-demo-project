@@ -186,7 +186,7 @@ const featuredImageUrl = (post) => attachmentUrl(post.meta._thumbnail_id);
 log.info(`Reading the "${dataset}" dataset of project ${projectId}`);
 const existing = await client.fetch(
   `*[_type in ["homePage", "page", "practiceArea", "lawyer", "news", "caseResult", "testimonial", "video",
-    "caseCategory", "newsCategory", "videoCategory", "office", "settings", "redirect", "translation.metadata"]]{
+    "caseCategory", "newsCategory", "videoCategory", "clientExperience", "office", "settings", "redirect", "translation.metadata"]]{
     _id, _type, "slug": slug.current, name, title, language, street, "refs": translations[].value._ref
   }`,
 );
@@ -199,7 +199,7 @@ const existingKey = (doc) => {
   const lang = doc.language ?? "en";
   if (["testimonial"].includes(doc._type)) return `${doc._type}|${lang}|${lower(doc.name)}`;
   if (["caseResult"].includes(doc._type)) return `${doc._type}|${lang}|${lower(doc.title)}`;
-  if (["caseCategory", "newsCategory", "videoCategory"].includes(doc._type)) return `${doc._type}|${doc.slug}`;
+  if (["caseCategory", "newsCategory", "videoCategory", "clientExperience"].includes(doc._type)) return `${doc._type}|${doc.slug}`;
   return `${doc._type}|${lang}|${doc.slug}`;
 };
 const existingByKey = new Map(existingDocs.map((doc) => [existingKey(doc), doc]));
@@ -270,9 +270,15 @@ const docOfLink = (href) => {
 const linksIn = (html) => [...(html ?? "").matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
 
 // ---------------------------------------------------------------------------------------------
-// Categories: case, news and video categories, one document per WordPress category
+// Categories: case, news and video categories and the testimonials' Client Experience, one
+// document per WordPress category
 
-const CATEGORY_TYPES = { "case-category": "caseCategory", "news-category": "newsCategory", "video-category": "videoCategory" };
+const CATEGORY_TYPES = {
+  "case-category": "caseCategory",
+  "news-category": "newsCategory",
+  "video-category": "videoCategory",
+  "client-experience": "clientExperience",
+};
 const categoryDocs = new Map();
 const categoryById = new Map();
 for (const term of wp.terms) {
@@ -292,6 +298,10 @@ const categoryOf = (post, taxonomy) => {
   const term = post.terms(taxonomy)[0];
   return term ? categoryById.get(`${taxonomy}|${term.slug}`) : undefined;
 };
+// Every category of a post in a taxonomy, for posts that can have more than one
+const categoriesOf = (post, taxonomy) => [
+  ...new Set(post.terms(taxonomy).map((term) => categoryById.get(`${taxonomy}|${term.slug}`)).filter(Boolean)),
+];
 
 // ---------------------------------------------------------------------------------------------
 // Images
@@ -490,6 +500,7 @@ for (const doc of docs.values()) {
         name: post.title,
         title: htmlToText(post.meta.testimonial_title),
         reviewText: htmlToText(post.meta.testimonial_text),
+        clientExperiences: categoriesOf(post, "client-experience").map(refItem),
       });
       break;
 
@@ -522,7 +533,7 @@ for (const category of categoryDocs.values()) {
     id: category.id,
     type: category.type,
     set: compact({
-      title: category.title,
+      title: htmlToText(category.title),
       slug: { _type: "slug", current: category.slug },
       description: category.type === "videoCategory" ? htmlToText(category.description) || undefined : undefined,
     }),
@@ -689,7 +700,7 @@ for (const post of published) {
 }
 for (const term of wp.terms) {
   if (term.taxonomy === "news-category") redirect(`/news-category/${term.slug}`, `/news?category=${term.slug}`);
-  if (term.taxonomy === "video-category") redirect(`/video-category/${term.slug}`, "/videos");
+  // Video categories keep their URL, /video-category/<slug>/ (frontend/src/pages/video-category)
   if (term.taxonomy === "case-category") redirect(`/case-category/${term.slug}`, "/results");
 }
 redirect("/case-result", "/results");

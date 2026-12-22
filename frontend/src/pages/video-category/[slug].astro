@@ -1,0 +1,15 @@
+---
+import VideoCategoryTemplate from "../../components/templates/VideoCategoryTemplate.astro";
+import { getVideoCategoryPage } from "../../utils/sanity";
+
+// A video category's page, as on the old site: /video-category/birth-injury-faq-videos/.
+// Picking a category in a Filter Dropdown for videos opens it. A category without videos is a 404.
+// Videos are in English only, so there is no Spanish copy
+const category = await getVideoCategoryPage(Astro.params.slug!, Astro.locals.preview);
+
+if (!category) {
+  return Astro.rewrite("/404");
+}
+---
+
+<VideoCategoryTemplate category={category} />

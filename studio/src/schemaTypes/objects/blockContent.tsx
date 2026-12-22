@@ -100,6 +100,7 @@ export default defineType({
     defineArrayMember({ type: 'locationCards' }),
     defineArrayMember({ type: 'newsFilter' }),
     defineArrayMember({ type: 'newsCards' }),
+    defineArrayMember({ type: 'videoLibrary' }),
     defineArrayMember({ type: 'contactCard' }),
     defineArrayMember({ type: 'photoBanner' }),
   ],

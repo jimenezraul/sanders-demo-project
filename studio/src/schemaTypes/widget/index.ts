@@ -16,6 +16,7 @@ import contactCard from './contact-card'
 import photoBanner from './photo-banner'
 import personBanner from './person-banner'
 import caseResultsCarousel from './case-results-carousel'
+import videoLibrary from './video-library'
 
 export default [
     videoEmbed,
@@ -36,4 +37,5 @@ export default [
     photoBanner,
     personBanner,
     caseResultsCarousel,
+    videoLibrary,
 ]

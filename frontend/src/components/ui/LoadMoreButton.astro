@@ -1,0 +1,44 @@
+---
+// The Load More button under a list of cards. See src/scripts/load-more.ts for how it works
+import { stegaClean } from "@sanity/client/stega";
+import { t } from "../../utils/i18n";
+
+interface Props {
+  /** The id of the <ul> the new cards go into */
+  list: string;
+  /** The route that renders the next cards, like /api/videos */
+  endpoint: string;
+  /** The ids of the cards not shown yet, in order */
+  ids: (string | undefined | null)[];
+  pageSize: number;
+  /** Sent to the route with each request, like { lang: "es" } */
+  params?: Record<string, string>;
+}
+
+const { list, endpoint, pageSize, params = {} } = Astro.props;
+const ids = Astro.props.ids.map((id) => stegaClean(id)).filter((id): id is string => Boolean(id));
+const paramAttributes = Object.fromEntries(Object.entries(params).map(([key, value]) => [`data-param-${key}`, value]));
+---
+
+{
+  ids.length > 0 && (
+    <div class="mt-7.5 text-center">
+      <button
+        type="button"
+        class="cursor-pointer rounded border-2 border-royal bg-royal px-8 py-3.5 font-body text-lg font-medium text-white transition-colors hover:border-navy hover:bg-navy disabled:cursor-wait disabled:opacity-60 in-data-dark:hover:border-accent in-data-dark:hover:bg-accent"
+        data-load-more
+        data-list={list}
+        data-endpoint={endpoint}
+        data-ids={ids.join(",")}
+        data-page-size={pageSize}
+        {...paramAttributes}
+      >
+        {t(Astro.locals.lang).loadMore}
+      </button>
+    </div>
+  )
+}
+
+<script>
+  import "../../scripts/load-more";
+</script>
