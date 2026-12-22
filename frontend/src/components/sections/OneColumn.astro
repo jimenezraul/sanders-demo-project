@@ -25,15 +25,21 @@ const background =
     darkFramed: "bg-navy-glow",
   }[variant] ?? "bg-white";
 
+const align = stegaClean(section.align) ?? "left";
 const alignment = {
   left: "text-left",
   center: "text-center",
   right: "text-right",
-}[stegaClean(section.align) ?? "left"];
+}[align];
 
-// Box: text in a centered column, data-wide items use the full container
-const boxClass =
-  "mx-auto max-w-360 *:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl";
+// Box: everything uses the full container, so headings line up with the cards below them.
+// Centered sections keep text and other items in a narrower centered column
+const boxClass = [
+  "mx-auto max-w-360",
+  align === "center" && "*:not-data-wide:mx-auto *:not-data-wide:w-full *:not-data-wide:max-w-4xl",
+]
+  .filter(Boolean)
+  .join(" ");
 
 // Sections with practice areas, testimonials or locations sit tighter than the rest, like the original site
 const hasPracticeAreas = section.content?.some((item) => item._type === "practiceAreaCards");
