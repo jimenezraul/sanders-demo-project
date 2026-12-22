@@ -95,7 +95,22 @@ const inPageLanguage = `coalesce(
 )`;
 const isEnglish = `coalesce(language, "en") == "en"`;
 
-const testimonialCardProjection = `{ ...${inPageLanguage}{ _id, name, title, reviewText } }`;
+// sourceId is the English testimonial, which Load More asks for to get the next cards
+const testimonialCardProjection = `{ "sourceId": _id, ...${inPageLanguage}{ _id, name, title, reviewText } }`;
+
+/**
+ * Testimonial cards by the id of their English testimonial, in the page's language and in the
+ * order of `ids`. For the Load More button of testimonial grids (src/pages/api/testimonials.astro)
+ */
+export async function getTestimonialCards(preview: boolean, ids: string[], lang: Lang): Promise<TestimonialCard[]> {
+  const cards = await loadQuery<TestimonialCard[]>(
+    preview,
+    groq`*[_type == "testimonial" && _id in $ids && ${isEnglish}] ${testimonialCardProjection}`,
+    { ids, lang },
+  );
+  const byId = new Map(cards.map((card) => [card.sourceId, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is TestimonialCard => Boolean(card));
+}
 
 const caseResultCardProjection = `{
   ...${inPageLanguage}{
@@ -187,8 +202,20 @@ const richTextItemProjection = `
     "items": practiceAreas[]->${practiceAreaCardProjection}
   },
   _type == "testimonialCarousel" => {
+    layout,
+    pageSize,
     "items": select(
       count(testimonials) > 0 => testimonials[]->${testimonialCardProjection},
+      // Those of the Client Experience, then (when asked) those with none
+      defined(clientExperience) => [
+        ...*[_type == "testimonial" && ${isEnglish} && ^.clientExperience._ref in clientExperiences[]._ref]
+          | order(_createdAt desc)[0...100] ${testimonialCardProjection},
+        ...select(
+          includeUntagged == true => *[_type == "testimonial" && ${isEnglish} && !(count(clientExperiences) > 0)]
+            | order(_createdAt desc)[0...100] ${testimonialCardProjection},
+          []
+        )
+      ],
       *[_type == "testimonial" && ${isEnglish}] | order(_createdAt desc)[0...100] ${testimonialCardProjection}
     )
   }
@@ -850,6 +877,8 @@ export interface GoogleReviewsWidget {
 
 export interface TestimonialCard {
   _id: string;
+  /** The English testimonial; the same as _id unless this is its translation */
+  sourceId?: string;
   name?: string;
   /** A short headline above the review */
   title?: string;
@@ -859,7 +888,14 @@ export interface TestimonialCard {
 export interface TestimonialCarouselWidget {
   _type: "testimonialCarousel";
   _key: string;
-  /** The picked testimonials, or all of them (newest first) when none are picked */
+  /** Carousel when not set */
+  layout?: "carousel" | "grid" | null;
+  /** Grid only: the cards shown before Load More. 9 when not set */
+  pageSize?: number | null;
+  /**
+   * The picked testimonials. When none are picked: those of the Client Experience (then the
+   * untagged ones when the widget asks for them), or all of them, newest first
+   */
   items?: (TestimonialCard | null)[] | null;
 }
 

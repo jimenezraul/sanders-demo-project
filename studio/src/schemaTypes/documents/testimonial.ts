@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import { defineArrayMember, defineField, defineType } from 'sanity'
 import {languageField} from '../../i18n'
 
 export default defineType({
@@ -22,6 +22,14 @@ export default defineType({
             name: 'reviewText',
             title: 'Review Text',
             type: 'text',
+        }),
+        defineField({
+            name: 'clientExperiences',
+            title: 'Client Experience',
+            type: 'array',
+            description: 'Optional. The groups this review shows in on the Testimonials page. It can be in more than one.',
+            of: [defineArrayMember({ type: 'reference', to: [{ type: 'clientExperience' }] })],
+            validation: (rule) => rule.unique(),
         }),
     ],
     preview: {

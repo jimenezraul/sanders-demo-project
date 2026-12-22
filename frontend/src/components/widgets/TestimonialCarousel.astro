@@ -1,6 +1,7 @@
 ---
+import { stegaClean } from "@sanity/client/stega";
 import type { TestimonialCard, TestimonialCarouselWidget } from "../../utils/sanity";
-import Stars from "../ui/Stars.astro";
+import TestimonialCardItem from "./TestimonialCardItem.astro";
 import { t } from "../../utils/i18n";
 
 interface Props {
@@ -12,62 +13,68 @@ interface Props {
 }
 
 const { single = false } = Astro.props;
-const text = t(Astro.locals.lang);
+const lang = Astro.locals.lang;
+const text = t(lang);
 const widget = Astro.props.node ?? Astro.props.widget;
 
 // Picked references to deleted testimonials come back as null
 const items = (widget?.items ?? []).filter((item): item is TestimonialCard => Boolean(item?.reviewText));
 
 const id = `testimonials-${widget?._key ?? "carousel"}`;
+// Grid shows every card, 1 per row on phones, 2 on tablets and 3 on desktop, with no dots
+const isGrid = widget?.layout === "grid" && !single;
+// Grid only: the page shows the first cards, 9 unless the widget says otherwise. Load More asks
+// the server for the next ones (src/pages/api/testimonials.astro), as many at a time, by the ids
+// of the testimonials left. So the page stays small, and the order can't change between clicks
+const pageSize = Math.max(1, Math.round(stegaClean(widget?.pageSize) || 9));
+const shown = isGrid ? items.slice(0, pageSize) : items;
+const remainingIds = isGrid
+  ? items
+      .slice(pageSize)
+      .map((item) => stegaClean(item.sourceId ?? item._id))
+      .filter(Boolean)
+  : [];
 ---
 
 {
   items.length > 0 && (
-    <div class="relative in-data-article:bg-white in-data-article:p-5 md:in-data-article:p-7.5" data-carousel data-wide data-testimonials>
+    <div class="relative in-data-article:bg-white in-data-article:p-5 md:in-data-article:p-7.5" {...(isGrid ? {} : { "data-carousel": "" })} data-wide data-testimonials>
       {/* Inside an article (practice areas) it is one white card, with the line and the dots below the name */}
       {/* Cards: 1 per view on phones, 2 on tablets, 3 on desktop. Swipe or scroll sideways */}
       <ul
-        class="-mx-1.25 my-0 flex list-none snap-x snap-mandatory overflow-x-auto p-0 scrollbar-none"
-        data-carousel-track
+        class:list={[
+          "my-0 list-none p-0",
+          isGrid ? "grid gap-2.5 md:grid-cols-2 lg:grid-cols-3" : "-mx-1.25 flex snap-x snap-mandatory overflow-x-auto scrollbar-none",
+        ]}
+        {...(isGrid ? {} : { "data-carousel-track": "" })}
         aria-label={text.testimonials}
       >
-        {items.map((item, index) => (
-          <li class:list={["shrink-0 basis-full snap-start px-1.25", !single && "md:basis-1/2 lg:basis-1/3 md:in-data-article:basis-full lg:in-data-article:basis-full"]}>
-            <figure class="m-0 flex h-full flex-col justify-between gap-10 bg-white p-7.5 text-left font-body text-base text-navy md:text-lg in-data-article:p-0">
-              <div data-review>
-                <Stars class="h-6" />
-                {item.title && (
-                  <p class="mb-0 mt-7.5 font-display text-xl font-bold leading-6 text-royal md:text-3xl md:leading-8">{item.title}</p>
-                )}
-                <blockquote
-                  id={`${id}-${index}`}
-                  class="m-0 mt-7.5 line-clamp-5 whitespace-pre-line italic leading-7.5"
-                  data-review-text
-                >
-                  {item.reviewText}
-                </blockquote>
-                {/* Shown by the script only when the review is longer than 5 lines */}
-                <button
-                  type="button"
-                  hidden
-                  class="mt-2.5 cursor-pointer border-0 bg-transparent p-0 text-blue-600 hover:text-royal"
-                  aria-expanded="false"
-                  aria-controls={`${id}-${index}`}
-                  data-review-toggle
-                >
-                  {text.showMore}
-                </button>
-              </div>
-              {item.name && (
-                <figcaption class="border-t border-royal pt-5 font-bold leading-7.5 in-data-article:border-b in-data-article:border-t-0 in-data-article:border-navy in-data-article:pb-7.5 in-data-article:pt-0">{item.name}</figcaption>
-              )}
-            </figure>
-          </li>
+        {shown.map((item, index) => (
+          <TestimonialCardItem item={item} reviewId={`${id}-${index}`} lang={lang} isGrid={isGrid} single={single} />
         ))}
       </ul>
 
+      {remainingIds.length > 0 && (
+        <div class="mt-7.5 text-center">
+          <button
+            type="button"
+            class="cursor-pointer rounded border-2 border-royal bg-royal px-8 py-3.5 font-body text-lg font-medium text-white transition-colors hover:border-navy hover:bg-navy disabled:cursor-wait disabled:opacity-60 in-data-dark:hover:border-accent in-data-dark:hover:bg-accent"
+            data-load-more
+            data-ids={remainingIds.join(",")}
+            data-page-size={pageSize}
+            data-lang={lang}
+            data-list={id}
+            data-next-index={shown.length}
+          >
+            {text.loadMore}
+          </button>
+        </div>
+      )}
+
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
-      <div class="mt-4 hidden flex-wrap items-center justify-center in-data-article:-ml-1 in-data-article:mt-6.5 in-data-article:justify-start" data-carousel-dots aria-label="Choose testimonials page"></div>
+      {!isGrid && (
+        <div class="mt-4 hidden flex-wrap items-center justify-center in-data-article:-ml-1 in-data-article:mt-6.5 in-data-article:justify-start" data-carousel-dots aria-label="Choose testimonials page"></div>
+      )}
     </div>
   )
 }
@@ -78,10 +85,11 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
   import "../../scripts/carousel";
 
   // Show More / Show Less on reviews longer than 5 lines
-  document.querySelectorAll<HTMLElement>("[data-review]").forEach((review) => {
+  function setUpReview(review: HTMLElement) {
     const text = review.querySelector<HTMLElement>("[data-review-text]");
     const toggle = review.querySelector<HTMLButtonElement>("[data-review-toggle]");
-    if (!text || !toggle) return;
+    if (!text || !toggle || review.dataset.ready) return;
+    review.dataset.ready = "";
 
     const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
 
@@ -100,5 +108,52 @@ const id = `testimonials-${widget?._key ?? "carousel"}`;
 
     new ResizeObserver(update).observe(text);
     document.fonts.ready.then(update);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview);
+
+  // Load More in grids: gets the next cards from the server and adds them to the list. The button
+  // holds the ids of the testimonials left, and goes away when none are
+  document.querySelectorAll<HTMLButtonElement>("[data-load-more]").forEach((button) => {
+    const list = button.closest("[data-testimonials]")?.querySelector("ul");
+    const pageSize = Number(button.dataset.pageSize) || 9;
+    let ids = (button.dataset.ids ?? "").split(",").filter(Boolean);
+    let nextIndex = Number(button.dataset.nextIndex) || 0;
+
+    button.addEventListener("click", async () => {
+      if (!list || !ids.length) return;
+      const batch = ids.slice(0, pageSize);
+      const params = new URLSearchParams({
+        ids: batch.join(","),
+        lang: button.dataset.lang ?? "en",
+        list: button.dataset.list ?? "testimonials",
+        start: String(nextIndex),
+      });
+
+      button.disabled = true;
+      try {
+        const response = await fetch(`/api/testimonials?${params}`);
+        if (!response.ok) throw new Error(`Load More failed: ${response.status}`);
+        const template = document.createElement("template");
+        template.innerHTML = await response.text();
+        const cards = [...template.content.querySelectorAll<HTMLElement>(":scope > li")];
+        list.append(...cards);
+        cards.forEach((card) => card.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview));
+
+        // Keyboard and screen reader users carry on from the first new card
+        const first = cards[0]?.querySelector<HTMLElement>("figure");
+        first?.setAttribute("tabindex", "-1");
+        first?.focus({ preventScroll: true });
+
+        ids = ids.slice(batch.length);
+        nextIndex += batch.length;
+        if (!ids.length) button.parentElement?.remove();
+      } catch (error) {
+        // Leave the button to try again
+        console.error(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
   });
 </script>

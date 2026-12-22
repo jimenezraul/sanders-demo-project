@@ -112,7 +112,20 @@ export const testimonialMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()
         .title('Testimonials')
         .icon(StarFilledIcon)
-        .child(translatedTypeList(S, 'testimonial', 'Testimonials', StarFilledIcon))
+        .child(
+            S.list()
+                .title('Testimonials')
+                .items([
+                    S.listItem()
+                        .title('All Testimonials')
+                        .icon(StarFilledIcon)
+                        .child(translatedTypeList(S, 'testimonial', 'Testimonials', StarFilledIcon)),
+                    S.listItem()
+                        .title('Client Experience')
+                        .icon(TagIcon)
+                        .child(S.documentTypeList('clientExperience')),
+                ])
+        )
 
 export const lawyerMenuItem = (S: StructureBuilder): ListItemBuilder =>
     S.listItem()

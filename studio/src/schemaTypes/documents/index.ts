@@ -9,6 +9,7 @@ import settings from './settings'
 import newsCategory from './news-category'
 import caseCategory from './case-category'
 import videoCategory from './video-category'
+import clientExperience from './client-experience'
 
 // Other documents
 import lawyer from './lawyer'
@@ -28,6 +29,7 @@ export default [
     lawyer,
     office,
     testimonial,
+    clientExperience,
     caseResult,
     caseCategory,
     video,
