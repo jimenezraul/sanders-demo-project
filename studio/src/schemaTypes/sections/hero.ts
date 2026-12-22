@@ -19,12 +19,15 @@ export default defineType({
                 list: [
                     { title: 'Feature', value: 'feature' },
                     { title: 'Standard', value: 'standard' },
-                    { title: 'Centered', value: 'centered' }
+                    { title: 'Centered', value: 'centered' },
+                    { title: 'Form', value: 'form' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
             },
             initialValue: 'feature',
+            description:
+                'Form: like the old Contact Us page. The heading and intro, then the free consultation form, over the background image.',
             validation: (rule) => rule.required(),
         }),
         defineField({
@@ -130,12 +133,12 @@ export default defineType({
             name: 'extra',
             title: 'Extra',
             type: 'string',
+            description: 'Shown below the intro. For the free consultation form, use the Form variant.',
             options: {
                 list: [
                     { title: 'None', value: 'none' },
                     { title: 'Button', value: 'button' },
                     { title: 'Rating', value: 'rating' },
-                    { title: 'Form', value: 'form' },
                     { title: 'Video Categories', value: 'videoCategories' },
                 ],
                 layout: 'radio',

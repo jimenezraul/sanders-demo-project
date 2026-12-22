@@ -17,6 +17,7 @@ import photoBanner from './photo-banner'
 import personBanner from './person-banner'
 import caseResultsCarousel from './case-results-carousel'
 import videoLibrary from './video-library'
+import contactForm from './contact-form'
 
 export default [
     videoEmbed,
@@ -38,4 +39,5 @@ export default [
     personBanner,
     caseResultsCarousel,
     videoLibrary,
+    contactForm,
 ]

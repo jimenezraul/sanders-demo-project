@@ -1,7 +1,8 @@
 ---
+// The Light and Dark variants of the Banner section: an uppercase heading, the icon and the phone
 import { stegaClean } from "@sanity/client/stega";
-import { urlFor } from "../../utils/image";
-import type { BannerSection } from "../../utils/sanity";
+import { urlFor } from "../../../utils/image";
+import type { BannerSection } from "../../../utils/sanity";
 
 interface Props {
   section: BannerSection;
@@ -23,12 +24,12 @@ const phoneHref = phone ? `tel:${phone.replace(/\D/g, "")}` : null;
 
 <section
   class:list={[
-    "overflow-hidden px-5 py-8",
+    "overflow-hidden px-5 py-8 md:px-10",
     isDark ? "bg-blue-950 text-white" : "bg-blue-500 text-blue-950",
   ]}
 >
   <div
-    class="mx-auto flex w-full flex-col justify-center items-center gap-6 text-center lg:flex-row md:gap-10"
+    class="mx-auto flex w-full max-w-340 flex-col justify-center items-center gap-6 text-center lg:flex-row md:gap-10"
   >
     <p
       class="m-0 font-body text-3xl font-bold leading-tight md:text-[42px] md:leading-[61px] lg:text-[36px] xl:text-[42px] text-white uppercase"

@@ -238,6 +238,12 @@ const richTextItemProjection = `
       | order(coalesce(publishedAt, _createdAt) desc)[0...100] ${newsCardProjection}
   },
   // The Filter Dropdown widget. Filters saved before it could filter videos have no target, and filter news
+  _type == "contactForm" => {
+    buttonLabel,
+    // Shown when the form can't be sent
+    "phone": ${settingsDoc}.phone,
+    "phoneLabel": ${settingsDoc}.phoneLabel
+  },
   _type == "newsFilter" => {
     "target": coalesce(target, "news"),
     "categories": select(
@@ -265,31 +271,11 @@ const richTextItemProjection = `
   },
   _type == "videoLibrary" => {
     pageSize,
-    "showLinks": showLinks != false,
-    "groups": select(
-      // One category: its videos, with no heading of their own
-      defined(category) => [{
-        "_id": category._ref,
-        "slug": category->slug.current,
-        "videos": *[_type == "video" && category._ref == ^.category._ref && defined(slug.current)]
-          | ${videoOrder} ${videoCardProjection}
-      }],
-      // Every category with videos, then the videos without one (titled by the page)
-      [
-        ...*[_type == "videoCategory"] | order(title asc) {
-          _id,
-          title,
-          "slug": slug.current,
-          description,
-          "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)]
-            | ${videoOrder} ${videoCardProjection}
-        }[count(videos) > 0],
-        {
-          "_id": "uncategorized",
-          "videos": *[_type == "video" && !defined(category) && defined(slug.current)]
-            | ${videoOrder} ${videoCardProjection}
-        }
-      ][count(videos) > 0]
+    // The videos of the picked category, or every video
+    "videos": select(
+      defined(category) => *[_type == "video" && category._ref == ^.category._ref && defined(slug.current)]
+        | ${videoOrder} ${videoCardProjection},
+      *[_type == "video" && defined(slug.current)] | ${videoOrder} ${videoCardProjection}
     )
   },
   _type == "testimonialCarousel" => {
@@ -347,7 +333,9 @@ const sectionsProjection = `{
       photo ${imageProjection}
     },
     "badges": select(badges == true => ${settingsDoc}.badges[] ${imageProjection}),
-    "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+    "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title }),
+    // The Form variant: the phone from Settings, shown when the form can't be sent
+    "formPhone": select(variant == "form" => ${settingsDoc}{ phone, phoneLabel })
   },
   _type == "twoColumn" => {
     leftcolumn[] ${richTextProjection},
@@ -692,7 +680,7 @@ export interface Post {
 export interface HeroSection {
   _type: "hero";
   _key: string;
-  variant?: "feature" | "standard" | "centered" | "fade";
+  variant?: "feature" | "standard" | "centered" | "fade" | "form";
   eyebrow?: string;
   heading?: string;
   subheading?: string;
@@ -709,13 +697,15 @@ export interface HeroSection {
   badges?: (SanityImage & { _key: string; url?: string })[] | null;
   /** Only fetched when `extra` is "videoCategories" */
   videoCategories?: { _id: string; title?: string }[] | null;
+  /** Only fetched for the Form variant: the phone from Settings, shown when the form can't be sent */
+  formPhone?: { phone?: string | null; phoneLabel?: string | null } | null;
 }
 
 /** Section types that don't have a frontend component yet */
 export interface BannerSection {
   _type: "banner";
   _key: string;
-  variant?: "light" | "dark" | "promo";
+  variant?: "light" | "dark" | "promo" | "royal";
   heading?: string;
   text?: string;
   icon?: SanityImage;
@@ -1018,15 +1008,23 @@ export interface Video {
 export interface VideoLibraryWidget {
   _type: "videoLibrary";
   _key: string;
-  /** The videos shown per group before Load More. 8 when not set */
+  /** The videos shown before Load More. 9 when not set */
   pageSize?: number | null;
-  /** The links to jump to each group, above the groups */
-  showLinks: boolean;
-  /**
-   * The videos of the picked category as one group with no title, or every category with videos
-   * and then the videos without a category (no title: the component names that group)
-   */
-  groups?: { _id: string; title?: string | null; slug?: string | null; description?: string | null; videos: VideoCard[] }[] | null;
+  /** The videos of the picked category, or every video */
+  videos?: VideoCard[] | null;
+  /** Not in the schema: the heading level of the cards, set by templates. h3 when not set,
+   * below the heading an editor puts above the widget */
+  cardHeading?: "h2" | "h3";
+}
+
+/** The Contact Form widget: the Case Review form, to put in any text */
+export interface ContactFormWidget {
+  _type: "contactForm";
+  _key: string;
+  buttonLabel?: string | null;
+  /** From Settings, shown when the form can't be sent */
+  phone?: string | null;
+  phoneLabel?: string | null;
 }
 
 /** Rich text from blockContent or columnContent: text blocks and widgets */
@@ -1044,6 +1042,7 @@ export type RichTextValue = (
   | LawyerCardsWidget
   | NewsCardsWidget
   | NewsFilterWidget
+  | ContactFormWidget
   | LocationCardsWidget
   | ContactCardWidget
   | PhotoBannerWidget

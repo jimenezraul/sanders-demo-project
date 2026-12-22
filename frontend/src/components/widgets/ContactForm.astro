@@ -1,0 +1,16 @@
+---
+// The Contact Form widget: the free consultation form of the Case Review Form section, to put in any
+// text, with its button centered. It sends to the same place (src/pages/api/case-review.ts)
+import type { ContactFormWidget } from "../../utils/sanity";
+import CaseReviewForm from "../ui/CaseReviewForm.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: ContactFormWidget;
+  widget?: ContactFormWidget;
+}
+
+const widget = Astro.props.node ?? Astro.props.widget;
+---
+
+{widget && <CaseReviewForm section={widget} centered buttonLabel={widget.buttonLabel} />}

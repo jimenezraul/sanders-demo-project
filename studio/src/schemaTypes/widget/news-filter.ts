@@ -22,7 +22,7 @@ export default defineType({
       title: 'Filters',
       type: 'string',
       description:
-        'News filters the News Cards on this page. Videos opens the category\'s page. Put it on the Videos page, and turn off "Show links to each category" on its Video Library, since the dropdown does the same.',
+        'News filters the News Cards on this page. Videos opens the category\'s page. Put it on the Videos page.',
       options: {list: targets, layout: 'radio', direction: 'horizontal'},
       initialValue: 'news',
       validation: (rule) => rule.required(),

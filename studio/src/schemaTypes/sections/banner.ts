@@ -11,12 +11,14 @@ export default defineType({
             name: 'variant',
             title: 'Variant',
             type: 'string',
-            description: 'Promo has an image, a button and a three-color stripe.',
+            description:
+                'Promo has an image, a button and a three-color stripe. Royal: a serif heading, the icon and the text side by side on royal blue, like "Legal Help in Your Language".',
             options: {
                 list: [
                     { title: 'Light', value: 'light' },
                     { title: 'Dark', value: 'dark' },
                     { title: 'Promo', value: 'promo' },
+                    { title: 'Royal', value: 'royal' },
                 ],
                 layout: 'radio',
                 direction: 'horizontal',
@@ -47,7 +49,7 @@ export default defineType({
             name: 'showPhone',
             title: 'Show Phone',
             type: 'boolean',
-            hidden: ({ parent }) => isPromo(parent),
+            hidden: ({ parent }) => isPromo(parent) || (parent as { variant?: string } | undefined)?.variant === 'royal',
         }),
 
         // Promo only

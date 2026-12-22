@@ -1,0 +1,33 @@
+---
+// The Royal variant of the Banner section, like "Legal Help in Your Language" on the old site's
+// /contact-us: a serif heading, the icon and the text side by side on royal blue, stacked and
+// centered below 1025px
+import { stegaClean } from "@sanity/client/stega";
+import { urlFor } from "../../../utils/image";
+import type { BannerSection } from "../../../utils/sanity";
+
+interface Props {
+  section: BannerSection;
+}
+
+const { heading, text, icon } = Astro.props.section;
+---
+
+<section class="bg-royal px-5 py-5 font-body text-white antialiased md:px-10 md:py-10" aria-label={stegaClean(heading)}>
+  <div class="mx-auto flex max-w-340 flex-col items-center gap-5 text-center desktop:flex-row desktop:justify-center desktop:gap-20 desktop:text-left">
+    <h2 class="m-0 max-w-62.5 font-display text-[1.875rem]/[1.875rem] font-semibold md:max-w-125 md:text-[3.25rem]/[3.9rem] desktop:w-92.5 desktop:max-w-none">
+      {heading}
+    </h2>
+    {
+      icon?.asset && (
+        <img
+          class="h-18.75 w-auto shrink-0 md:h-25 desktop:h-30"
+          src={urlFor(icon).height(240).auto("format").url()}
+          alt=""
+          loading="lazy"
+        />
+      )
+    }
+    {text && <p class="m-0 max-w-92.5 text-base/7.5 md:text-lg/7.5 desktop:w-92.5">{text}</p>}
+  </div>
+</section>

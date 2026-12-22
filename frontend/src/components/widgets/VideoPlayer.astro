@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import avatar from "../../assets/youtube-channel.webp";
 import { t } from "../../utils/i18n";
-import { getYouTubeDetails } from "../../utils/youtube";
+import { getYouTubeDetails, type YouTubeDetails } from "../../utils/youtube";
 
 interface Props {
   /** A YouTube or Vimeo link, or the address of a video file */
@@ -12,19 +12,25 @@ interface Props {
   /** Image shown before a video file plays */
   poster?: string;
   class?: string;
+  /** The YouTube title, channel and cover when already known, like in the cards of the Video Library:
+   * then YouTube isn't asked for them, which matters with many videos on a page */
+  youtubeDetails?: YouTubeDetails;
 }
 
 const text = t(Astro.locals.lang);
-const { url, title = text.video, poster, class: className } = Astro.props;
+const { url, title = text.video, poster, class: className, youtubeDetails } = Astro.props;
 
 const youtubeId = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
 const vimeoId = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1];
 
 // YouTube shows as a cover that looks like its player, and the real player loads on click. It's faster, and
 // Chrome's device preview draws players from other sites at the wrong size
-const youtube = youtubeId ? await getYouTubeDetails(youtubeId) : undefined;
+const youtube = youtubeId ? (youtubeDetails ?? (await getYouTubeDetails(youtubeId))) : undefined;
 const label = youtube?.title ?? title;
 const isFirmChannel = youtube?.channelUrl?.endsWith("/@SandersLawFirm");
+// The smaller YouTube covers are 4:3 with black bars above and below the video: cropped to 16:9, a thin
+// dark edge of the bars is left, so they are a little larger than the frame
+const isBarredCover = youtube ? youtube.cover.height / youtube.cover.width > 0.6 : false;
 
 const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 ---
@@ -38,7 +44,7 @@ const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyrosc
         sizes="auto, (min-width: 64.0625rem) 50vw, 100vw"
         alt=""
         loading="lazy"
-        class="absolute inset-0 -z-10 size-full object-cover"
+        class:list={["absolute inset-0 -z-10 size-full object-cover", isBarredCover && "scale-103"]}
       />
       <button
         type="button"
