@@ -2,6 +2,7 @@
 import { stegaClean } from "@sanity/client/stega";
 import type { TestimonialCard, TestimonialCarouselWidget } from "../../utils/sanity";
 import TestimonialCardItem from "./TestimonialCardItem.astro";
+import LoadMoreButton from "../ui/LoadMoreButton.astro";
 import { t } from "../../utils/i18n";
 
 interface Props {
@@ -28,12 +29,7 @@ const isGrid = widget?.layout === "grid" && !single;
 // of the testimonials left. So the page stays small, and the order can't change between clicks
 const pageSize = Math.max(1, Math.round(stegaClean(widget?.pageSize) || 9));
 const shown = isGrid ? items.slice(0, pageSize) : items;
-const remainingIds = isGrid
-  ? items
-      .slice(pageSize)
-      .map((item) => stegaClean(item.sourceId ?? item._id))
-      .filter(Boolean)
-  : [];
+const remainingIds = isGrid ? items.slice(pageSize).map((item) => item.sourceId ?? item._id) : [];
 ---
 
 {
@@ -47,6 +43,8 @@ const remainingIds = isGrid
           isGrid ? "grid gap-2.5 md:grid-cols-2 lg:grid-cols-3" : "-mx-1.25 flex snap-x snap-mandatory overflow-x-auto scrollbar-none",
         ]}
         {...(isGrid ? {} : { "data-carousel-track": "" })}
+        id={`${id}-list`}
+        data-review-list={id}
         aria-label={text.testimonials}
       >
         {shown.map((item, index) => (
@@ -54,22 +52,7 @@ const remainingIds = isGrid
         ))}
       </ul>
 
-      {remainingIds.length > 0 && (
-        <div class="mt-7.5 text-center">
-          <button
-            type="button"
-            class="cursor-pointer rounded border-2 border-royal bg-royal px-8 py-3.5 font-body text-lg font-medium text-white transition-colors hover:border-navy hover:bg-navy disabled:cursor-wait disabled:opacity-60 in-data-dark:hover:border-accent in-data-dark:hover:bg-accent"
-            data-load-more
-            data-ids={remainingIds.join(",")}
-            data-page-size={pageSize}
-            data-lang={lang}
-            data-list={id}
-            data-next-index={shown.length}
-          >
-            {text.loadMore}
-          </button>
-        </div>
-      )}
+      <LoadMoreButton list={`${id}-list`} endpoint="/api/testimonials" ids={remainingIds} pageSize={pageSize} params={{ lang, list: id }} />
 
       {/* Dots, one per page of cards. Built by the script, and hidden when every card already fits */}
       {!isGrid && (
@@ -81,6 +64,7 @@ const remainingIds = isGrid
 
 <script>
   import { pageText } from "../../utils/ui";
+  import type { LoadMoreAddedEvent } from "../../scripts/load-more";
 
   import "../../scripts/carousel";
 
@@ -112,48 +96,10 @@ const remainingIds = isGrid
 
   document.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview);
 
-  // Load More in grids: gets the next cards from the server and adds them to the list. The button
-  // holds the ids of the testimonials left, and goes away when none are
-  document.querySelectorAll<HTMLButtonElement>("[data-load-more]").forEach((button) => {
-    const list = button.closest("[data-testimonials]")?.querySelector("ul");
-    const pageSize = Number(button.dataset.pageSize) || 9;
-    let ids = (button.dataset.ids ?? "").split(",").filter(Boolean);
-    let nextIndex = Number(button.dataset.nextIndex) || 0;
-
-    button.addEventListener("click", async () => {
-      if (!list || !ids.length) return;
-      const batch = ids.slice(0, pageSize);
-      const params = new URLSearchParams({
-        ids: batch.join(","),
-        lang: button.dataset.lang ?? "en",
-        list: button.dataset.list ?? "testimonials",
-        start: String(nextIndex),
-      });
-
-      button.disabled = true;
-      try {
-        const response = await fetch(`/api/testimonials?${params}`);
-        if (!response.ok) throw new Error(`Load More failed: ${response.status}`);
-        const template = document.createElement("template");
-        template.innerHTML = await response.text();
-        const cards = [...template.content.querySelectorAll<HTMLElement>(":scope > li")];
-        list.append(...cards);
-        cards.forEach((card) => card.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview));
-
-        // Keyboard and screen reader users carry on from the first new card
-        const first = cards[0]?.querySelector<HTMLElement>("figure");
-        first?.setAttribute("tabindex", "-1");
-        first?.focus({ preventScroll: true });
-
-        ids = ids.slice(batch.length);
-        nextIndex += batch.length;
-        if (!ids.length) button.parentElement?.remove();
-      } catch (error) {
-        // Leave the button to try again
-        console.error(error);
-      } finally {
-        button.disabled = false;
-      }
+  // Cards added by Load More (src/scripts/load-more.ts) get their Show More too
+  document.querySelectorAll<HTMLElement>("[data-review-list]").forEach((list) => {
+    list.addEventListener("load-more:added", (event) => {
+      (event as LoadMoreAddedEvent).detail.cards.forEach((card) => card.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview));
     });
   });
 </script>

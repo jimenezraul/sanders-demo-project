@@ -369,14 +369,40 @@ export function getGroups(ids: SampleIds): Group[] {
       id: "news",
       title: "News",
       kind: "Widgets",
-      description: "News Cards show all news, newest first. Add a News Filter to the same page to let visitors pick a category.",
+      description: "News Cards show all news, newest first. Add a Filter Dropdown set to News to the same page to let visitors pick a category.",
       examples: [
         {
           title: "Filter in a dark section, cards below",
-          settings: ["Widgets: News Filter and News Cards", "Section variants: Dark, then Feature"],
+          settings: ["Widgets: Filter Dropdown (Filters: News) and News Cards", "Section variants: Dark, then Feature"],
           sections: [
-            oneColumn([text("h2", "Firm News & Updates"), { _type: "newsFilter", label: "View By Category" }], { variant: "dark", align: "center" }),
+            oneColumn([text("h2", "Firm News & Updates"), { _type: "newsFilter", target: "news", label: "View By Category" }], { variant: "dark", align: "center" }),
             oneColumn([{ _type: "newsCards" }]),
+          ],
+        },
+      ],
+    },
+    {
+      id: "videos",
+      title: "Video Library",
+      kind: "Widgets",
+      description:
+        "Video cards grouped by Video Category, with links to jump to each group, or the videos of one category. Each group shows its first cards, then a Load More button gets the next ones. Add a Filter Dropdown set to Videos to let visitors open a category's page (/video-category/...), which shows only that category.",
+      examples: [
+        {
+          title: "Every category, 6 per group",
+          settings: ["Widget: Video Library", "Cards per group: 6", "Section variant: Feature"],
+          sections: [oneColumn([{ _type: "videoLibrary", pageSize: 6 }])],
+        },
+        {
+          title: "Filter in a dark section, videos below",
+          settings: [
+            "Widgets: Filter Dropdown (Filters: Videos) and Video Library",
+            "Video Library: Show links to each category off, Cards per group: 6",
+            "Section variants: Dark, then Feature",
+          ],
+          sections: [
+            oneColumn([text("h2", "Videos"), { _type: "newsFilter", target: "videos", label: "View By Category" }], { variant: "dark", align: "center" }),
+            oneColumn([{ _type: "videoLibrary", showLinks: false, pageSize: 6 }]),
           ],
         },
       ],

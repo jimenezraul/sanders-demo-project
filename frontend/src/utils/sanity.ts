@@ -95,6 +95,62 @@ const inPageLanguage = `coalesce(
 )`;
 const isEnglish = `coalesce(language, "en") == "en"`;
 
+const videoCardProjection = `{ _id, title, "slug": slug.current, youtubeUrl }`;
+const videoOrder = `order(order asc, coalesce(publishedAt, _createdAt) desc)`;
+
+/**
+ * Video cards by id, in the order of `ids`. For the Load More button of the Video Library widget
+ * (src/pages/api/videos.astro). Videos are in English only
+ */
+export async function getVideoCards(preview: boolean, ids: string[]): Promise<VideoCard[]> {
+  const cards = await loadQuery<VideoCard[]>(
+    preview,
+    groq`*[_type == "video" && _id in $ids && defined(slug.current)] ${videoCardProjection}`,
+    { ids },
+  );
+  const byId = new Map(cards.map((card) => [card._id, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is VideoCard => Boolean(card));
+}
+
+/** A video category's page, /video-category/<slug>/ (src/pages/video-category/[slug].astro) */
+export interface VideoCategoryPage {
+  _id: string;
+  title: string;
+  slug: string;
+  description?: string | null;
+  videos: VideoCard[];
+  /** The categories with videos, for the Filter Dropdown in the hero */
+  categories: { _id: string; title: string; slug: string }[];
+  /** From the Videos page: its title and the background and label of its hero, so the Studio sets them */
+  videosPage?: {
+    title?: string;
+    background?: SanityImage | null;
+    filterLabel?: string | null;
+  } | null;
+}
+
+/** A video category with videos, and what its page needs. Null when it has no videos */
+export async function getVideoCategoryPage(slug: string, preview: boolean): Promise<VideoCategoryPage | null> {
+  return loadQuery<VideoCategoryPage | null>(
+    preview,
+    groq`*[_type == "videoCategory" && slug.current == $slug]{
+      _id,
+      title,
+      "slug": slug.current,
+      description,
+      "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)] | ${videoOrder} ${videoCardProjection},
+      "categories": *[_type == "videoCategory" && defined(slug.current) && _id in *[_type == "video" && defined(slug.current)].category._ref]
+        | order(title asc) { _id, title, "slug": slug.current },
+      "videosPage": *[_type == "page" && slug.current == "videos" && ${isEnglish}][0]{
+        title,
+        "background": sections[_type == "hero"][0].background ${imageProjection},
+        "filterLabel": sections[_type == "hero"][0].intro[_type == "newsFilter"][0].label
+      }
+    }[count(videos) > 0][0]`,
+    { slug },
+  );
+}
+
 // sourceId is the English testimonial, which Load More asks for to get the next cards
 const testimonialCardProjection = `{ "sourceId": _id, ...${inPageLanguage}{ _id, name, title, reviewText } }`;
 
@@ -181,9 +237,15 @@ const richTextItemProjection = `
     "items": *[_type == "news" && ${inLang} && defined(slug.current) && (!defined(^.category) || category._ref == ^.category._ref)]
       | order(coalesce(publishedAt, _createdAt) desc)[0...100] ${newsCardProjection}
   },
+  // The Filter Dropdown widget. Filters saved before it could filter videos have no target, and filter news
   _type == "newsFilter" => {
-    "categories": *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && ${inLang} && defined(slug.current)].category._ref]
-      | order(title asc) { _id, title, "slug": slug.current }
+    "target": coalesce(target, "news"),
+    "categories": select(
+      target == "videos" => *[_type == "videoCategory" && defined(slug.current) && _id in *[_type == "video" && defined(slug.current)].category._ref]
+        | order(title asc) { _id, title, "slug": slug.current },
+      *[_type == "newsCategory" && defined(slug.current) && _id in *[_type == "news" && ${inLang} && defined(slug.current)].category._ref]
+        | order(title asc) { _id, title, "slug": slug.current }
+    )
   },
   _type == "lawyerCards" => {
     "items": select(
@@ -200,6 +262,35 @@ const richTextItemProjection = `
   },
   _type == "practiceAreaCards" => {
     "items": practiceAreas[]->${practiceAreaCardProjection}
+  },
+  _type == "videoLibrary" => {
+    pageSize,
+    "showLinks": showLinks != false,
+    "groups": select(
+      // One category: its videos, with no heading of their own
+      defined(category) => [{
+        "_id": category._ref,
+        "slug": category->slug.current,
+        "videos": *[_type == "video" && category._ref == ^.category._ref && defined(slug.current)]
+          | ${videoOrder} ${videoCardProjection}
+      }],
+      // Every category with videos, then the videos without one (titled by the page)
+      [
+        ...*[_type == "videoCategory"] | order(title asc) {
+          _id,
+          title,
+          "slug": slug.current,
+          description,
+          "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)]
+            | ${videoOrder} ${videoCardProjection}
+        }[count(videos) > 0],
+        {
+          "_id": "uncategorized",
+          "videos": *[_type == "video" && !defined(category) && defined(slug.current)]
+            | ${videoOrder} ${videoCardProjection}
+        }
+      ][count(videos) > 0]
+    )
   },
   _type == "testimonialCarousel" => {
     layout,
@@ -402,8 +493,6 @@ export async function getHomePage(lang: Lang, preview: boolean): Promise<HomePag
 }
 
 // Video cards: the title and the link, the cover comes from YouTube
-const videoCardProjection = `{ _id, title, "slug": slug.current, youtubeUrl }`;
-
 // A video's page at /videos/<slug>. Videos are in English only. The case review form is the one
 // from the home page
 export async function getVideo(slug: string, lang: Lang, preview: boolean): Promise<Video | null> {
@@ -430,25 +519,6 @@ export async function getVideo(slug: string, lang: Lang, preview: boolean): Prom
       }
     }`,
     { slug, lang },
-  );
-}
-
-// The /videos page: the categories that have videos, each with its videos in order, then the
-// videos without a category
-export async function getVideoLibrary(preview: boolean): Promise<VideoLibrary> {
-  return loadQuery<VideoLibrary>(
-    preview,
-    groq`{
-      "categories": *[_type == "videoCategory"] | order(title asc) {
-        _id,
-        title,
-        description,
-        "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)]
-          | order(order asc, coalesce(publishedAt, _createdAt) desc) ${videoCardProjection}
-      }[count(videos) > 0],
-      "uncategorized": *[_type == "video" && !defined(category) && defined(slug.current)]
-        | order(order asc, coalesce(publishedAt, _createdAt) desc) ${videoCardProjection}
-    }`,
   );
 }
 
@@ -906,11 +976,14 @@ export interface NewsCardsWidget {
   items?: NewsCard[] | null;
 }
 
+/** The Filter Dropdown widget (still "newsFilter" in the schema, from when it only filtered news) */
 export interface NewsFilterWidget {
   _type: "newsFilter";
   _key: string;
+  /** The list it filters on the page: News Cards or the Video Library */
+  target: "news" | "videos";
   label?: string;
-  /** The categories that have news */
+  /** The categories that have news, or videos */
   categories?: { _id: string; title?: string; slug: string }[] | null;
 }
 
@@ -942,9 +1015,18 @@ export interface Video {
   seo?: Seo;
 }
 
-export interface VideoLibrary {
-  categories: { _id: string; title?: string; description?: string; videos: VideoCard[] }[];
-  uncategorized: VideoCard[];
+export interface VideoLibraryWidget {
+  _type: "videoLibrary";
+  _key: string;
+  /** The videos shown per group before Load More. 8 when not set */
+  pageSize?: number | null;
+  /** The links to jump to each group, above the groups */
+  showLinks: boolean;
+  /**
+   * The videos of the picked category as one group with no title, or every category with videos
+   * and then the videos without a category (no title: the component names that group)
+   */
+  groups?: { _id: string; title?: string | null; slug?: string | null; description?: string | null; videos: VideoCard[] }[] | null;
 }
 
 /** Rich text from blockContent or columnContent: text blocks and widgets */
@@ -968,6 +1050,7 @@ export type RichTextValue = (
   | PracticeAreaCardsWidget
   | GoogleReviewsWidget
   | TestimonialCarouselWidget
+  | VideoLibraryWidget
 )[];
 
 export interface TwoColumnSection {

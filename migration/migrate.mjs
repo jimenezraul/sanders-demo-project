@@ -700,7 +700,7 @@ for (const post of published) {
 }
 for (const term of wp.terms) {
   if (term.taxonomy === "news-category") redirect(`/news-category/${term.slug}`, `/news?category=${term.slug}`);
-  if (term.taxonomy === "video-category") redirect(`/video-category/${term.slug}`, "/videos");
+  // Video categories keep their URL, /video-category/<slug>/ (frontend/src/pages/video-category)
   if (term.taxonomy === "case-category") redirect(`/case-category/${term.slug}`, "/results");
 }
 redirect("/case-result", "/results");

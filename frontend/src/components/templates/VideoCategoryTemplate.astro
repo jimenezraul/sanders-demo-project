@@ -1,0 +1,76 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import Layout from "../../layouts/Layout.astro";
+import { t, VIDEOS_PATH } from "../../utils/i18n";
+import type { VideoCategoryPage } from "../../utils/sanity";
+import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
+import Hero from "../sections/Hero.astro";
+import OneColumn from "../sections/OneColumn.astro";
+
+// Template for every video category's page, /video-category/<slug>/ as on the old site. The hero has
+// the category's title, the Filter Dropdown for videos and a button back to all videos, and the
+// category's videos come below. The hero's background and the dropdown's label come from the hero of
+// the Videos page, so they are changed there in the Studio. Videos are in English only
+interface Props {
+  category: VideoCategoryPage;
+}
+
+const { category } = Astro.props;
+const text = t("en");
+const videosPage = category.videosPage;
+const background = videosPage?.background?.asset ? videosPage.background : undefined;
+
+// The dropdown starts on this category (CategoryFilter.astro)
+Astro.locals.videoCategory = stegaClean(category.slug);
+---
+
+<Layout title={stegaClean(category.title) || text.videos} description={stegaClean(category.description) || undefined} fullWidth>
+  <BreadcrumbsSection
+    section={{
+      _type: "breadcrumbsSection",
+      _key: "breadcrumbs",
+      links: [{ _key: "videos", title: videosPage?.title || text.videos, url: VIDEOS_PATH }],
+      currentTitle: category.title,
+    }}
+  />
+
+  <Hero
+    section={{
+      _type: "hero",
+      _key: "hero",
+      variant: "centered",
+      heading: category.title,
+      background,
+      intro: [
+        {
+          _type: "newsFilter",
+          _key: "filter",
+          target: "videos",
+          label: videosPage?.filterLabel || text.viewByCategory,
+          categories: category.categories,
+        },
+        { _type: "buttonWidget", _key: "all-videos", label: text.viewAllVideos, url: VIDEOS_PATH, variant: "light", align: "center" },
+      ],
+    }}
+  />
+
+  <OneColumn
+    section={{
+      _type: "oneColumn",
+      _key: "videos",
+      width: "box",
+      align: "left",
+      variant: "feature",
+      name: category.title,
+      content: [
+        {
+          _type: "videoLibrary",
+          _key: "videos",
+          showLinks: false,
+          pageSize: 9,
+          groups: [{ _id: category._id, slug: category.slug, description: category.description, videos: category.videos }],
+        },
+      ],
+    }}
+  />
+</Layout>
