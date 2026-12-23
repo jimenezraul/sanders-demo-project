@@ -4,11 +4,17 @@
 /** "photo-300x200.webp" is a smaller copy of "photo.webp" that WordPress made */
 const SIZE_SUFFIX = /-\d+x\d+(\.[a-z0-9]+)$/i;
 
+const isFile = (url) => !/\.(webp|png|jpe?g|gif|svg|avif)$/i.test(url);
+
 export function createImageStore({ client, dryRun, attachmentUrls, log }) {
   const known = new Set(attachmentUrls);
   /** WordPress URL to Sanity asset ID */
   const assets = new Map();
   const failed = new Map();
+  /** The web address of uploaded files that aren't images, like a PDF */
+  const fileUrls = new Map();
+  /** The addresses the content asked for */
+  const requested = new Set();
 
   /** The full-size image, when the page used a smaller copy */
   const original = (url) => {
@@ -20,9 +26,12 @@ export function createImageStore({ client, dryRun, attachmentUrls, log }) {
   async function loadUploaded() {
     if (!client) return;
     const rows = await client.fetch(
-      `*[_type in ["sanity.imageAsset", "sanity.fileAsset"] && source.name == "wordpress"]{ _id, "url": source.url }`,
+      `*[_type in ["sanity.imageAsset", "sanity.fileAsset"] && source.name == "wordpress"]{ _id, "url": source.url, "file": url }`,
     );
-    for (const row of rows) if (row.url) assets.set(row.url, row._id);
+    for (const row of rows) {
+      if (row.url) assets.set(row.url, row._id);
+      if (row.url && row._id.startsWith("file-")) fileUrls.set(row.url, row.file);
+    }
   }
 
   async function uploadOne(url) {
@@ -37,11 +46,12 @@ export function createImageStore({ client, dryRun, attachmentUrls, log }) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const buffer = Buffer.from(await response.arrayBuffer());
         const filename = decodeURIComponent(url.split("/").pop() ?? "image");
-        const asset = await client.assets.upload("image", buffer, {
+        const asset = await client.assets.upload(isFile(url) ? "file" : "image", buffer, {
           filename,
           source: { name: "wordpress", id: url, url },
         });
         assets.set(url, asset._id);
+        if (isFile(url)) fileUrls.set(url, asset.url);
         return;
       } catch (error) {
         if (attempt === 3) {
@@ -73,10 +83,20 @@ export function createImageStore({ client, dryRun, attachmentUrls, log }) {
 
   return {
     uploadAll,
+    original,
+    used: () => requested,
+    fileUrl: (url) => {
+      requested.add(original(url));
+      return fileUrls.get(original(url));
+    },
     /** The Sanity asset ID of an image, if it was uploaded */
-    assetId: (url) => (url ? assets.get(original(url)) : undefined),
+    assetId: (url) => {
+      if (url) requested.add(original(url));
+      return url ? assets.get(original(url)) : undefined;
+    },
     /** An image field value, like a lawyer's photo */
     image: (url) => {
+      if (url) requested.add(original(url));
       const id = url ? assets.get(original(url)) : undefined;
       return id ? { _type: "image", asset: { _type: "reference", _ref: id } } : undefined;
     },

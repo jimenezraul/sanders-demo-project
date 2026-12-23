@@ -18,7 +18,7 @@ const schema = compileSchema(
       { name: "h4" },
       { name: "blockquote" },
     ],
-    lists: [{ name: "bullet" }],
+    lists: [{ name: "bullet" }, { name: "number" }],
     decorators: [{ name: "strong" }, { name: "em" }, { name: "underline" }],
     annotations: [{ name: "link", fields: [{ name: "href", type: "string" }] }],
     blockObjects: [
@@ -30,7 +30,10 @@ const schema = compileSchema(
 
 // Without a console, so the inline styles of the old pages don't print "Could not parse CSS stylesheet"
 const virtualConsole = new VirtualConsole();
-const parseHtml = (html) => new JSDOM(html, { virtualConsole }).window.document;
+// One window for everything: a window per text stays in memory and runs out of it
+const { window } = new JSDOM("", { virtualConsole });
+const parser = new window.DOMParser();
+const parseHtml = (html) => parser.parseFromString(html, "text/html");
 
 const YOUTUBE = /^https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?[^\s<"]*v=|embed\/|shorts\/)|youtu\.be\/)[\w-]{11}[^\s<"]*$/i;
 
@@ -100,10 +103,10 @@ export function imageUrls(html) {
 
 /**
  * Prepares the HTML for the converter: links to the old site become paths (/about), headings past
- * H4 become H4, numbered lists become bullet lists, and images stand on their own instead of inside
+ * H4 become H4, numbered lists become bullet lists (unless the Studio has numbered ones), and images stand on their own instead of inside
  * a paragraph or link
  */
-function prepare(document, { siteUrl }) {
+function prepare(document, { siteUrl, numbered, plainTables }) {
   const site = new URL(siteUrl);
   for (const link of document.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href").trim();
@@ -123,10 +126,25 @@ function prepare(document, { siteUrl }) {
     h4.innerHTML = heading.innerHTML;
     heading.replaceWith(h4);
   }
-  for (const list of document.querySelectorAll("ol")) {
+  for (const list of numbered ? [] : document.querySelectorAll("ol")) {
     const ul = document.createElement("ul");
     ul.innerHTML = list.innerHTML;
     list.replaceWith(ul);
+  }
+  // A table becomes one line per row, "Cell | Cell", with the links and bold of each cell
+  for (const table of plainTables ? [] : document.querySelectorAll("table")) {
+    for (const row of table.querySelectorAll("tr")) {
+      const cells = [...row.querySelectorAll("th, td")];
+      if (!cells.some((cell) => cell.textContent.trim())) continue;
+      const line = document.createElement("p");
+      const header = cells.every((cell) => cell.tagName === "TH");
+      line.innerHTML = cells
+        .map((cell) => cell.innerHTML.replace(/<\/(p|li|div|h[1-6])>\s*(?=<)|<br\s*\/?>/gi, " ").replace(/<\/?(p|li|ul|ol|div|h[1-6])\b[^>]*>/gi, "").trim())
+        .map((cell) => (header ? `<strong>${cell}</strong>` : cell))
+        .join(" | ");
+      table.before(line);
+    }
+    table.remove();
   }
   // Images out of paragraphs and links, so each becomes an Image widget
   for (const img of document.querySelectorAll("img")) {
@@ -144,13 +162,14 @@ function prepare(document, { siteUrl }) {
 
 /**
  * HTML to Portable Text. `image(src)` gives the Sanity asset ID of an uploaded image, or nothing to
- * leave the image out
+ * leave the image out. `plainTables` drops the links and bold inside tables, as the first version of
+ * the migration did: to recognize what it wrote
  */
-export function htmlToBlocks(html, { siteUrl, image = () => undefined } = {}) {
+export function htmlToBlocks(html, { siteUrl, image = () => undefined, numbered = false, plainTables = false } = {}) {
   const cleaned = cleanHtml(html);
   if (!cleaned.trim()) return [];
   const document = parseHtml(`<body>${cleaned}</body>`);
-  prepare(document, { siteUrl });
+  prepare(document, { siteUrl, numbered, plainTables });
 
   const blocks = htmlToPortableText(document.body.innerHTML, {
     schema,
@@ -167,7 +186,7 @@ export function htmlToBlocks(html, { siteUrl, image = () => undefined } = {}) {
         },
       },
       {
-        // A table becomes one line per row, "Cell | Cell", with the header row in bold
+        // With plainTables: one line per row, with the header row in bold
         deserialize(el) {
           if (el.tagName?.toLowerCase() !== "table") return undefined;
           return [...el.querySelectorAll("tr")].flatMap((row) => {

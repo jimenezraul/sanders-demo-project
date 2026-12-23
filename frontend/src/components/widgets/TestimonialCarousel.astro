@@ -63,43 +63,15 @@ const remainingIds = isGrid ? items.slice(pageSize).map((item) => item.sourceId 
 }
 
 <script>
-  import { pageText } from "../../utils/ui";
+  import { setUpShowMore } from "../../scripts/show-more";
   import type { LoadMoreAddedEvent } from "../../scripts/load-more";
 
   import "../../scripts/carousel";
 
-  // Show More / Show Less on reviews longer than 5 lines
-  function setUpReview(review: HTMLElement) {
-    const text = review.querySelector<HTMLElement>("[data-review-text]");
-    const toggle = review.querySelector<HTMLButtonElement>("[data-review-toggle]");
-    if (!text || !toggle || review.dataset.ready) return;
-    review.dataset.ready = "";
-
-    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
-
-    // Only offer the button when text is cut off, which changes with the screen size
-    const update = () => {
-      if (!isOpen()) toggle.hidden = text.scrollHeight <= text.clientHeight + 1;
-    };
-
-    toggle.addEventListener("click", () => {
-      const open = !isOpen();
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? pageText().showLess : pageText().showMore;
-      text.classList.toggle("line-clamp-5", !open);
-      update();
-    });
-
-    new ResizeObserver(update).observe(text);
-    document.fonts.ready.then(update);
-  }
-
-  document.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview);
-
   // Cards added by Load More (src/scripts/load-more.ts) get their Show More too
   document.querySelectorAll<HTMLElement>("[data-review-list]").forEach((list) => {
     list.addEventListener("load-more:added", (event) => {
-      (event as LoadMoreAddedEvent).detail.cards.forEach((card) => card.querySelectorAll<HTMLElement>("[data-review]").forEach(setUpReview));
+      (event as LoadMoreAddedEvent).detail.cards.forEach((card) => setUpShowMore(card));
     });
   });
 </script>
