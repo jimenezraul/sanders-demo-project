@@ -16,9 +16,16 @@ export function formatDate(date: string, lang: "en" | "es" = "en") {
 export function formatAmount(amount: number | null | undefined): string {
   if (typeof amount !== "number" || !Number.isFinite(amount)) return "";
   if (amount >= 1_000_000_000) return `$${(amount / 1_000_000_000).toFixed(2)}B`;
-  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(2)}M`;
+  // $1.025M, not $1.02M: a third decimal only when the amount has one
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(amount % 10_000 ? 3 : 2)}M`;
   if (amount >= 100_000) return `$${Math.round(amount / 1_000)}K`;
   return `$${amount.toLocaleString("en-US")}`;
+}
+
+/** The number in an amount written by hand: "$1.5M" is 1500000. Text like "Full Policy" is 0 */
+export function amountValue(text: string | null | undefined): number {
+  const [, number, unit] = text?.replace(/,/g, "").match(/([\d.]+)\s*(k|m|b)?/i) ?? [];
+  return (Number(number) || 0) * ({ k: 1e3, m: 1e6, b: 1e9 }[unit?.toLowerCase() ?? ""] ?? 1);
 }
 
 /** "5167414799" becomes "516-741-4799". Anything else is shown as it is */

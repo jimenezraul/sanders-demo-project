@@ -173,6 +173,16 @@ export function getGroups(ids: SampleIds): Group[] {
           sections: [{ _type: "banner", variant: "dark", heading: "Unleash Justice", text: "Free consultation 24/7" }],
         },
         {
+          title: "Royal, like Legal Help in Your Language",
+          settings: ["Variant: Royal", "Heading, Icon and Text"],
+          sections: [
+            {
+              _type: "banner", variant: "royal", heading: "Legal Help in Your Language", icon: scales,
+              text: "We have staff who can speak Spanish, French, Russian, Korean, and other languages, with offices in Long Island, Manhattan, Queens, and Brooklyn.",
+            },
+          ],
+        },
+        {
           title: "Promo",
           settings: ["Variant: Promo", "Image, Mobile Image, Icon, Button"],
           sections: [{
@@ -359,11 +369,27 @@ export function getGroups(ids: SampleIds): Group[] {
       title: "Case Results Carousel",
       kind: "Widgets",
       description: "Pick results, show one category, or leave both empty to show them all.",
-      examples: ["feature", "standard"].map((variant) => ({
-        title: variant === "feature" ? "Feature: amount and short description" : "Standard: amount, title and full description",
-        settings: [`Variant: ${variant === "feature" ? "Feature" : "Standard"}`],
-        sections: [oneColumn([{ _type: "caseResultsCarousel", variant }], { align: "center" })],
-      })),
+      examples: [
+        ...["feature", "standard"].map((variant) => ({
+          title: variant === "feature" ? "Feature: amount and short description" : "Standard: amount, title and full description",
+          settings: ["Layout: Carousel", `Variant: ${variant === "feature" ? "Feature" : "Standard"}`],
+          sections: [oneColumn([{ _type: "caseResultsCarousel", variant }], { align: "center" })],
+        })),
+        {
+          title: "Grid with Load More: amount, category and description",
+          settings: ["Layout: Grid", "Cards per page: 6"],
+          sections: [oneColumn([{ _type: "caseResultsCarousel", layout: "grid", pageSize: 6 }], { align: "center" })],
+        },
+      ],
+    },
+    {
+      id: "featured-results",
+      title: "Featured Results",
+      kind: "Widgets",
+      description: "News about a case, with a link to the article. Shows every news with an Amount (Case Result tab), highest first, or the ones you pick.",
+      examples: [
+        { title: "Blue cards with Load More", settings: ["Cards per page: 3"], sections: [oneColumn([{ _type: "featuredResults", pageSize: 3 }], { align: "center" })] },
+      ],
     },
     {
       id: "news",
@@ -382,27 +408,68 @@ export function getGroups(ids: SampleIds): Group[] {
       ],
     },
     {
+      id: "contact-form",
+      title: "Contact Form",
+      kind: "Widgets",
+      description:
+        "The free consultation form, sent like the Case Review Form section. Its labels are in the code, in English and Spanish. Write the heading and text above it as text, and center the section to center them.",
+      examples: [
+        {
+          title: "Hero with the form, like Contact Us",
+          settings: ["Hero: Form, Background", "Intro: a paragraph"],
+          sections: [
+            hero("form", {
+              heading: "Contact Us For a Free Consultation",
+              background: skyline,
+              intro: [
+                text("normal", "You can call us 24 hours a day at (833) SANDERS, or submit your information by completing the form below. Our staff will respond as soon as possible."),
+              ],
+            }),
+          ],
+        },
+        {
+          title: "Dark section, centered",
+          settings: ["Text: Heading 2 and a paragraph, then Widget: Contact Form", "Section: Dark, Align center"],
+          sections: [
+            oneColumn(
+              [
+                text("h2", "Contact Us For a Free Consultation"),
+                text("normal", "You can call us 24 hours a day, or submit your information by completing the form below."),
+                { _type: "contactForm" },
+              ],
+              { variant: "dark", align: "center" },
+            ),
+          ],
+        },
+        {
+          title: "Light section, own button label",
+          settings: ["Widget: Contact Form, Button Label: Request a Free Review", "Section: Standard, Align center"],
+          sections: [oneColumn([text("h2", "Tell Us What Happened"), { _type: "contactForm", buttonLabel: "Request a Free Review" }], { variant: "standard", align: "center" })],
+        },
+      ],
+    },
+    {
       id: "videos",
       title: "Video Library",
       kind: "Widgets",
       description:
-        "Video cards grouped by Video Category, with links to jump to each group, or the videos of one category. Each group shows its first cards, then a Load More button gets the next ones. Add a Filter Dropdown set to Videos to let visitors open a category's page (/video-category/...), which shows only that category.",
+        "Video cards in a grid, 3 per row: the videos of one category, or every video. Only the cards and a Load More button for the next ones: add a heading above it as text. Add a Filter Dropdown set to Videos to let visitors open a category's page (/video-category/...).",
       examples: [
         {
-          title: "Every category, 6 per group",
-          settings: ["Widget: Video Library", "Cards per group: 6", "Section variant: Feature"],
-          sections: [oneColumn([{ _type: "videoLibrary", pageSize: 6 }])],
+          title: "Heading above, 6 per page",
+          settings: ["Text: Heading 2, then Widget: Video Library", "Cards per page: 6", "Section variant: Feature"],
+          sections: [oneColumn([text("h2", "General Legal FAQs"), { _type: "videoLibrary", pageSize: 6 }])],
         },
         {
           title: "Filter in a dark section, videos below",
           settings: [
             "Widgets: Filter Dropdown (Filters: Videos) and Video Library",
-            "Video Library: Show links to each category off, Cards per group: 6",
+            "Video Library: Cards per page: 6",
             "Section variants: Dark, then Feature",
           ],
           sections: [
             oneColumn([text("h2", "Videos"), { _type: "newsFilter", target: "videos", label: "View By Category" }], { variant: "dark", align: "center" }),
-            oneColumn([{ _type: "videoLibrary", showLinks: false, pageSize: 6 }]),
+            oneColumn([{ _type: "videoLibrary", pageSize: 6 }]),
           ],
         },
       ],

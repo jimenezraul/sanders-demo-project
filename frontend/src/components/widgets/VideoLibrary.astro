@@ -1,13 +1,11 @@
 ---
-// The Video Library widget: videos as cards, grouped by category with links to jump to each group,
-// or the videos of one category (VideoCategoryTemplate gives it one group). Each group shows its first cards, and Load More gets the next
-// ones from src/pages/api/videos.astro
+// The Video Library widget: video cards in a grid, 3 per row, with nothing else. A heading above it
+// is a text block of the section. The first cards show, and Load More gets the next ones from
+// src/pages/api/videos.astro
 import { stegaClean } from "@sanity/client/stega";
 import type { VideoLibraryWidget } from "../../utils/sanity";
 import VideoCard from "../ui/VideoCard.astro";
 import LoadMoreButton from "../ui/LoadMoreButton.astro";
-import { slugify } from "../../utils";
-import { t } from "../../utils/i18n";
 
 interface Props {
   // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
@@ -16,71 +14,29 @@ interface Props {
 }
 
 const widget = Astro.props.node ?? Astro.props.widget;
-const text = t(Astro.locals.lang);
 const pageSize = Math.max(1, Math.round(stegaClean(widget?.pageSize) || 9));
-
-const groups = (widget?.groups ?? [])
-  .map((group) => ({ ...group, videos: group.videos.filter((video) => video.title && video.slug) }))
-  .filter((group) => group.videos.length > 0);
-// Groups get a heading when the widget shows every category. The videos without a category come
-// last, under "Videos"
-const hasHeadings = groups.some((group) => group.title);
-const headingOf = (group: (typeof groups)[number]) => group.title || (hasHeadings ? text.videos : undefined);
-const prefix = `videos-${widget?._key ?? "library"}`;
-const anchorOf = (group: (typeof groups)[number]) => slugify(stegaClean(headingOf(group)) ?? "") || `${prefix}-${group._id}`;
-const cardHeading = hasHeadings ? "h3" : "h2";
-
-// Links to jump to each group, when several groups show
-const showLinks = widget?.showLinks !== false && groups.length > 1;
+const videos = (widget?.videos ?? []).filter((video) => video.title && video.slug);
+const cardHeading = widget?.cardHeading ?? "h3";
+const listId = `videos-${stegaClean(widget?._key) ?? "library"}`;
 ---
 
 {
-  groups.length > 0 && (
-    <div class="flex flex-col gap-12.5 text-left font-body text-navy in-data-dark:text-white" data-wide>
-      {showLinks && (
-        <nav aria-label={text.videos}>
-          <ul class="m-0 flex list-none flex-wrap gap-2.5 p-0">
-            {groups.map((group) => (
-              <li>
-                <a
-                  href={`#${anchorOf(group)}`}
-                  class="block rounded border border-royal px-4 py-2 text-sm text-royal no-underline hover:bg-royal hover:text-white in-data-dark:border-white in-data-dark:text-white"
-                >
-                  {headingOf(group)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      {groups.map((group) => {
-        const listId = `${prefix}-${stegaClean(group._id)}`;
-        const heading = headingOf(group);
-        return (
-          <section
-            id={heading ? anchorOf(group) : undefined}
-            class="scroll-mt-5"
-          >
-            {heading && <h2 class="m-0 font-display text-3xl font-semibold leading-tight md:text-4xl">{heading}</h2>}
-            {group.description && <p class="m-0 mt-2.5 max-w-3xl">{group.description}</p>}
-            <ul id={listId} class:list={["m-0 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3", heading && "mt-6"]}>
-              {group.videos.slice(0, pageSize).map((video) => (
-                <li>
-                  <VideoCard item={video} as={cardHeading} />
-                </li>
-              ))}
-            </ul>
-            <LoadMoreButton
-              list={listId}
-              endpoint="/api/videos"
-              ids={group.videos.slice(pageSize).map((video) => video._id)}
-              pageSize={pageSize}
-              params={{ heading: cardHeading }}
-            />
-          </section>
-        );
-      })}
+  videos.length > 0 && (
+    <div class="text-left font-body text-navy in-data-dark:text-white" data-wide>
+      <ul id={listId} class="m-0 grid list-none gap-x-2.5 gap-y-5 p-0 md:grid-cols-2 desktop:grid-cols-3">
+        {videos.slice(0, pageSize).map((video) => (
+          <li>
+            <VideoCard item={video} as={cardHeading} variant="library" />
+          </li>
+        ))}
+      </ul>
+      <LoadMoreButton
+        list={listId}
+        endpoint="/api/videos"
+        ids={videos.slice(pageSize).map((video) => video._id)}
+        pageSize={pageSize}
+        params={{ heading: cardHeading }}
+      />
     </div>
   )
 }

@@ -1,0 +1,28 @@
+---
+// One blue card of the Featured Results widget, as a list item. Also used by its Load More route
+// (src/pages/api/case-results.astro)
+import { docPath, t, type Lang } from "../../utils/i18n";
+import type { FeaturedResultCard } from "../../utils/sanity";
+
+interface Props {
+  item: FeaturedResultCard;
+  lang: Lang;
+}
+
+const { item, lang } = Astro.props;
+---
+
+<li>
+  <article class="flex h-full flex-col items-center bg-royal px-8 py-12 text-center font-body text-white md:px-10">
+    <p class="m-0 text-5xl font-bold leading-none md:text-7xl">{item.amount}</p>
+    <h3 class="mb-0 mt-7.5 font-body text-lg font-semibold leading-snug text-white">{item.caseType || item.title}</h3>
+    {item.shortDescription && <p class="mb-0 mt-5 line-clamp-3 text-base leading-normal md:text-lg">{item.shortDescription}</p>}
+    <a
+      href={docPath("news", item.slug, item.language)}
+      class="mt-auto pt-5 text-lg font-semibold text-white no-underline hover:underline"
+      aria-label={`${t(lang).viewFullResult}: ${item.title}`}
+    >
+      {t(lang).viewFullResult}
+    </a>
+  </article>
+</li>

@@ -4,6 +4,7 @@ import { buildSrcSet, fixedHeight, urlFor } from "../../utils/image";
 import { textStyles } from "../../utils/text-styles";
 import type { HeroSection, SanityImage } from "../../utils/sanity";
 import RichText from "../portable-text/RichText.astro";
+import CaseReviewForm from "../ui/CaseReviewForm.astro";
 import VideoPlayer from "../widgets/VideoPlayer.astro";
 
 interface Props {
@@ -21,10 +22,13 @@ const hasMedia = variant === "feature" || variant === "standard";
 const photo = hasMedia && mediaType === "photo" && media?.photo?.asset ? media.photo : undefined;
 const videoUrl = hasMedia && mediaType === "video" ? stegaClean(media?.videoUrl) : undefined;
 
-const isCentered = variant === "centered" || variant === "fade";
+const isCentered = variant === "centered" || variant === "fade" || variant === "form";
 const showBadges = variant === "feature" && Boolean(badges?.length);
 const showCategories =
   isCentered && stegaClean(section.extra) === "videoCategories" && Boolean(videoCategories?.length);
+// Form: like the old site's /contact-us. The heading, the text and the free consultation form below
+// them, 700px wide at most, over a photo that fades from solid navy on the left to 85%
+const showForm = variant === "form";
 
 const focalPoint = (image: SanityImage) =>
   image.hotspot ? `${image.hotspot.x * 100}% ${image.hotspot.y * 100}%` : "center";
@@ -44,7 +48,7 @@ const phoneBackground = (width: number) =>
 type Element =
   | "section" | "backgroundImage" | "background" | "layout" | "content"
   | "eyebrow" | "heading" | "subheading" | "intro"
-  | "categories" | "category" | "badges" | "badgeItem" | "badge"
+  | "categories" | "category" | "form" | "badges" | "badgeItem" | "badge"
   | "media" | "photo" | "videoUrl";
 
 // Every class in this component except the text styles, keyed mostly by the schema field it styles.
@@ -104,6 +108,17 @@ const heroVariants: Record<"base" | NonNullable<HeroSection["variant"]>, Partial
     eyebrow: "text-sky-400",
     subheading: "text-sky-400",
     intro: `${textStyles.heroIntro} ${textStyles.centeredLists}`,
+  },
+  form: {
+    section: "bg-navy text-white",
+    background: "bg-[linear-gradient(100deg,#07083d_25%,rgba(7,8,61,0.85)_55%)]",
+    layout: "py-12.5 text-center md:py-20",
+    content: "items-center",
+    heading: "m-0 max-w-187.5 wrap-break-word font-display text-[2.8125rem]/[3.375rem] font-semibold md:text-[5.625rem]/[6.1875rem]",
+    eyebrow: "text-sky-400",
+    subheading: "text-sky-400",
+    intro: `mt-7.5 w-full max-w-175 md:mt-10 *:data-text:*:text-base/7.5 md:*:data-text:*:text-lg/7.5 ${textStyles.heroIntro} ${textStyles.centeredLists}`,
+    form: "mt-7.5 w-full max-w-175 md:mt-10",
   },
   fade: {
     section: "bg-white text-black",
@@ -168,6 +183,15 @@ const classes = (element: Element) =>
             <li class={classes("category")}>{category.title}</li>
           ))}
         </ul>
+      )}
+
+      {showForm && (
+        <div class={classes("form")}>
+          <CaseReviewForm
+            section={{ _key: section._key, phone: section.formPhone?.phone, phoneLabel: section.formPhone?.phoneLabel }}
+            centered
+          />
+        </div>
       )}
 
       {showBadges && (

@@ -1,0 +1,39 @@
+---
+// One white case result card, as a list item. Used by the grid of CaseResultsCarousel, and by its
+// Load More route (src/pages/api/case-results.astro), so the cards it adds look the same
+import { formatAmount } from "../../utils";
+import { t, type Lang } from "../../utils/i18n";
+import type { CaseResultCard } from "../../utils/sanity";
+
+interface Props {
+  item: CaseResultCard;
+  /** Unique on the page: links the Show More button to the description */
+  textId: string;
+  lang: Lang;
+}
+
+const { item, textId, lang } = Astro.props;
+---
+
+<li>
+  <article class="flex h-full flex-col items-center bg-white px-8 py-12 text-center font-body text-navy md:px-10">
+    <p class="m-0 text-6xl font-bold leading-none text-royal md:text-7xl">{formatAmount(item.amount)}</p>
+    <h3 class="mb-0 mt-7.5 font-body text-lg font-semibold leading-snug text-navy">{item.category || item.title}</h3>
+    {item.description && (
+      <div class="mt-5 text-base md:text-lg" data-show-more>
+        <p id={textId} class="m-0 line-clamp-5 leading-normal" data-show-more-text>{item.description}</p>
+        {/* Shown by the script only when the description is longer than 5 lines */}
+        <button
+          type="button"
+          hidden
+          class="mt-2.5 cursor-pointer border-0 bg-transparent p-0 text-blue-600 hover:text-royal"
+          aria-expanded="false"
+          aria-controls={textId}
+          data-show-more-toggle
+        >
+          {t(lang).showMore}
+        </button>
+      </div>
+    )}
+  </article>
+</li>

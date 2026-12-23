@@ -1,38 +1,29 @@
 import {defineField, defineType} from 'sanity'
 import {VideoIcon} from '@sanity/icons'
 
-// The videos as cards, grouped by Video Category, like the old site's /videos page. Or the videos
-// of one category. Each group shows its first cards, with a Load More button for the next ones
+// Video cards in a grid, 3 per row: the videos of one category, or every video. Only the cards and a
+// Load More button: a heading above it is a text block of the section
 export default defineType({
   name: 'videoLibrary',
   title: 'Video Library',
   type: 'object',
   icon: VideoIcon,
-  description: 'Videos as cards. All of them grouped by category, or the videos of one category.',
+  description:
+    'Video cards in a grid, with a Load More button. Only the cards: add a heading above it as text.',
   fields: [
     defineField({
       name: 'category',
       title: 'Category',
       type: 'reference',
       to: [{type: 'videoCategory'}],
-      description:
-        'Optional. Only show the videos of this category. Leave empty to show every category that has videos, each with its heading and links to jump to it, then the videos without a category.',
-    }),
-    defineField({
-      name: 'showLinks',
-      title: 'Show links to each category',
-      type: 'boolean',
-      description:
-        'Buttons above the groups that jump to each category. Turn off when the page has a Filter Dropdown for videos.',
-      initialValue: true,
-      hidden: ({parent}) => Boolean((parent as {category?: unknown} | undefined)?.category),
+      description: 'Only show the videos of this category. Leave empty to show every video.',
     }),
     defineField({
       name: 'pageSize',
-      title: 'Cards per group',
+      title: 'Cards per page',
       type: 'number',
       description:
-        'Show this many videos per group first, with a Load More button for the next ones. 9 when empty (3 rows of 3). To show every video, enter a larger number than any group has.',
+        'Show this many videos first, with a Load More button for the next ones. 9 when empty (3 rows of 3). To show every video, enter a larger number than there are videos.',
       initialValue: 9,
       validation: (rule) => rule.integer().min(1).max(200),
     }),
@@ -41,7 +32,7 @@ export default defineType({
     select: {category: 'category.title', pageSize: 'pageSize'},
     prepare: ({category, pageSize}) => ({
       title: 'Video Library',
-      subtitle: [category ? `All in ${category}` : 'All videos, by category', `${pageSize ?? 9} per group`].join(' · '),
+      subtitle: [category ?? 'All videos', `${pageSize ?? 9} per page`].join(' · '),
       media: VideoIcon,
     }),
   },

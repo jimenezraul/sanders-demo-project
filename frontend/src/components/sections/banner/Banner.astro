@@ -1,0 +1,17 @@
+---
+// The Banner section: picks the design of its variant. Each design is its own file in this folder
+import { stegaClean } from "@sanity/client/stega";
+import type { BannerSection } from "../../../utils/sanity";
+import DefaultBanner from "./DefaultBanner.astro";
+import PromoBanner from "./PromoBanner.astro";
+import RoyalBanner from "./RoyalBanner.astro";
+
+interface Props {
+  section: BannerSection;
+}
+
+const { section } = Astro.props;
+const variant = stegaClean(section.variant);
+---
+
+{variant === "promo" ? <PromoBanner section={section} /> : variant === "royal" ? <RoyalBanner section={section} /> : <DefaultBanner section={section} />}

@@ -63,13 +63,8 @@ Astro.locals.videoCategory = stegaClean(category.slug);
       variant: "feature",
       name: category.title,
       content: [
-        {
-          _type: "videoLibrary",
-          _key: "videos",
-          showLinks: false,
-          pageSize: 9,
-          groups: [{ _id: category._id, slug: category.slug, description: category.description, videos: category.videos }],
-        },
+        // The cards are h2, right below the hero's h1
+        { _type: "videoLibrary", _key: "videos", pageSize: 9, videos: category.videos, cardHeading: "h2" },
       ],
     }}
   />

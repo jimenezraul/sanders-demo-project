@@ -61,6 +61,8 @@ const en = {
   newsShown: (count: number) => `${count} news ${count === 1 ? "article" : "articles"} shown`,
   // Carousels
   caseResults: "Case results",
+  featuredResults: "Featured results",
+  viewFullResult: "View Full Result",
   testimonials: "Testimonials",
   showMore: "Show More",
   showLess: "Show Less",
@@ -87,6 +89,8 @@ const en = {
   injuryDetails: "Tell us more about your injury",
   recaptcha: "This site is protected by reCAPTCHA.",
   submit: "Submit",
+  smsConsent:
+    "I agree to receive communications by text message about my inquiry. You may opt out by replying STOP or ask for more information by replying HELP. Message frequency varies. Message and data rates may apply. You may review our Privacy Policy to learn how your data is used",
   thankYou: "Thank you.",
   received: "We received your message and will contact you soon.",
   notSent: "Your message was not sent.",
@@ -154,6 +158,8 @@ const es: UiText = {
   noNewsInCategory: "Todavía no hay noticias en esta categoría.",
   newsShown: (count) => `${count} ${count === 1 ? "noticia mostrada" : "noticias mostradas"}`,
   caseResults: "Resultados de casos",
+  featuredResults: "Resultados destacados",
+  viewFullResult: "Ver el resultado completo",
   testimonials: "Testimonios",
   showMore: "Ver más",
   showLess: "Ver menos",
@@ -179,6 +185,8 @@ const es: UiText = {
   injuryDetails: "Cuéntenos más sobre su lesión",
   recaptcha: "Este sitio está protegido por reCAPTCHA.",
   submit: "Enviar",
+  smsConsent:
+    "Acepto recibir comunicaciones por mensaje de texto sobre mi consulta. Puede darse de baja respondiendo STOP o pedir más información respondiendo HELP. La frecuencia de los mensajes varía. Pueden aplicarse tarifas por mensajes y datos. Puede consultar nuestra Política de Privacidad para saber cómo se usan sus datos",
   thankYou: "Gracias.",
   received: "Recibimos su mensaje y nos comunicaremos con usted pronto.",
   notSent: "Su mensaje no fue enviado.",

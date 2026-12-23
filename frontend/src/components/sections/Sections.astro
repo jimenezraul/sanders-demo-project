@@ -1,14 +1,13 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import type { Section } from "../../utils/sanity";
-import Banner from "./Banner.astro";
+import Banner from "./banner/Banner.astro";
 import BreadcrumbsSection from "./BreadcrumbsSection.astro";
 import CaseResults from "./CaseResults.astro";
 import CaseReview from "./CaseReview.astro";
 import DividerSection from "./DividerSection.astro";
 import Hero from "./Hero.astro";
 import OneColumn from "./OneColumn.astro";
-import PromoBanner from "./PromoBanner.astro";
 import RecentNews from "./RecentNews.astro";
 import TwoColumn from "./TwoColumn.astro";
 
@@ -49,11 +48,7 @@ const endsFlush = (section?: Section) =>
       case "hero":
         return <Hero section={section} />;
       case "banner":
-        return stegaClean(section.variant) === "promo" ? (
-          <PromoBanner section={section} />
-        ) : (
-          <Banner section={section} />
-        );
+        return <Banner section={section} />;
       case "breadcrumbsSection":
         return <BreadcrumbsSection section={section} />;
       case "oneColumn":

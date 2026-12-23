@@ -6,17 +6,23 @@ import { t } from "../../utils/i18n";
 import type { CaseReviewSection } from "../../utils/sanity";
 
 interface Props {
-  section: CaseReviewSection;
+  /** The Case Review Form section, or a Contact Form widget: its key and the phone from Settings */
+  section: Pick<CaseReviewSection, "_key" | "phone" | "phoneLabel">;
   /** One field per row and shorter fields, for a sidebar */
   compact?: boolean;
+  /** The Contact Form widget: the button is centered, the consent is about text messages, and the
+   * colors follow the section (white fields and button in dark sections, framed fields in light ones) */
+  centered?: boolean;
+  buttonLabel?: string | null;
 }
 
-const { section, compact = false } = Astro.props;
+const { section, compact = false, centered = false } = Astro.props;
+const buttonLabel = stegaClean(Astro.props.buttonLabel);
 const text = t(Astro.locals.lang);
 const phone = stegaClean(section.phone);
 
 // Unique per form, so labels still match when a page has it twice
-const id = (name: string) => `case-review-${compact ? "sidebar" : section._key}-${name}`;
+const id = (name: string) => `case-review-${compact ? "sidebar" : stegaClean(section._key)}-${name}`;
 const lang = Astro.locals.lang;
 const isEn = lang === "en";
 
@@ -39,8 +45,9 @@ const textFields = textFieldsTrans[lang] ?? textFieldsTrans.en;
 
 const wide = compact ? undefined : "sm:col-span-2";
 const labelClass = compact ? "block text-sm leading-6" : "mb-1.5 block text-sm";
-const fieldClass =
-  "block w-full rounded-none border-0 bg-white px-2.5 text-base text-navy outline-accent placeholder:text-royal/70 focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400";
+// White fields get an edge in the Contact Form on a light background
+const edge = centered ? "border border-solid border-gray-200 in-data-dark:border-transparent" : "border-0";
+const fieldClass = `block w-full rounded-none ${edge} bg-white px-2.5 text-base text-navy outline-accent placeholder:text-royal/70 focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400`;
 
   const textTranslations = {
     en: {
@@ -72,9 +79,9 @@ const fieldClass =
   };
 ---
 
-<div>
+<div class:list={[centered && "text-left font-body"]}>
   <form
-    class:list={["relative grid", compact ? "mt-2.5 gap-2.5" : "mt-5 gap-x-4 gap-y-5 sm:grid-cols-2 md:mt-7.5"]}
+    class:list={["relative grid", compact ? "mt-2.5 gap-2.5" : centered ? "gap-x-4 gap-y-5 sm:grid-cols-2" : "mt-5 gap-x-4 gap-y-5 sm:grid-cols-2 md:mt-7.5"]}
     method="post"
     action="/api/case-review"
     data-case-review
@@ -101,11 +108,24 @@ const fieldClass =
       <label class={labelClass} for={id("whatHappened")}>
         {text.whatHappenedLabel} <span aria-hidden="true">*</span>
       </label>
-      <select class:list={[fieldClass, compact ? "h-11" : "h-15"]} id={id("whatHappened")} name="whatHappened" required>
-        <option value="">{text.whatHappenedPlaceholder}</option>
-        {/* The value stays in English, so the endpoint and the emails are the same for every language */}
-        {WHAT_HAPPENED.map((option) => <option value={option}>{text.whatHappened[option] ?? option}</option>)}
-      </select>
+      <div class="relative">
+        <select
+          class:list={[fieldClass, compact ? "h-11" : "h-15", centered && "cursor-pointer appearance-none pr-10 text-lg"]}
+          id={id("whatHappened")}
+          name="whatHappened"
+          required
+        >
+          <option value="">{text.whatHappenedPlaceholder}</option>
+          {/* The value stays in English, so the endpoint and the emails are the same for every language */}
+          {WHAT_HAPPENED.map((option) => <option value={option}>{text.whatHappened[option] ?? option}</option>)}
+        </select>
+        {/* The Contact Form draws its own small chevron, set in from the edge */}
+        {centered && (
+          <svg class="pointer-events-none absolute right-4 top-1/2 size-3 -translate-y-1/2 text-navy" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="m2.5 4.5 3.5 3.5 3.5-3.5" />
+          </svg>
+        )}
+      </div>
     </div>
 
     <div class={wide}>
@@ -124,7 +144,7 @@ const fieldClass =
     <label class:list={["block text-sm leading-snug px-3", wide]} for={id("consent")}>
       <span class="relative mr-2 inline-block size-4 align-text-bottom">
         <input
-          class="peer m-0 block size-4 cursor-pointer appearance-none rounded-none border-0 bg-white outline-accent focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400"
+          class={`peer m-0 block size-4 cursor-pointer appearance-none rounded-none ${edge} bg-white outline-accent focus-visible:outline-3 user-invalid:outline-3 user-invalid:outline-red-400`}
           id={id("consent")}
           name="consent"
           type="checkbox"
@@ -142,7 +162,7 @@ const fieldClass =
           <path d="m3 8.5 3.5 3.5L13 4.5" />
         </svg>
       </span>
-      {textTranslations[lang]?.consentText} <span aria-hidden="true">*</span>
+      {centered ? text.smsConsent : textTranslations[lang]?.consentText} <span aria-hidden="true">*</span>
     </label>
 
     {/* TODO: reCAPTCHA is not set up yet. Connect it before launch, or remove this line */}
@@ -153,15 +173,17 @@ const fieldClass =
       <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
     </div>
 
-    <div class={wide}>
+    <div class:list={[wide, centered && "text-center"]}>
       <button
         class:list={[
-                "w-full cursor-pointer rounded border-0 bg-white px-8 py-4 font-body text-base font-bold leading-none text-royal transition-colors hover:bg-accent hover:text-white disabled:cursor-wait disabled:opacity-60 md:text-lg md:leading-none",
+                "w-full cursor-pointer rounded border-0 px-8 py-4 font-body text-base font-bold leading-none transition-colors hover:bg-accent hover:text-white disabled:cursor-wait disabled:opacity-60 md:text-lg md:leading-none",
                 !compact && "md:w-auto",
+                // The Contact Form's button is royal on a light background, white in a dark section
+                centered ? "bg-royal text-white in-data-dark:bg-white in-data-dark:text-royal in-data-dark:hover:bg-accent in-data-dark:hover:text-white" : "bg-white text-royal",
               ]}
         type="submit"
       >
-        {compact ? text.submit : text.getHelpNow}
+        {buttonLabel || (compact ? text.submit : text.getHelpNow)}
       </button>
     </div>
   </form>

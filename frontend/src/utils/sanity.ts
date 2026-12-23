@@ -168,16 +168,46 @@ export async function getTestimonialCards(preview: boolean, ids: string[], lang:
   return ids.map((id) => byId.get(id)).filter((card): card is TestimonialCard => Boolean(card));
 }
 
+// sourceId is the case result found by the query, which Load More asks for to get the next cards
 const caseResultCardProjection = `{
+  "sourceId": _id,
   ...${inPageLanguage}{
     _id,
     title,
     amount,
     resultType,
     shortDescription,
-    description
+    description,
+    "category": caseCategory->title
   }
 }`;
+
+/** Case result cards by id, in the page's language and the order of `ids`. For Load More (src/pages/api/case-results.astro) */
+export async function getCaseResultCards(preview: boolean, ids: string[], lang: Lang): Promise<CaseResultCard[]> {
+  const cards = await loadQuery<CaseResultCard[]>(preview, groq`*[_type == "caseResult" && _id in $ids] ${caseResultCardProjection}`, { ids, lang });
+  const byId = new Map(cards.map((card) => [card.sourceId, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is CaseResultCard => Boolean(card));
+}
+
+const featuredResultCardProjection = `{
+  "sourceId": _id,
+  ...${inPageLanguage}{
+    _id,
+    language,
+    title,
+    "slug": slug.current,
+    "amount": resultAmount,
+    caseType,
+    shortDescription
+  }
+}`;
+
+/** Featured Result cards by the id of their news, like getCaseResultCards */
+export async function getFeaturedResultCards(preview: boolean, ids: string[], lang: Lang): Promise<FeaturedResultCard[]> {
+  const cards = await loadQuery<FeaturedResultCard[]>(preview, groq`*[_type == "news" && _id in $ids] ${featuredResultCardProjection}`, { ids, lang });
+  const byId = new Map(cards.map((card) => [card.sourceId, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is FeaturedResultCard => Boolean(card));
+}
 
 // The date is the one Sanity saves when the article is created. Older articles keep the
 // publish date they were imported with
@@ -229,8 +259,15 @@ const richTextItemProjection = `
   _type == "caseResultsCarousel" => {
     "items": select(
       count(results) > 0 => results[]->${caseResultCardProjection},
-      *[_type == "caseResult" && ${isEnglish} && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
-        | order(order asc)[0...24] ${caseResultCardProjection}
+      *[_type == "caseResult" && ${isEnglish} && (!defined(^.category) || caseCategory._ref == ^.category._ref)
+        && !(_id in coalesce(^.hiddenResults[]._ref, []))]
+        | order(order asc) ${caseResultCardProjection}
+    )
+  },
+  _type == "featuredResults" => {
+    "items": select(
+      count(news) > 0 => news[]->${featuredResultCardProjection},
+      *[_type == "news" && ${inLang} && defined(resultAmount) && defined(slug.current)] ${featuredResultCardProjection}
     )
   },
   _type == "newsCards" => {
@@ -238,6 +275,12 @@ const richTextItemProjection = `
       | order(coalesce(publishedAt, _createdAt) desc)[0...100] ${newsCardProjection}
   },
   // The Filter Dropdown widget. Filters saved before it could filter videos have no target, and filter news
+  _type == "contactForm" => {
+    buttonLabel,
+    // Shown when the form can't be sent
+    "phone": ${settingsDoc}.phone,
+    "phoneLabel": ${settingsDoc}.phoneLabel
+  },
   _type == "newsFilter" => {
     "target": coalesce(target, "news"),
     "categories": select(
@@ -265,31 +308,11 @@ const richTextItemProjection = `
   },
   _type == "videoLibrary" => {
     pageSize,
-    "showLinks": showLinks != false,
-    "groups": select(
-      // One category: its videos, with no heading of their own
-      defined(category) => [{
-        "_id": category._ref,
-        "slug": category->slug.current,
-        "videos": *[_type == "video" && category._ref == ^.category._ref && defined(slug.current)]
-          | ${videoOrder} ${videoCardProjection}
-      }],
-      // Every category with videos, then the videos without one (titled by the page)
-      [
-        ...*[_type == "videoCategory"] | order(title asc) {
-          _id,
-          title,
-          "slug": slug.current,
-          description,
-          "videos": *[_type == "video" && category._ref == ^._id && defined(slug.current)]
-            | ${videoOrder} ${videoCardProjection}
-        }[count(videos) > 0],
-        {
-          "_id": "uncategorized",
-          "videos": *[_type == "video" && !defined(category) && defined(slug.current)]
-            | ${videoOrder} ${videoCardProjection}
-        }
-      ][count(videos) > 0]
+    // The videos of the picked category, or every video
+    "videos": select(
+      defined(category) => *[_type == "video" && category._ref == ^.category._ref && defined(slug.current)]
+        | ${videoOrder} ${videoCardProjection},
+      *[_type == "video" && defined(slug.current)] | ${videoOrder} ${videoCardProjection}
     )
   },
   _type == "testimonialCarousel" => {
@@ -347,7 +370,9 @@ const sectionsProjection = `{
       photo ${imageProjection}
     },
     "badges": select(badges == true => ${settingsDoc}.badges[] ${imageProjection}),
-    "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title })
+    "videoCategories": select(extra == "videoCategories" => *[_type == "videoCategory"] | order(title asc) { _id, title }),
+    // The Form variant: the phone from Settings, shown when the form can't be sent
+    "formPhone": select(variant == "form" => ${settingsDoc}{ phone, phoneLabel })
   },
   _type == "twoColumn" => {
     leftcolumn[] ${richTextProjection},
@@ -692,7 +717,7 @@ export interface Post {
 export interface HeroSection {
   _type: "hero";
   _key: string;
-  variant?: "feature" | "standard" | "centered" | "fade";
+  variant?: "feature" | "standard" | "centered" | "fade" | "form";
   eyebrow?: string;
   heading?: string;
   subheading?: string;
@@ -709,13 +734,15 @@ export interface HeroSection {
   badges?: (SanityImage & { _key: string; url?: string })[] | null;
   /** Only fetched when `extra` is "videoCategories" */
   videoCategories?: { _id: string; title?: string }[] | null;
+  /** Only fetched for the Form variant: the phone from Settings, shown when the form can't be sent */
+  formPhone?: { phone?: string | null; phoneLabel?: string | null } | null;
 }
 
 /** Section types that don't have a frontend component yet */
 export interface BannerSection {
   _type: "banner";
   _key: string;
-  variant?: "light" | "dark" | "promo";
+  variant?: "light" | "dark" | "promo" | "royal";
   heading?: string;
   text?: string;
   icon?: SanityImage;
@@ -812,17 +839,47 @@ export interface DividerWidget {
 
 export interface CaseResultCard {
   _id: string;
+  /** The case result the query found; the same as _id unless this is its translation */
+  sourceId?: string;
   title?: string;
   /** Full dollar amount, like 2250000 */
   amount?: number;
   resultType?: "settlement" | "verdict" | "award";
   shortDescription?: string;
   description?: string;
+  /** The title of its category, like "Slip and Fall" */
+  category?: string | null;
+}
+
+/** A news article about a case, for the Featured Results widget */
+export interface FeaturedResultCard extends InLanguage {
+  _id: string;
+  sourceId?: string;
+  title?: string;
+  slug?: string;
+  /** As written in the Studio: "$20M" or "Full Policy" */
+  amount?: string | null;
+  caseType?: string | null;
+  shortDescription?: string | null;
+}
+
+export interface FeaturedResultsWidget {
+  _type: "featuredResults";
+  _key: string;
+  /** The cards shown before Load More. 3 when not set */
+  pageSize?: number | null;
+  /** The picked news, in their order. When none are picked (no `news`): all news with an amount, in no order */
+  news?: unknown[] | null;
+  items?: (FeaturedResultCard | null)[] | null;
 }
 
 export interface CaseResultsCarouselWidget {
   _type: "caseResultsCarousel";
   _key: string;
+  /** Carousel when not set */
+  layout?: "carousel" | "grid" | null;
+  /** Grid only: the cards shown before Load More. 9 when not set */
+  pageSize?: number | null;
   variant?: "feature" | "standard";
   /** The picked results, or all results by Order when none are picked */
   items?: (CaseResultCard | null)[] | null;
@@ -1018,15 +1075,23 @@ export interface Video {
 export interface VideoLibraryWidget {
   _type: "videoLibrary";
   _key: string;
-  /** The videos shown per group before Load More. 8 when not set */
+  /** The videos shown before Load More. 9 when not set */
   pageSize?: number | null;
-  /** The links to jump to each group, above the groups */
-  showLinks: boolean;
-  /**
-   * The videos of the picked category as one group with no title, or every category with videos
-   * and then the videos without a category (no title: the component names that group)
-   */
-  groups?: { _id: string; title?: string | null; slug?: string | null; description?: string | null; videos: VideoCard[] }[] | null;
+  /** The videos of the picked category, or every video */
+  videos?: VideoCard[] | null;
+  /** Not in the schema: the heading level of the cards, set by templates. h3 when not set,
+   * below the heading an editor puts above the widget */
+  cardHeading?: "h2" | "h3";
+}
+
+/** The Contact Form widget: the Case Review form, to put in any text */
+export interface ContactFormWidget {
+  _type: "contactForm";
+  _key: string;
+  buttonLabel?: string | null;
+  /** From Settings, shown when the form can't be sent */
+  phone?: string | null;
+  phoneLabel?: string | null;
 }
 
 /** Rich text from blockContent or columnContent: text blocks and widgets */
@@ -1041,9 +1106,11 @@ export type RichTextValue = (
   | ButtonWidget
   | DividerWidget
   | CaseResultsCarouselWidget
+  | FeaturedResultsWidget
   | LawyerCardsWidget
   | NewsCardsWidget
   | NewsFilterWidget
+  | ContactFormWidget
   | LocationCardsWidget
   | ContactCardWidget
   | PhotoBannerWidget

@@ -34,7 +34,7 @@ To open it, go to the Studio's **Presentation** tool and visit `/ui-kit`. On the
 
 ## Migrate from WordPress
 
-The script copies the old site's pages, practice areas, lawyers, news, case results, testimonials, videos, images, translations, Spanish menus and redirects into Sanity. Running it more than once is safe: nothing is duplicated, and images are uploaded only once. [migration/PLAN.md](migration/PLAN.md) has the details of what moves where.
+The script copies the old site's pages, practice areas, lawyers, news, case results, testimonials, videos, images, translations, header and footer menus and redirects into Sanity. Running it more than once is safe: nothing is duplicated, and images are uploaded only once. [migration/PLAN.md](migration/PLAN.md) has the details of what moves where.
 
 **1. Get ready**
 
@@ -64,7 +64,7 @@ cd studio && npx sanity dataset export production backup.tar.gz && cd ..
 npm run migrate --workspace=migration -- --dataset production
 ```
 
-To see what would change without writing anything, add `--dry-run`. The changes are saved to `migration/output/`.
+To see what would change without writing anything, add `--dry-run`. The changes are saved to `migration/output/`. Read `migration/output/MISSING.md` there: it lists everything that could not be moved, or was moved in another form.
 
 If something goes wrong, restore the backup:
 
@@ -75,7 +75,7 @@ cd studio && npx sanity dataset import backup.tar.gz production --replace
 **5. Finish in the Studio**
 
 - Finish the Spanish copies. The Spanish Home Page, Settings, `/es/abogados` and `/es/news` are translated with the Spanish pages of the old site. The texts it had no Spanish for are listed under `untranslated` in `migration/output/report.json`. Add `--retranslate` to replace a copy that was edited in the Studio.
-- Restyle the pages that came from Elementor (contact, FAQ, locations, privacy, terms, the guides). They arrive as plain text.
+- Check the pages that came from Elementor (FAQ, privacy, terms, the guides). They arrive with sections and widgets. A page edited in the Studio is left alone: add `--rebuild /faq` to replace it with the WordPress version.
 - Check the case result types and the lawyers' offices and order.
 - When everything looks right, point thesandersfirm.com to Vercel. Old URLs then redirect to the new ones.
 
