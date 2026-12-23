@@ -81,6 +81,16 @@ export function listingPath(type: ListingType, lang: Lang): string {
   return `${langPrefix(lang)}/${routeSegments[type][lang]}`;
 }
 
+/** The search of a language, on its home page as on the old site: /?s=truck or /es?s=camion. `page` starts at 1 */
+export function searchPath(lang: Lang, query = "", page = 1): string {
+  const params = new URLSearchParams({ s: query });
+  if (page > 1) params.set("page", String(page));
+  return `${homePath(lang)}?${params}`;
+}
+
+/** The page with every case result. A case result has no page of its own */
+export const RESULTS_PATHS: Record<Lang, string> = { en: "/results", es: "/es/veredictos" };
+
 /** The Videos page, a page made in the Studio with the slug "videos". Videos are in English only */
 export const VIDEOS_PATH = "/videos";
 

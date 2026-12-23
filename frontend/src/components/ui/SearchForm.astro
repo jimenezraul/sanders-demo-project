@@ -1,0 +1,41 @@
+---
+// The search box, in the header's full-screen search and on the search page
+import { homePath, t } from "../../utils/i18n";
+
+interface Props {
+  /** Unique on the page */
+  id: string;
+  label: string;
+  placeholder: string;
+  /** What was searched, to show it in the box */
+  value?: string;
+  class?: string;
+}
+
+const { id, label, placeholder, value, class: className } = Astro.props;
+const { lang } = Astro.locals;
+---
+
+<form action={homePath(lang)} method="get" role="search" class:list={["relative", className]}>
+  <label for={id} class="sr-only">{label}</label>
+  <input
+    id={id}
+    type="search"
+    name="s"
+    value={value}
+    maxlength="100"
+    required
+    placeholder={placeholder}
+    class="h-15 w-full rounded border-0 bg-white pl-7 pr-16 font-body text-lg text-blue-950 shadow-2xl outline-none placeholder:text-blue-950/80 focus-visible:ring-3 focus-visible:ring-accent"
+  />
+  <button
+    type="submit"
+    class="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
+    aria-label={t(lang).search}
+  >
+    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5 21 21" stroke-linecap="round" />
+    </svg>
+  </button>
+</form>

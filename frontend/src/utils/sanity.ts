@@ -3,6 +3,7 @@ import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import groq from "groq";
 import { docPathGroq, type Lang } from "./i18n";
+import { searchPatterns, searchWords } from "./search";
 import type { SampleIds } from "./ui-kit";
 
 const token = import.meta.env.SANITY_API_READ_TOKEN;
@@ -595,6 +596,8 @@ export async function getSettings(lang: Lang, preview: boolean): Promise<Setting
       headerSearch,
       searchHeading,
       searchPlaceholder,
+      searchLinksHeading,
+      searchLinks[] { ${navigationLinkFields} },
       navigation[] { ${navigationLinkFields}, children[] { ${navigationLinkFields} } },
       headerExtraLink { ${navigationLinkFields} },
       footerLogo ${imageProjection},
@@ -643,6 +646,9 @@ export interface Settings {
   headerSearch?: boolean;
   searchHeading?: string;
   searchPlaceholder?: string;
+  searchLinksHeading?: string;
+  /** Boxes under the search results */
+  searchLinks?: NavigationLink[] | null;
   navigation?: NavigationItem[] | null;
   headerExtraLink?: NavigationItem | null;
   footerLogo?: SanityImage | null;
@@ -1230,4 +1236,96 @@ export interface HomePage {
   sections?: Section[];
   seo?: Seo;
   _translations?: (TranslationRef | null)[] | null;
+}
+
+export type SearchType = "practiceArea" | "page" | "lawyer" | "news" | "caseResult" | "video";
+
+export interface SearchResult extends InLanguage {
+  _id: string;
+  _type: SearchType;
+  title: string;
+  slug?: string | null;
+  publishedAt?: string | null;
+  /** Texts for the summary, the best one first. Some can be empty */
+  texts: (string | null)[];
+}
+
+export interface SearchResults {
+  total: number;
+  /** The page of results shown: the last one when a later one was asked for */
+  page: number;
+  items: SearchResult[];
+}
+
+// Every text of a document a visitor can read, and its titles alone
+const searchTitles = `[title, shortTitle, name, resultAmount]`;
+const searchTexts = `[
+  title, shortTitle, name, role, resultAmount, caseType, shortDescription, description, caseCategory->title, category->title,
+  pt::text(intro), pt::text(body), pt::text(body[].content[]), pt::text(bio),
+  pt::text(sections[].intro[]), pt::text(sections[].content[]), pt::text(sections[].content[].content[]),
+  pt::text(sections[].leftcolumn[]), pt::text(sections[].rightColumn[]), pt::text(sections[].rightColumn[].content[])
+]`;
+
+/**
+ * The pages, practice areas, attorneys, news, case results and videos with every word of a search, or
+ * with any of them when none has them all. Those with the words in their title come first.
+ * Videos are in English only
+ */
+export async function searchSite(preview: boolean, query: string, lang: Lang, page: number, pageSize: number): Promise<SearchResults> {
+  const words = searchWords(query);
+  const params: Record<string, unknown> = { lang };
+  const matches = (field: string) =>
+    words.map((word, index) => {
+      const conditions = searchPatterns(word, lang).map((pattern, spelling) => {
+        params[`w${index}_${spelling}`] = pattern;
+        return `${field} match $w${index}_${spelling}`;
+      });
+      return `(${conditions.join(" || ")})`;
+    });
+  const inTexts = matches(searchTexts);
+  const points = (conditions: string[], value: number) => conditions.map((condition) => `select(${condition} => ${value}, 0)`);
+  // Case results made only of an amount, for the Home Page, repeat another one
+  const searchable = `(
+    (_type in ["page", "practiceArea", "lawyer", "news", "video"] && defined(slug.current) && coalesce(seo.noIndex, false) != true)
+    || (_type == "caseResult" && !(title match "$*" && length(title) < 8))
+  ) && ${inLang}`;
+
+  // With every word in all the results, only the titles make a difference in the order
+  const run = async (every: boolean, shown = page): Promise<SearchResults> => {
+    const joined = inTexts.join(every ? " && " : " || ");
+    const score = [...points(matches(searchTitles), 10), ...(every ? [] : points(inTexts, 1))].join(" + ");
+    const results = await loadQuery<Omit<SearchResults, "page">>(
+      preview,
+      groq`{
+        "total": count(*[${searchable} && (${joined})]),
+        "items": *[${searchable} && (${joined})] {
+          _id,
+          _type,
+          language,
+          "title": coalesce(name, title),
+          "slug": slug.current,
+          "publishedAt": select(_type == "news" => coalesce(publishedAt, _createdAt)),
+          "texts": [
+            shortDescription,
+            description,
+            pt::text(intro),
+            seo.metaDescription,
+            pt::text(bio),
+            pt::text(body),
+            pt::text(sections[].intro[]),
+            pt::text(sections[].content[])
+          ],
+          "score": ${score},
+          "place": select(_type == "practiceArea" => 0, _type == "page" => 1, _type == "lawyer" => 2, _type == "news" => 3, _type == "caseResult" => 4, 5)
+        } | order(score desc, place asc, length(slug) asc, title asc) [$from...$to]
+      }`,
+      { ...params, from: (shown - 1) * pageSize, to: shown * pageSize },
+    );
+    const last = Math.max(1, Math.ceil(results.total / pageSize));
+    return shown > last ? run(every, last) : { ...results, page: shown };
+  };
+
+  if (!words.length) return { total: 0, page: 1, items: [] };
+  const results = await run(true);
+  return results.total || words.length === 1 ? results : run(false);
 }

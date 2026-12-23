@@ -16,11 +16,13 @@ interface Props {
   fullWidth?: boolean;
   /** Leave out the site header and footer, for the UI kit */
   bare?: boolean;
+  /** Keep the page out of search engines */
+  noIndex?: boolean;
   /** Click-to-edit overlays in preview mode */
   overlays?: boolean;
 }
 
-const { title, description, image, fullWidth, bare = false, overlays = true } = Astro.props;
+const { title, description, image, fullWidth, bare = false, noIndex = false, overlays = true } = Astro.props;
 const canonicalURL = Astro.url;
 
 // True for editors in Presentation: shows drafts and the click-to-edit overlays
@@ -55,6 +57,8 @@ const xDefault = alternates.find((alternate) => alternate.lang === defaultLang);
         alternates.map((alternate) => <link rel="alternate" hreflang={alternate.lang} href={alternate.href} />)
     }
     {alternates.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
+
+    {noIndex && <meta name="robots" content="noindex, follow" />}
 
     <!-- Primary meta -->
     {description && <meta name="description" content={description} />}

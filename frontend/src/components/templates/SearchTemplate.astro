@@ -1,0 +1,224 @@
+---
+import { stegaClean } from "@sanity/client/stega";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../utils";
+import { docPath, langs, RESULTS_PATHS, searchPath, t } from "../../utils/i18n";
+import { getSettings, searchSite, type SearchResult } from "../../utils/sanity";
+import { excerpt } from "../../utils/search";
+import BreadcrumbsSection from "../sections/BreadcrumbsSection.astro";
+import CaseReview from "../sections/CaseReview.astro";
+import SearchForm from "../ui/SearchForm.astro";
+import { textStyles } from "../../utils/text-styles";
+
+// The search page, /?s=truck and /es?s=camion, as on the old site: the search box, the
+// results and the case review form. The box in the header opens it
+const PAGE_SIZE = 10;
+
+const { lang, preview } = Astro.locals;
+const text = t(lang);
+
+const query = (Astro.url.searchParams.get("s") ?? "")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 100);
+const asked = Math.min(
+  1000,
+  Math.max(
+    1,
+    Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10) || 1,
+  ),
+);
+const [{ total, page, items }, settings] = await Promise.all([
+  searchSite(preview, query, lang, asked, PAGE_SIZE),
+  getSettings(lang, preview),
+]);
+// The boxes under the results, from the Search tab of the Settings
+const links = (settings?.searchLinks ?? []).filter(
+  (link) => link.title && link.url,
+);
+const pages = Math.ceil(total / PAGE_SIZE);
+
+// The language switcher searches the same words in the other language
+Astro.locals.translations = langs.map((other) => ({
+  lang: other,
+  href: searchPath(other, query),
+}));
+
+const labels: Record<SearchResult["_type"], string> = {
+  practiceArea: text.practiceArea,
+  page: text.page,
+  lawyer: text.attorney,
+  news: text.news,
+  caseResult: text.caseResult,
+  video: text.video,
+};
+const summary = (item: SearchResult) =>
+  excerpt(
+    item.texts
+      .map((value) => stegaClean(value) ?? "")
+      .find((value) => value.trim()) ?? "",
+  );
+const href = (item: SearchResult) =>
+  item._type === "caseResult"
+    ? RESULTS_PATHS[lang]
+    : docPath(item._type, item.slug, item.language);
+const title = query ? `${text.searchResultsFor} ${query}` : text.search;
+const pageLink =
+  "rounded border-2 border-royal px-6 py-2.5 font-medium text-royal no-underline transition-colors hover:bg-royal hover:text-white";
+---
+
+<Layout title={title} noIndex fullWidth>
+  <BreadcrumbsSection
+    section={{
+      _type: "breadcrumbsSection",
+      _key: "breadcrumbs",
+      currentTitle: title,
+    }}
+  />
+
+  <section class="bg-navy px-5 py-16 text-center text-white md:px-10 md:py-20">
+    <h1
+      class="m-0 font-display text-5xl font-semibold leading-tight md:text-8xl md:leading-tight"
+    >
+      {text.search}
+    </h1>
+    <SearchForm
+      id="search-page-input"
+      label={text.search}
+      placeholder={text.searchPlaceholder}
+      value={query}
+      class="mx-auto mt-7.5 max-w-3xl"
+    />
+  </section>
+
+  <section
+    class="bg-gray-100 px-5 py-12.5 font-body text-navy md:px-10 md:py-20"
+    aria-labelledby="search-title"
+  >
+    <div class="mx-auto max-w-340">
+      <h2
+        id="search-title"
+        class="m-0 font-body text-lg font-normal leading-normal text-navy"
+      >
+        {
+          query ? (
+            <>
+              {text.searchResultsFor} <strong>{query}</strong>
+              {total > 0 && ` (${text.searchCount(total)})`}
+            </>
+          ) : (
+            text.searchStart
+          )
+        }
+      </h2>
+
+      {
+        query && total === 0 && (
+          <p class="mb-0 mt-7.5 bg-white p-7.5 text-lg leading-relaxed">
+            {text.searchNothing}
+          </p>
+        )
+      }
+
+      {
+        items.length > 0 && (
+          <ol class="m-0 mt-7.5 flex list-none flex-col gap-5 p-0 md:mt-12.5">
+            {items.map((item) => (
+              <li>
+                <article class="group relative border-b-3 border-royal bg-white p-5">
+                  <h3 class="m-0 font-body text-xl font-bold leading-snug md:text-3xl md:leading-snug">
+                    <a
+                      href={href(item)}
+                      class="text-royal no-underline transition-colors after:absolute after:inset-0 group-hover:text-accent"
+                    >
+                      {item.title}
+                    </a>
+                  </h3>
+                  {summary(item) && (
+                    <p class="mb-0 mt-3 text-base leading-relaxed md:text-lg">
+                      {summary(item)}
+                    </p>
+                  )}
+                  <div class="mt-4 flex flex-wrap gap-x-7.5 gap-y-2 text-base md:text-lg">
+                    <span class="flex items-center gap-2.5">
+                      <span class="size-3.5 rounded-full bg-accent" />
+                      {labels[item._type]}
+                    </span>
+                    {item.publishedAt && (
+                      <time datetime={stegaClean(item.publishedAt)}>
+                        {formatDate(stegaClean(item.publishedAt), lang)}
+                      </time>
+                    )}
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+
+      {
+        pages > 1 && (
+          <nav
+            class="mt-10 flex flex-wrap items-center justify-center gap-5 text-lg"
+            aria-label={text.searchPages}
+          >
+            {page > 1 && (
+              <a
+                href={searchPath(lang, query, page - 1)}
+                rel="prev"
+                class={pageLink}
+              >
+                {text.previousPage}
+              </a>
+            )}
+            <span>{text.pageOf(page, pages)}</span>
+            {page < pages && (
+              <a
+                href={searchPath(lang, query, page + 1)}
+                rel="next"
+                class={pageLink}
+              >
+                {text.nextPage}
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      {
+        links.length > 0 && (
+          <nav class="mt-15 md:mt-20" aria-labelledby="search-links-title">
+            <h2
+              id="search-links-title"
+              class:list={[textStyles.h2, "m-0 text-center"]}
+            >
+              {settings?.searchLinksHeading || text.searchLinks}
+            </h2>
+            <ul class="m-0 mt-7.5 grid list-none gap-3.75 p-0 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+              {links.map((link) => (
+                <li>
+                  <a
+                    href={stegaClean(link.url)}
+                    class="flex h-full min-h-20 items-center justify-center border border-royal px-5 py-4 text-center text-lg font-semibold text-navy no-underline transition-colors hover:bg-royal hover:text-white"
+                  >
+                    {link.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+  </section>
+
+  <CaseReview
+    section={{
+      _type: "caseReview",
+      _key: "case-review",
+      phone: settings?.phone,
+      phoneLabel: settings?.phoneLabel,
+    }}
+  />
+</Layout>
