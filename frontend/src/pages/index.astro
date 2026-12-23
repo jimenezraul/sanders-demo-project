@@ -1,5 +1,6 @@
 ---
 import PageBuilder from "../components/PageBuilder.astro";
+import SearchTemplate from "../components/templates/SearchTemplate.astro";
 import Layout from "../layouts/Layout.astro";
 import { t, toTranslations } from "../utils/i18n";
 import { getHomePage } from "../utils/sanity";
@@ -7,12 +8,20 @@ import { getHomePage } from "../utils/sanity";
 // The home page of the language in the URL: "/" for English, "/es" for Spanish.
 // src/pages/es/index.astro is a copy of this file
 const { lang, preview } = Astro.locals;
-const page = await getHomePage(lang, preview);
-Astro.locals.translations = toTranslations(page?._translations);
+// The search has the same URLs as on the old site: /?s=truck and /es?s=camion
+const isSearch = Astro.url.searchParams.has("s");
+const page = isSearch ? null : await getHomePage(lang, preview);
+if (!isSearch) Astro.locals.translations = toTranslations(page?._translations);
+// Previews are never cached (middleware.ts)
+if (isSearch && !preview) {
+  Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+}
 ---
 
 {
-  page ? (
+  isSearch ? (
+    <SearchTemplate />
+  ) : page ? (
     <PageBuilder page={page} />
   ) : (
     <Layout title={t(lang).home} fullWidth>

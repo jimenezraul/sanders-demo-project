@@ -1,4 +1,5 @@
 ---
+import SearchForm from "../ui/SearchForm.astro";
 import { stegaClean } from "@sanity/client/stega";
 import { formatPhone } from "../../utils";
 import { fixedHeight } from "../../utils/image";
@@ -252,26 +253,7 @@ const languageLinkClass = "hidden text-base text-gray-800 no-underline transitio
 
       <div class="search-content m-auto w-full max-w-2xl px-5 text-center">
         <h2 class="m-0 font-display text-5xl font-semibold leading-tight md:text-7xl">{searchHeading}</h2>
-        <form action="/search" method="get" role="search" class="relative mt-10">
-          <label for="header-search-input" class="sr-only">{searchHeading}</label>
-          <input
-            id="header-search-input"
-            type="search"
-            name="q"
-            placeholder={searchPlaceholder}
-            class="h-15 w-full rounded border-0 bg-white pl-7 pr-16 font-body text-lg text-blue-950 shadow-2xl outline-none placeholder:text-blue-950/80"
-          />
-          <button
-            type="submit"
-            class="absolute right-3 top-1/2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 bg-indigo-900 p-0 text-white transition-colors hover:bg-blue-500"
-            aria-label={text.search}
-          >
-            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="M15.5 15.5 21 21" stroke-linecap="round" />
-            </svg>
-          </button>
-        </form>
+        <SearchForm id="header-search-input" label={searchHeading} placeholder={searchPlaceholder} class="mt-10" />
       </div>
     </dialog>
   )
