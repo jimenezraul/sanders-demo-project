@@ -25,6 +25,7 @@ import { missingFrom, piecesOfDocument, piecesOfElementor, piecesOfHtml, squash 
 import { createConverter, createReport, widgetsIn } from "./lib/elementor.mjs";
 import { extractLabeledLists, htmlToBlocks, htmlToText, imageUrls, key } from "./lib/html.mjs";
 import { flatten, mergeMenu } from "./lib/menus.mjs";
+import { PHONE, phonesToSettings } from "./lib/phones.mjs";
 import { writeMissing } from "./lib/report.mjs";
 import { readStudioSchema } from "./lib/schema.mjs";
 import { createDictionary, layered, translateDocument } from "./lib/translate.mjs";
@@ -406,6 +407,14 @@ function siteLink(href) {
 // Build the documents. Each is { id, type, set: fields from WordPress, ifMissing: fields an editor
 // may have changed since, kept when they have a value }
 
+/** The label of the phone in Settings, by language, for the phone numbers in the content */
+const phoneLabels = Object.fromEntries(
+  (await client.fetch(`*[_type == "settings" && !(_id in path("drafts.**"))]{ "lang": coalesce(language, "en"), "label": coalesce(phoneLabel, phone) }`)).map(({ lang, label }) => [lang, label]),
+);
+const officeZips = [...fullById.values()].filter((doc) => doc._type === "office" && doc.zip).map((doc) => doc.zip);
+const phoneLabel = (lang) => phoneLabels[lang] ?? phoneLabels.en ?? "(833) SANDERS";
+const linkPhones = (value, lang) => phonesToSettings(value, { label: phoneLabel(lang), zips: officeZips });
+
 const writes = [];
 const counts = {};
 const count = (label, times = 1) => (counts[label] = (counts[label] ?? 0) + times);
@@ -420,7 +429,7 @@ function write(doc, set, ifMissing = {}, guarded = {}) {
   if (ogImage) ifMissing = { ...ifMissing, "seo.ogImage": ogImage };
   const customSchema = schema.hasField("seo", "customSchema") ? structuredDataOf(doc.post) : undefined;
   if (customSchema) ifMissing = { ...ifMissing, "seo._type": "seo", "seo.customSchema": customSchema };
-  writes.push({ id: doc.id, type: doc.type, set: compact(set), ifMissing: compact(ifMissing), guarded, doc });
+  writes.push({ id: doc.id, type: doc.type, set: linkPhones(compact(set), doc.lang), ifMissing: compact(ifMissing), guarded, doc });
   count(`${doc.type} ${doc.existing ? "updated" : "created"}`);
 }
 
@@ -1253,10 +1262,10 @@ const menuPaths = new Map();
 // ---------------------------------------------------------------------------------------------
 // Write
 
-/** Content without its random keys, to compare it: marks point to their link by position */
+/** Content without its random keys, to compare it: marks point to their link by position. A phone number counts the same as a link to Settings */
 const comparable = (value) =>
   stable(
-    JSON.parse(JSON.stringify(value ?? null), (_, item) => {
+    JSON.parse(JSON.stringify(linkPhones(value ?? null, "en")), (_, item) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return item;
       const { _key, ...rest } = item;
       if (rest._type !== "block") return rest._type === "link" ? { ...rest, key: _key } : rest;
@@ -1438,6 +1447,11 @@ for (const w of writes) {
       // The map and directions of an office come from its address
       (showsOffices && /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)/.test(value)) || (w.type === "lawyer" && isLabelLine(value)),
   });
+  // Phone numbers now come from Settings, with its label
+  const samePhone = (text) => squash(text.replace(PHONE, phoneLabel(w.doc.lang)));
+  const textsNow = pieces.texts.map(samePhone).join("\u0000");
+  lost.texts = lost.texts.filter((text) => text.search(PHONE) < 0 || !textsNow.includes(samePhone(text)));
+  if (pieces.texts.includes("phone")) lost.links = lost.links.filter((href) => !/^tel:/i.test(href));
   if (Object.values(lost).some((list) => list.length)) {
     missing.push({ page: post.path, title: post.title, type: w.type, kept: keptByEditor.some((kept) => kept.id.replace("drafts.", "") === w.id), ...lost });
   }

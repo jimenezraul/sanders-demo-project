@@ -223,8 +223,8 @@ const newsCardProjection = `{
 }`;
 
 // Rich text items, resolved for the frontend:
-// - a link set to "Phone number from Settings" gets its href from the Settings phone,
-//   so changing it there updates every link
+// - a link set to "Phone number from Settings" gets its href and label from the Settings phone,
+//   so changing it there updates every link and the number it shows
 // - an uploaded video gets its file URL and poster dimensions
 // - a Button set to "Phone number from Settings" gets a tel: URL the same way
 // - a Case Results Carousel gets its results: the picked ones, or all of them by Order
@@ -234,7 +234,9 @@ const richTextItemProjection = `
   markDefs[] {
     ...,
     _type == "link" && linkType == "phone" => {
-      "href": "tel:" + ${settingsDoc}.phone
+      "href": "tel:" + ${settingsDoc}.phone,
+      "phone": ${settingsDoc}.phone,
+      "phoneLabel": ${settingsDoc}.phoneLabel
     }
   },
   _type == "imageWidget" => {
@@ -385,7 +387,8 @@ const sectionsProjection = `{
     icon ${imageProjection},
     image ${imageProjection},
     mobileImage ${imageProjection},
-    "phone": select(showPhone == true => ${settingsDoc}.phone)
+    "phone": select(showPhone == true => ${settingsDoc}.phone),
+    "phoneLabel": select(showPhone == true => ${settingsDoc}.phoneLabel)
   }
 }`;
 
@@ -749,6 +752,7 @@ export interface BannerSection {
   showPhone?: boolean;
   /** The phone number from Site Settings when "Show Phone" is on, otherwise null */
   phone?: string | null;
+  phoneLabel?: string | null;
   /** Promo only, like the button */
   image?: SanityImage;
   /** Used on phones instead of image */

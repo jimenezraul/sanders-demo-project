@@ -1,6 +1,7 @@
 ---
 // The Light and Dark variants of the Banner section: an uppercase heading, the icon and the phone
 import { stegaClean } from "@sanity/client/stega";
+import { formatPhone } from "../../../utils";
 import { urlFor } from "../../../utils/image";
 import type { BannerSection } from "../../../utils/sanity";
 
@@ -20,6 +21,7 @@ const isDark = variant === "dark";
 // The phone number comes from Site Settings and is only fetched when "Show Phone" is on
 const phone = stegaClean(section.phone);
 const phoneHref = phone ? `tel:${phone.replace(/\D/g, "")}` : null;
+const phoneLabel = stegaClean(section.phoneLabel) || formatPhone(phone ?? "");
 ---
 
 <section
@@ -68,7 +70,7 @@ const phoneHref = phone ? `tel:${phone.replace(/\D/g, "")}` : null;
           href={phoneHref}
           class="inline-flex shrink-0 text-white items-center gap-3 rounded-full font-body text-2xl md:text-[42px] md:leading-[61px] lg:text-[36px] xl:text-[42px] font-normal no-underline transition-all hover:text-shadow-lg hover:text-shadow-blue-950/50"
         >
-          {lang === "en" ? "Call" : "Llamar al"} (833) SANDERS
+          {lang === "en" ? "Call" : "Llamar al"} {phoneLabel}
         </a>
       )
     }
