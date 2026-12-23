@@ -61,6 +61,8 @@ const en = {
   newsShown: (count: number) => `${count} news ${count === 1 ? "article" : "articles"} shown`,
   // Carousels
   caseResults: "Case results",
+  featuredResults: "Featured results",
+  viewFullResult: "View Full Result",
   testimonials: "Testimonials",
   showMore: "Show More",
   showLess: "Show Less",
@@ -156,6 +158,8 @@ const es: UiText = {
   noNewsInCategory: "Todavía no hay noticias en esta categoría.",
   newsShown: (count) => `${count} ${count === 1 ? "noticia mostrada" : "noticias mostradas"}`,
   caseResults: "Resultados de casos",
+  featuredResults: "Resultados destacados",
+  viewFullResult: "Ver el resultado completo",
   testimonials: "Testimonios",
   showMore: "Ver más",
   showLess: "Ver menos",

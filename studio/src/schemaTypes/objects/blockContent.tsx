@@ -88,6 +88,7 @@ export const baseContentMembers = [
   defineArrayMember({ type: 'buttonWidget' }),
   defineArrayMember({ type: 'dividerWidget' }),
   defineArrayMember({ type: 'caseResultsCarousel' }),
+  defineArrayMember({ type: 'featuredResults' }),
   defineArrayMember({ type: 'contactForm' }),
 ]
 

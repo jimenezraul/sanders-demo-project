@@ -1,0 +1,37 @@
+---
+// The next cards of a case results grid or of Featured Results, for their Load More button
+// (src/scripts/load-more.ts). Only the cards, as list items:
+// GET /api/case-results?ids=<ids, comma-separated>&lang=es&list=<id>&start=9
+// With kind=featured the ids are of news, and the cards are the blue ones
+import CaseResultCardItem from "../../components/widgets/CaseResultCardItem.astro";
+import FeaturedResultCardItem from "../../components/widgets/FeaturedResultCardItem.astro";
+import { langs, defaultLang, type Lang } from "../../utils/i18n";
+import { getCaseResultCards, getFeaturedResultCards } from "../../utils/sanity";
+
+export const partial = true;
+
+// One page of cards at most: the widgets allow up to 100
+const MAX_IDS = 100;
+
+const params = Astro.url.searchParams;
+const ids = [...new Set((params.get("ids") ?? "").split(","))].filter((id) => /^[\w.-]{1,128}$/.test(id)).slice(0, MAX_IDS);
+const langParam = params.get("lang");
+const lang = langs.find((item: Lang) => item === langParam) ?? defaultLang;
+const list = /^[\w-]{1,80}$/.test(params.get("list") ?? "") ? params.get("list")! : "case-results";
+const start = Math.max(0, Number.parseInt(params.get("start") ?? "0", 10) || 0);
+
+if (!ids.length) return new Response(null, { status: 400 });
+
+const { preview } = Astro.locals;
+const isFeatured = params.get("kind") === "featured";
+const featured = isFeatured ? (await getFeaturedResultCards(preview, ids, lang)).filter((card) => card.amount && card.slug) : [];
+const results = isFeatured ? [] : (await getCaseResultCards(preview, ids, lang)).filter((card) => typeof card.amount === "number");
+
+// Published cards can be cached by Vercel for a while; drafts never (see src/middleware.ts)
+if (!preview) {
+  Astro.response.headers.set("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+}
+---
+
+{featured.map((item) => <FeaturedResultCardItem item={item} lang={lang} />)}
+{results.map((item, index) => <CaseResultCardItem item={item} textId={`${list}-${start + index}`} lang={lang} />)}

@@ -164,15 +164,13 @@ export function createConverter({ schema, site, report }) {
       }
       if (type === "case-result") {
         used(`${element.widgetType} (case results)`, "caseResultsCarousel");
-        if (settings.post_query_exclude_ids?.length) partial("Case results list", `${settings.post_query_exclude_ids.length} results were left out by hand on WordPress. The widget shows all of them`);
-        return [item("caseResultsCarousel", { variant: "standard" })];
+        const hidden = site.hiddenResults(settings.post_query_exclude_ids ?? []);
+        return [item("caseResultsCarousel", { layout: "grid", variant: "standard", pageSize: Number(settings.posts_per_page) || 9, hiddenResults: hidden.length ? refs(hidden) : undefined })];
       }
+      // Cards of the news with an amount, which the widget lists by itself
       if (type === "news" && /case result/i.test(template)) {
-        const { results, missing } = site.featuredResults(settings, lang);
-        if (missing.length) partial("Featured verdict without a Case Result", missing.join(", "));
-        if (!results.length) return [];
-        used(`${element.widgetType} (featured verdicts from News)`, "caseResultsCarousel");
-        return [item("caseResultsCarousel", { variant: "standard", results: refs(results) })];
+        used(`${element.widgetType} (featured verdicts from News)`, "featuredResults");
+        return [item("featuredResults", { pageSize: Number(settings.posts_per_page) || 3 })];
       }
       if (type === "news") {
         used(`${element.widgetType} (news)`, "newsCards");

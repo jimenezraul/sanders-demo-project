@@ -168,16 +168,46 @@ export async function getTestimonialCards(preview: boolean, ids: string[], lang:
   return ids.map((id) => byId.get(id)).filter((card): card is TestimonialCard => Boolean(card));
 }
 
+// sourceId is the case result found by the query, which Load More asks for to get the next cards
 const caseResultCardProjection = `{
+  "sourceId": _id,
   ...${inPageLanguage}{
     _id,
     title,
     amount,
     resultType,
     shortDescription,
-    description
+    description,
+    "category": caseCategory->title
   }
 }`;
+
+/** Case result cards by id, in the page's language and the order of `ids`. For Load More (src/pages/api/case-results.astro) */
+export async function getCaseResultCards(preview: boolean, ids: string[], lang: Lang): Promise<CaseResultCard[]> {
+  const cards = await loadQuery<CaseResultCard[]>(preview, groq`*[_type == "caseResult" && _id in $ids] ${caseResultCardProjection}`, { ids, lang });
+  const byId = new Map(cards.map((card) => [card.sourceId, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is CaseResultCard => Boolean(card));
+}
+
+const featuredResultCardProjection = `{
+  "sourceId": _id,
+  ...${inPageLanguage}{
+    _id,
+    language,
+    title,
+    "slug": slug.current,
+    "amount": resultAmount,
+    caseType,
+    shortDescription
+  }
+}`;
+
+/** Featured Result cards by the id of their news, like getCaseResultCards */
+export async function getFeaturedResultCards(preview: boolean, ids: string[], lang: Lang): Promise<FeaturedResultCard[]> {
+  const cards = await loadQuery<FeaturedResultCard[]>(preview, groq`*[_type == "news" && _id in $ids] ${featuredResultCardProjection}`, { ids, lang });
+  const byId = new Map(cards.map((card) => [card.sourceId, card]));
+  return ids.map((id) => byId.get(id)).filter((card): card is FeaturedResultCard => Boolean(card));
+}
 
 // The date is the one Sanity saves when the article is created. Older articles keep the
 // publish date they were imported with
@@ -229,8 +259,15 @@ const richTextItemProjection = `
   _type == "caseResultsCarousel" => {
     "items": select(
       count(results) > 0 => results[]->${caseResultCardProjection},
-      *[_type == "caseResult" && ${isEnglish} && (!defined(^.category) || caseCategory._ref == ^.category._ref)]
-        | order(order asc)[0...24] ${caseResultCardProjection}
+      *[_type == "caseResult" && ${isEnglish} && (!defined(^.category) || caseCategory._ref == ^.category._ref)
+        && !(_id in coalesce(^.hiddenResults[]._ref, []))]
+        | order(order asc) ${caseResultCardProjection}
+    )
+  },
+  _type == "featuredResults" => {
+    "items": select(
+      count(news) > 0 => news[]->${featuredResultCardProjection},
+      *[_type == "news" && ${inLang} && defined(resultAmount) && defined(slug.current)] ${featuredResultCardProjection}
     )
   },
   _type == "newsCards" => {
@@ -802,17 +839,47 @@ export interface DividerWidget {
 
 export interface CaseResultCard {
   _id: string;
+  /** The case result the query found; the same as _id unless this is its translation */
+  sourceId?: string;
   title?: string;
   /** Full dollar amount, like 2250000 */
   amount?: number;
   resultType?: "settlement" | "verdict" | "award";
   shortDescription?: string;
   description?: string;
+  /** The title of its category, like "Slip and Fall" */
+  category?: string | null;
+}
+
+/** A news article about a case, for the Featured Results widget */
+export interface FeaturedResultCard extends InLanguage {
+  _id: string;
+  sourceId?: string;
+  title?: string;
+  slug?: string;
+  /** As written in the Studio: "$20M" or "Full Policy" */
+  amount?: string | null;
+  caseType?: string | null;
+  shortDescription?: string | null;
+}
+
+export interface FeaturedResultsWidget {
+  _type: "featuredResults";
+  _key: string;
+  /** The cards shown before Load More. 3 when not set */
+  pageSize?: number | null;
+  /** The picked news, in their order. When none are picked (no `news`): all news with an amount, in no order */
+  news?: unknown[] | null;
+  items?: (FeaturedResultCard | null)[] | null;
 }
 
 export interface CaseResultsCarouselWidget {
   _type: "caseResultsCarousel";
   _key: string;
+  /** Carousel when not set */
+  layout?: "carousel" | "grid" | null;
+  /** Grid only: the cards shown before Load More. 9 when not set */
+  pageSize?: number | null;
   variant?: "feature" | "standard";
   /** The picked results, or all results by Order when none are picked */
   items?: (CaseResultCard | null)[] | null;
@@ -1039,6 +1106,7 @@ export type RichTextValue = (
   | ButtonWidget
   | DividerWidget
   | CaseResultsCarouselWidget
+  | FeaturedResultsWidget
   | LawyerCardsWidget
   | NewsCardsWidget
   | NewsFilterWidget

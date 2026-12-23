@@ -8,6 +8,7 @@ export default defineType({
     groups: [
         {name: 'header', title: 'Header', default: true},
         {name: 'content', title: 'Content'},
+        {name: 'caseResult', title: 'Case Result'},
         {name: 'seo', title: 'SEO'},
     ],
     fields: [
@@ -68,6 +69,31 @@ export default defineType({
             title: 'Body',
             type: 'blockContent',
             group: 'content',
+        }),
+        // The card of this article in the Featured Results widget
+        defineField({
+            name: 'resultAmount',
+            title: 'Amount',
+            type: 'string',
+            group: 'caseResult',
+            description:
+                'For news about a case, like "$20M" or "Full Policy". With an amount, the article shows in the Featured Results widget.',
+            validation: (Rule) => Rule.max(20),
+        }),
+        defineField({
+            name: 'caseType',
+            title: 'Case Type',
+            type: 'string',
+            group: 'caseResult',
+            description: 'Shown under the amount, like "Premises Liability".',
+        }),
+        defineField({
+            name: 'shortDescription',
+            title: 'Short Description',
+            type: 'text',
+            rows: 4,
+            group: 'caseResult',
+            description: 'What happened, in one or two sentences. The card shows the first 3 lines.',
         }),
         defineField({
             name: 'seo',

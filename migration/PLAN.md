@@ -45,7 +45,7 @@ Details by type:
 
 - **Practice areas:** the intro, body, parent, related practice areas, office (from the location tag), card image, the short title from the menu, and the Yoast title and description.
 - **Lawyers:** the role, phone, fax, email, office (found from the address), practice areas, the Education, Bar Admissions, Languages, Speaking/Events and Publications lists, the bio and the photo. The "Hear From Our Clients" reviews become the lawyer's Testimonials, when none are picked yet.
-- **News:** the date, category, featured image and body. The Related Case Result is the one with the same amount and a similar text.
+- **News:** the date, category, featured image and body. The Related Case Result is the one with the same amount and a similar text. The amount, case type and short text of the news about a case go to its Case Result tab, when they are empty: the Featured Results widget shows them.
 - **Structured data:** the JSON-LD of each page goes to SEO → Custom schema, when it is empty. The site doesn't print that field yet.
 - **Case results:** the amount ("$2.25M" becomes 2250000) and the type: verdict or award when the text says so, otherwise settlement. Also the description, the category, and the order (largest amount first).
 - **Testimonials:** the name, title and review.
@@ -61,6 +61,7 @@ Links in the content are changed to paths on this site (`https://thesandersfirm.
 | --- | --- |
 | White box with an H2 | Contact Card |
 | "We Have Your Back" template | Photo Banner |
+| Results page: blue cards from News / white cards of case results | Featured Results / Case Results Carousel with the Grid layout, both with Load More. Results hidden by hand stay hidden |
 | Carousel of testimonials / case results | Testimonial Carousel / Case Results Carousel, with the same items picked |
 | Video, image, button, divider | Video, Image, Button, Divider |
 | Row of logos, practice area buttons or photos, offices with maps | Badges, Practice Areas (List or Cards), Locations |

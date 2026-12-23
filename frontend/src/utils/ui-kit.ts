@@ -369,11 +369,27 @@ export function getGroups(ids: SampleIds): Group[] {
       title: "Case Results Carousel",
       kind: "Widgets",
       description: "Pick results, show one category, or leave both empty to show them all.",
-      examples: ["feature", "standard"].map((variant) => ({
-        title: variant === "feature" ? "Feature: amount and short description" : "Standard: amount, title and full description",
-        settings: [`Variant: ${variant === "feature" ? "Feature" : "Standard"}`],
-        sections: [oneColumn([{ _type: "caseResultsCarousel", variant }], { align: "center" })],
-      })),
+      examples: [
+        ...["feature", "standard"].map((variant) => ({
+          title: variant === "feature" ? "Feature: amount and short description" : "Standard: amount, title and full description",
+          settings: ["Layout: Carousel", `Variant: ${variant === "feature" ? "Feature" : "Standard"}`],
+          sections: [oneColumn([{ _type: "caseResultsCarousel", variant }], { align: "center" })],
+        })),
+        {
+          title: "Grid with Load More: amount, category and description",
+          settings: ["Layout: Grid", "Cards per page: 6"],
+          sections: [oneColumn([{ _type: "caseResultsCarousel", layout: "grid", pageSize: 6 }], { align: "center" })],
+        },
+      ],
+    },
+    {
+      id: "featured-results",
+      title: "Featured Results",
+      kind: "Widgets",
+      description: "News about a case, with a link to the article. Shows every news with an Amount (Case Result tab), highest first, or the ones you pick.",
+      examples: [
+        { title: "Blue cards with Load More", settings: ["Cards per page: 3"], sections: [oneColumn([{ _type: "featuredResults", pageSize: 3 }], { align: "center" })] },
+      ],
     },
     {
       id: "news",

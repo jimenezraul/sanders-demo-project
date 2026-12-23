@@ -560,14 +560,12 @@ const converter = createConverter({
       return id && { id, type: "office" };
     },
     caseResult: caseResultOf,
-    featuredResults(settings, lang) {
-      const slugs = [settings.post_query_include_term_ids ?? []].flat().map((id) => wp.terms.find((term) => term.id === String(id))?.slug);
-      const news = published
-        .filter((post) => post.type === "news" && post.terms("news-category").some((term) => slugs.includes(term.slug)))
-        .sort((a, b) => a.menuOrder - b.menuOrder || b.date.localeCompare(a.date))
-        .slice(0, Number(settings.posts_per_page) || 3);
-      const found = news.map((post) => ({ post, result: caseResultOf({ amount: post.meta.amount, text: `${post.title} ${post.meta.description}`, lang }) }));
-      return { results: found.map(({ result }) => result).filter(Boolean), missing: found.filter(({ result }) => !result).map(({ post }) => `${post.meta.amount} ${post.title}`) };
+    /** The results a list leaves out: the ones hidden by hand, and the ones made in the Studio that repeat a WordPress one ("$2.10M") */
+    hiddenResults(ids) {
+      const byHand = ids.map((id) => inLanguage(docOfPost(id), "en")).filter((doc) => doc?.type === "caseResult");
+      const migrated = new Set([...docs.values()].map((doc) => doc.id));
+      const repeated = existingDocs.filter((doc) => doc._type === "caseResult" && !migrated.has(doc._id) && /^\$[\d.,]+[KM]?$/.test(doc.title ?? ""));
+      return [...byHand, ...repeated.map((doc) => ({ id: doc._id, type: "caseResult" }))];
     },
   },
 });
@@ -738,7 +736,6 @@ for (const doc of docs.values()) {
 
     case "news": {
       const result = post.meta.amount ? caseResultOf({ amount: post.meta.amount, text: `${post.title} ${post.meta.description}`, lang }) : undefined;
-      if (post.meta.amount && !result) conversion.partial("News amount without a Case Result", `${post.meta.amount}: no Case Result matches it, and News has no amount field`, post);
       write(
         doc,
         {
@@ -750,7 +747,13 @@ for (const doc of docs.values()) {
           body: bodyOf(post),
           seo: seoOf(post),
         },
-        { mainImage: images.image(featuredImageUrl(post)), relatedCaseResult: ref(result?.id) },
+        {
+          mainImage: images.image(featuredImageUrl(post)),
+          relatedCaseResult: ref(result?.id),
+          resultAmount: post.meta.amount?.trim() || undefined,
+          caseType: post.meta.amount ? htmlToText(post.meta.category).trim() || undefined : undefined,
+          shortDescription: post.meta.amount ? htmlToText(post.meta.description).trim() || undefined : undefined,
+        },
         { body: flatBlocks(post.content) },
       );
       break;
@@ -1298,6 +1301,8 @@ const mutations = [];
 for (const w of writes) if (!publishedIds.has(w.id)) mutations.push({ createIfNotExists: { _id: w.id, _type: w.type } });
 // 2. The fields from WordPress, on the published document and on its draft if an editor has one
 for (const w of writes) {
+  // What the last run wrote to the page. A draft nobody changed is a copy of it
+  const lastRun = Object.fromEntries(Object.keys(w.guarded).map((field) => [field, written[`${w.id} ${field}`]]));
   for (const id of [w.id, `drafts.${w.id}`]) {
     if (id.startsWith("drafts.") && !draftIds.has(id)) continue;
     const current = fullById.get(id) ?? {};
@@ -1306,7 +1311,7 @@ for (const w of writes) {
       const now = current[field];
       if (!set[field]) continue;
       const before = written[`${id} ${field}`];
-      const isOurs = before && before === shortHash(comparable(now));
+      const isOurs = [before, lastRun[field]].filter(Boolean).includes(shortHash(comparable(now)));
       written[`${id} ${field}`] = shortHash(comparable(set[field]));
       if (!now?.length) continue;
       const isNew = comparable(now) === comparable(set[field]);
@@ -1409,6 +1414,7 @@ for (const w of writes) {
   if (w.type === "lawyer") for (const field of ["position", "email"]) piecesOfHtml(post.meta[field], source);
   if (w.type === "testimonial") for (const field of ["testimonial_title", "testimonial_text"]) piecesOfHtml(post.meta[field], source);
   if (w.type === "caseResult") piecesOfHtml(post.meta.case_result_description, source);
+  if (w.type === "news" && post.meta.amount) for (const field of ["amount", "category", "description"]) piecesOfHtml(htmlToText(post.meta[field]), source);
   if (w.type === "video" && post.meta.video_url) source.videos.push(post.meta.video_url);
   if (featuredImageUrl(post)) source.images.push(featuredImageUrl(post));
   for (const kind of ["texts", "images", "videos", "links"]) checked[kind] += new Set(source[kind]).size;

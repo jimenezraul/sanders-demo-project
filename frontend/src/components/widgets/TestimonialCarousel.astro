@@ -44,7 +44,7 @@ const remainingIds = isGrid ? items.slice(pageSize).map((item) => item.sourceId 
         ]}
         {...(isGrid ? {} : { "data-carousel-track": "" })}
         id={`${id}-list`}
-        data-review-list={id}
+        data-show-more-list
         aria-label={text.testimonials}
       >
         {shown.map((item, index) => (
@@ -63,15 +63,6 @@ const remainingIds = isGrid ? items.slice(pageSize).map((item) => item.sourceId 
 }
 
 <script>
-  import { setUpShowMore } from "../../scripts/show-more";
-  import type { LoadMoreAddedEvent } from "../../scripts/load-more";
-
   import "../../scripts/carousel";
-
-  // Cards added by Load More (src/scripts/load-more.ts) get their Show More too
-  document.querySelectorAll<HTMLElement>("[data-review-list]").forEach((list) => {
-    list.addEventListener("load-more:added", (event) => {
-      (event as LoadMoreAddedEvent).detail.cards.forEach((card) => setUpShowMore(card));
-    });
-  });
+  import "../../scripts/show-more";
 </script>

@@ -4,6 +4,7 @@
 import { pageText } from "../utils/ui";
 // First, since a carousel copies its cards: the copies get their button too
 import "./carousel";
+import type { LoadMoreAddedEvent } from "./load-more";
 
 function setUp(element: HTMLElement) {
   const text = element.querySelector<HTMLElement>("[data-show-more-text]");
@@ -30,9 +31,13 @@ function setUp(element: HTMLElement) {
   document.fonts.ready.then(update);
 }
 
-/** Sets up every card in `root`, for cards added after the page loads */
-export function setUpShowMore(root: ParentNode) {
+function setUpShowMore(root: ParentNode) {
   root.querySelectorAll<HTMLElement>("[data-show-more]").forEach(setUp);
 }
 
 setUpShowMore(document);
+
+// Cards added by Load More (./load-more.ts) to a [data-show-more-list] get their button too
+document.querySelectorAll<HTMLElement>("[data-show-more-list]").forEach((list) => {
+  list.addEventListener("load-more:added", (event) => (event as LoadMoreAddedEvent).detail.cards.forEach(setUpShowMore));
+});

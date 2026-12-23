@@ -1,0 +1,43 @@
+---
+// News about a case, as blue cards that link to the article
+import { stegaClean } from "@sanity/client/stega";
+import { amountValue } from "../../utils";
+import { t } from "../../utils/i18n";
+import type { FeaturedResultCard, FeaturedResultsWidget } from "../../utils/sanity";
+import LoadMoreButton from "../ui/LoadMoreButton.astro";
+import FeaturedResultCardItem from "./FeaturedResultCardItem.astro";
+
+interface Props {
+  // astro-portabletext passes the widget as `node`; it can also be used directly with `widget`
+  node?: FeaturedResultsWidget;
+  widget?: FeaturedResultsWidget;
+}
+
+const lang = Astro.locals.lang;
+const widget = Astro.props.node ?? Astro.props.widget;
+
+// Picked references to deleted news come back as null
+const items = (widget?.items ?? []).filter((item): item is FeaturedResultCard => Boolean(item?.amount && item.slug));
+// The amount is text, so the highest first is sorted here. Picked news keep their order
+if (!widget?.news?.length) items.sort((a, b) => amountValue(stegaClean(b.amount)) - amountValue(stegaClean(a.amount)));
+
+const pageSize = Math.max(1, Math.round(stegaClean(widget?.pageSize) || 3));
+const id = `featured-results-${widget?._key ?? "list"}`;
+---
+
+{
+  items.length > 0 && (
+    <div data-wide>
+      <ul id={id} class="m-0 grid list-none gap-2.5 p-0 lg:grid-cols-3" aria-label={t(lang).featuredResults}>
+        {items.slice(0, pageSize).map((item) => <FeaturedResultCardItem item={item} lang={lang} />)}
+      </ul>
+      <LoadMoreButton
+        list={id}
+        endpoint="/api/case-results"
+        ids={items.slice(pageSize).map((item) => item.sourceId)}
+        pageSize={pageSize}
+        params={{ lang, kind: "featured" }}
+      />
+    </div>
+  )
+}
