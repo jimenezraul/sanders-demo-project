@@ -51,6 +51,8 @@ Details by type:
 - **Testimonials:** the name, title and review.
 - **Videos:** the YouTube link, category, date, transcript, related videos and SEO.
 
+Phone numbers in the content become links to the phone in Settings (`lib/phones.mjs`), and show its label. Offices and attorneys keep their own number. `npm run phones -- --dataset <name>` does the same to the pages already in a dataset, with a backup in `output/`; add `--dry-run` to see the changes first.
+
 Links in the content are changed to paths on this site (`https://thesandersfirm.com/about-us/` becomes `/about-us`). YouTube links become video embeds. Tables become one line per row, with their links and bold. Files like PDFs are uploaded to Sanity. Elementor styles and shortcodes are dropped.
 
 ### Widgets

@@ -5,7 +5,8 @@
   "description": "Moves the content of the old WordPress site into Sanity",
   "type": "module",
   "scripts": {
-    "migrate": "node --env-file-if-exists=../studio/.env --env-file-if-exists=../frontend/.env --env-file-if-exists=.env migrate.mjs"
+    "migrate": "node --env-file-if-exists=../studio/.env --env-file-if-exists=../frontend/.env --env-file-if-exists=.env migrate.mjs",
+    "phones": "node --env-file-if-exists=../studio/.env --env-file-if-exists=../frontend/.env --env-file-if-exists=.env phones.mjs"
   },
   "dependencies": {
     "@portabletext/html": "^1.0.1",

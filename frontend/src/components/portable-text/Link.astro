@@ -1,14 +1,22 @@
 ---
 import { stegaClean } from "@sanity/client/stega";
 import type { MarkProps } from "astro-portabletext/types";
+import { formatPhone, PHONE_TEXT } from "../../utils";
 import { textStyles } from "../../utils/text-styles";
 
 // The query has already turned "Phone number from Settings" links into tel: links
-type Props = MarkProps<{ href?: string }>;
+type Props = MarkProps<{ href?: string; linkType?: "url" | "phone"; phone?: string | null; phoneLabel?: string | null }>;
 
 const { node } = Astro.props;
 const href = stegaClean(node.markDef.href);
 const isExternal = /^https?:\/\//.test(href ?? "");
+
+// A number in the text of a Settings phone link is the one in Settings, whatever was typed. A text
+// without a number, like "Call us", stays
+const { linkType, phone, phoneLabel } = node.markDef;
+const label = stegaClean(linkType) === "phone" ? stegaClean(phoneLabel) || formatPhone(stegaClean(phone) ?? "") : "";
+const escaped = label.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const phoneHtml = label ? (await Astro.slots.render("default")).replace(PHONE_TEXT, () => escaped) : undefined;
 ---
 
 <a
@@ -17,5 +25,5 @@ const isExternal = /^https?:\/\//.test(href ?? "");
   rel={isExternal ? "noopener noreferrer" : undefined}
   class={textStyles.link}
 >
-  <slot />
+  {phoneHtml === undefined ? <slot /> : <Fragment set:html={phoneHtml} />}
 </a>

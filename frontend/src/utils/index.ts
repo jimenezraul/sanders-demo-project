@@ -33,6 +33,9 @@ export function formatPhone(phone: string): string {
   return phone.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
 }
 
+/** A US phone number in a text: "(833) 726-3377", "833-SANDERS" */
+export const PHONE_TEXT = /(?:\+?\b1[\s.-]?)?(?:\(\d{3}\)|\b\d{3})[\s.–-]*(?:\d{3}[\s.–-]?\d{4}\b|SANDERS\b)/gi;
+
 /** Text to a link anchor: "Why Choose Us?" becomes "why-choose-us" */
 export function slugify(text: string): string {
   return text
